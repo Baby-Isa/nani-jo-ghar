@@ -5,7 +5,7 @@
  *      folded line leaves the side panel for the middle of the room it is given, stacked, unticked (Zafar, 21 Nov: "both
  *      order cards, when they come out into the middle, they should be unticked"); nothing is said.
  *   b. The right ones, one at a time: the tick pops in with a ding, a short gold glow and the family's well done
- *      (kit.lines.wellDone; Zafar, 21 Nov: "the correct ones should get the [well done]"), and the line flies off, its place
+ *      (the lines map's "praise"; Zafar, 21 Nov: "the correct ones should get the [well done]"), and the line flies off, its place
  *      kept, so nothing else moves; they do not come back (their cards wait in the panel as served).
  *   c. Each wrong one in turn, where it stands (Zafar, 21 Nov: "It should outline red with a cross in situ"): its tick a
  *      maroon cross and its edge flashing maroon, with Nani's "oho" (a fond "oh dear", never a buzzer; once, however many are
@@ -36,7 +36,8 @@
  * What it plays is the kit's rule (./wrong-order.rules.js playOf); the cards are the order card's own; this file only
  * times it.
  *
- *   showWrongOrder({ say, kit, sounds, cards, cog, right, wrong, room, covered?, life }) -> Promise (when it has been shown)
+ *   showWrongOrder({ say, kit, lines, sounds, cards, cog, right, wrong, room, covered?, life }) -> Promise (when it has been shown)
+ *       lines: the game's lines map (../lines.rules.js), whose "praise" and "oho" slots it says
  *       life: the lifetime of the scene that shows it (js/shared/life.js): its waits and its following a new size end with it
  *       covered(): called once the first wrong card stands open over the room, so what is under it can change unseen
  *       right: the seats whose orders are right; wrong: [{ vessel, play }] (./wrong-order.rules.js playOf)
@@ -44,13 +45,14 @@
  */
 import { createMove, zoomOf } from "./move.js";
 import { spaceWords } from "./word-card.js";
+import { lineOf } from "../lines.rules.js";
 
 const make = (cls) => Object.assign(document.createElement("div"), { className: cls });
 /** Every move in `el` at its end at once; one that never ends (a speaking face's bob) is left to run: it cannot be finished. */
 const finishAll = (el) => el.getAnimations({ subtree: true }).forEach((a) => a.effect.getComputedTiming().iterations !== Infinity && a.finish());
 const box = (el) => el.getBoundingClientRect();
 
-export async function showWrongOrder({ say, kit, sounds, cards, cog, right, wrong, room, covered = () => {}, life }) {
+export async function showWrongOrder({ say, kit, lines: map, sounds, cards, cog, right, wrong, room, covered = () => {}, life }) {
   const W = kit.wrongOrder;
   // a first tap on the veil hurries the card showing to its last frame (every wait and move at once, no word waited
   // for); a second ends its hold
@@ -65,6 +67,11 @@ export async function showWrongOrder({ say, kit, sounds, cards, cog, right, wron
   calm();
   const wait = (ms) => (hurried ? Promise.resolve() : Promise.race([life.wait(ms), hurrying])); // (stands still while the round is held)
   const speak = (line) => (hurried ? Promise.resolve() : Promise.race([say.speak(line), life.wait(W.sayCap), hurrying]));
+  // a slot's line from the game's lines map, said (none where the slot is empty)
+  const saySlot = (slot) => {
+    const line = lineOf(map, slot);
+    return line ? speak(say.line(line.meaning)) : null;
+  };
   const mv = createMove(kit, { now: () => hurried, track: (a) => (moves.add(a), a.finished.catch(() => {}).then(() => moves.delete(a))) });
   const move = (el, frames, ms) => {
     const a = el.animate(frames, { duration: hurried ? 0 : ms, easing: kit.move.ease, fill: "both" });
@@ -130,7 +137,7 @@ export async function showWrongOrder({ say, kit, sounds, cards, cog, right, wron
     const l = lines.get(seat).el;
     l.classList.add("marked", "cheered", "gold");
     sounds.play("bing");
-    await Promise.all([speak(say.line(kit.lines.wellDone)), wait(W.tick)]);
+    await Promise.all([saySlot("praise"), wait(W.tick)]);
     // (all the way up off the screen as it fades, by the kit's one move, so it never seems to fade into the line above it:
     // Zafar, 21 Nov)
     const at = l.getBoundingClientRect();
@@ -146,7 +153,7 @@ export async function showWrongOrder({ say, kit, sounds, cards, cog, right, wron
     // c. shown plainly: its tick turns to the maroon cross and its edge flashes maroon, with Nani's "oho" (once, however
     // many are wrong: Zafar, 20 Nov); then the line opens into its own card, the cross and the flash gone
     line.classList.add("marked", "wrong", "flash");
-    const oho = i === 0 ? speak(say.line(kit.lines.oho)) : null;
+    const oho = i === 0 ? saySlot("oho") : null;
     await Promise.all([oho, wait(W.flash)]);
     line.classList.remove("flash");
     const card = first || cards.lift(seat, w.play.slots, veil, { english: W.english });

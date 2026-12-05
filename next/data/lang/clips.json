@@ -629,18 +629,6 @@
    "meaning": "Ask(phrase.this-is-for-nana)"
   },
   {
-   "clip": "tu-muke-chai-banai-dinda",
-   "meaning": "Say(phrase.can-you-make-me-chai)"
-  },
-  {
-   "clip": "tu-muke-chai-banai-dinda",
-   "meaning": "Exclaim(phrase.can-you-make-me-chai)"
-  },
-  {
-   "clip": "tu-muke-chai-banai-dinda",
-   "meaning": "Ask(phrase.can-you-make-me-chai)"
-  },
-  {
    "clip": "muke-chai-banai-dinda",
    "meaning": "Say(phrase.can-you-make-me-chai-said-naturally-without-you)"
   },
@@ -2728,10 +2716,6 @@
    "meaning": "On(Item(n.chapati,number=pl))"
   },
   {
-   "clip": "tu-muke-maani-banai-dinda",
-   "meaning": "CanYouMake(p2,n.chapati)"
-  },
-  {
    "clip": "sari-maani",
    "meaning": "Item(n.chapati,[a.good])"
   },
@@ -2956,10 +2940,6 @@
    "meaning": "Item(n.daal,1)"
   },
   {
-   "clip": "tu-muke-daar-banai-dinda",
-   "meaning": "CanYouMake(p2,n.daal)"
-  },
-  {
    "clip": "bajr-ji-maani",
    "meaning": "Item(n.millet-chapati)"
   },
@@ -3028,20 +3008,8 @@
    "meaning": "GiveMe(Item(n.coriander,1))"
   },
   {
-   "clip": "tu-muke-chaat-banai-dinda",
-   "meaning": "CanYouMake(p2,n.chaat)"
-  },
-  {
    "clip": "muke-samosa-khapeto",
    "meaning": "Need(p1,Item(n.samosa))|polite|"
-  },
-  {
-   "clip": "tu-muke-samosa-banai-dinda",
-   "meaning": "CanYouMake(p2,n.samosa)"
-  },
-  {
-   "clip": "tu-muke-mishkaki-banai-dinda",
-   "meaning": "CanYouMake(p2,n.mishkaki)"
   },
   {
    "clip": "hakri-lakri-mishkaki",

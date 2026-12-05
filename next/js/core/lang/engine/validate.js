@@ -184,6 +184,17 @@ export function validate(data, { audio = null } = {}) {
     };
     Object.values(r.feats || {}).forEach((t) => checkRefs(`${where} feats`, t));
     for (const k of Object.keys(r.only || {})) checkRefs(`${where} only`, `{${k}}`);
+    // a condition on the meaning's own field ($mood) names a declared argument, and only values that argument lists
+    const checkOwn = (w, only) => {
+      for (const k of Object.keys(only || {})) {
+        if (!k.startsWith("$")) continue;
+        const d = args[k.slice(1)];
+        if (!d) err(w, `only {${k}}: "${k.slice(1)}" is not an argument of ${fn}`);
+        else if (Array.isArray(d.values)) for (const v of only[k]) if (!d.values.includes(v)) err(w, `only {${k}}: "${v}" is not one of its values (${d.values.join(", ")})`);
+      }
+    };
+    checkOwn(`${where} only`, r.only);
+    for (const [n, x] of (r.exceptions || []).entries()) checkOwn(`${where} exception ${n + 1}`, x.only);
     if (r.variants) for (const v of Object.keys(r.variants)) if (!(features.register && features.register.values.includes(v))) err(where, `variant "${v}" is not a register`);
     for (const [n, x] of (r.exceptions || []).entries()) {
       const w = `${where} exception ${n + 1}`;

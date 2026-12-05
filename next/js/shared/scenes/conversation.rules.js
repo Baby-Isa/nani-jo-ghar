@@ -1,14 +1,16 @@
 /*
  * The small conversation scenes' rules, with no screen: the check, the word moment, well done, the serve with its
- * thanks, and the end (the greeting has its own file). Each has named states and named slots; a scene whose slots are empty for this game
- * starts "done", so it costs no time. Pure: a view (or a robot) says when a line has been said or a card shown.
+ * thanks, and the end (the greeting has its own file). Each has named states and named slots, the keys of the game's lines
+ * map it reads its lines by (../lines.rules.js); a scene whose slots are empty for this game starts "done", so it costs
+ * no time. Pure: a view (or a robot) says when a line has been said or a card shown.
  */
 import { machine } from "../machine.js";
 import { rightFirst } from "../kit/touches.rules.js";
+import { lineOf } from "../lines.rules.js";
 
 /** The check: the person checks the order back with the child. No game fills it yet. */
-export function checkRules({ settings }) {
-  if (settings.check) throw new Error("check: the check slot is not built yet");
+export function checkRules({ lines }) {
+  if (lineOf(lines, "check")) throw new Error("check: the check slot is not built yet");
   return { states: ["done"], slots: ["check"], start: () => ({ name: "done" }), move: machine({ states: { done: {} } }) };
 }
 
@@ -60,18 +62,40 @@ export function wordMomentRules({ settings }) {
   return momentRules({ id: wm.id, words, due });
 }
 
-/** Well done: one praise from Nani, once every person's whole card is right. */
-export function wellDoneRules({ kit }) {
+/** Well done: one praise from Nani, once every person's whole card is right (its "praise" slot empty: none, no time). */
+export function wellDoneRules({ lines }) {
+  const praise = lineOf(lines, "praise");
   const move = machine({ states: { praising: { said: (s) => ({ state: { ...s, name: "done" } }), time: (s) => ({ state: s }) }, done: {} } });
-  return { states: ["praising", "done"], slots: ["praise"], start: () => ({ name: "praising", line: kit.lines.wellDone }), first: (round, s) => [{ type: "praise", line: s.line }], move };
+  return { states: ["praising", "done"], slots: ["praise"], start: () => (praise ? { name: "praising", line: praise.meaning } : { name: "done" }), first: (round, s) => (s.line ? [{ type: "praise", line: s.line }] : []), move };
 }
 
-/** The serve: each dish goes to its asker, then each person thanks and says goodbye. */
-export function serveRules({ settings, kit }) {
+/**
+ * The serve: each dish goes to its asker, then each person thanks, then each says goodbye: the "thanks" and "goodbye"
+ * slots, each said only where the game's lines map fills it (both empty: the dishes land, and the scene is done).
+ */
+export function serveRules({ settings, lines }) {
   const mode = settings.serve.mode;
   if (!["auto", "child"].includes(mode)) throw new Error(`serve: "${mode}" is not a way of serving`);
   if (mode !== "auto") throw new Error(`serve: the "${mode}" serve is not built yet`);
-  const lineEvent = (s) => ({ type: "line", seat: s.seat, slot: s.name === "thanking" ? "thanks" : "goodbye", line: s.name === "thanking" ? kit.lines.thanks : kit.lines.goodbye });
+  const said = { thanks: lineOf(lines, "thanks"), goodbye: lineOf(lines, "goodbye") };
+  // the talk after the dishes land, in its order: each person thanks, then each says goodbye, a slot left empty skipped
+  const talk = [["thanking", "thanks"], ["leaving", "goodbye"]].filter(([, slot]) => said[slot]);
+  const lineEvent = (s) => {
+    const slot = talk.find(([name]) => name === s.name)[1];
+    return { type: "line", seat: s.seat, slot, line: said[slot].meaning };
+  };
+  /** The talk's stage `i`, from the first seat: its first line; past the last stage, the scene is done. */
+  function talkFrom(s, i) {
+    if (i >= talk.length) return { state: { ...s, name: "done" }, events: [{ type: "left" }] };
+    const next = { ...s, name: talk[i][0], seat: 0 };
+    return { state: next, events: [lineEvent(next)] };
+  }
+  /** A line said: the next person says it too, or the talk goes on to its next stage. */
+  function onSaid(s, mv, { round }) {
+    if (s.seat + 1 >= round.people.length) return talkFrom(s, talk.findIndex(([name]) => name === s.name) + 1);
+    const next = { ...s, seat: s.seat + 1 };
+    return { state: next, events: [lineEvent(next)] };
+  }
   const move = machine({
     states: {
       serving: {
@@ -79,28 +103,12 @@ export function serveRules({ settings, kit }) {
         landed(s, mv, { round }) {
           const landed = s.landed + 1;
           if (landed < round.dishes.length) return { state: { ...s, landed }, events: [{ type: "land", seat: landed }] };
-          const next = { ...s, landed, name: "thanking", seat: 0 };
-          return { state: next, events: [lineEvent(next)] };
+          return talkFrom({ ...s, landed }, 0);
         },
         time: (s) => ({ state: s }),
       },
-      thanking: {
-        said(s, mv, { round }) {
-          const next = s.seat + 1 < round.people.length ? { ...s, seat: s.seat + 1 } : { ...s, name: "leaving", seat: 0 };
-          return { state: next, events: [lineEvent(next)] };
-        },
-        time: (s) => ({ state: s }),
-      },
-      leaving: {
-        said(s, mv, { round }) {
-          if (s.seat + 1 < round.people.length) {
-            const next = { ...s, seat: s.seat + 1 };
-            return { state: next, events: [lineEvent(next)] };
-          }
-          return { state: { ...s, name: "done" }, events: [{ type: "left" }] };
-        },
-        time: (s) => ({ state: s }),
-      },
+      thanking: { said: onSaid, time: (s) => ({ state: s }) },
+      leaving: { said: onSaid, time: (s) => ({ state: s }) },
       done: {},
     },
   });

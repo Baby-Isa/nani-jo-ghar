@@ -6,15 +6,19 @@
  *   chanceFrom(holder) -> () => number in [0, 1)        holder: { seed, drawn }; each draw moves `drawn` on
  *   levelsOf(kit) -> how many levels there are       atLevel(list, level) -> a level's entry
  *   pictureHidden(kit, round, word) -> whether a word's card blurs its picture this round
- *   newRound({ game, settings, people, level, seed, player, ladder, met, today, best, earned, tried, card }) -> round      today: the day, as text (a greeting is due on the day's first meeting)
+ *   newRound({ game, settings, people, level, seed, player, ladder, met, today, best, earned, tried, card, lines }) -> round      today: the day, as text (a greeting is due on the day's first meeting)
  *       settings.order: who orders and what each can ask for, by level (the game's settings file)
  *       people: the family, by id (data/people.json)
  *       ladder: the child's word ladder as the round starts, { wordId: stage }
  *       earned, tried: the words whose shelf pill is earned, and those picked right at least once, { wordId: true }
- *       card(asks, { level, words }) -> { headline, items, dishCard?, dishWord? }   the game's own rule for turning asks into a
- *       card; dishCard: the dish's own card as a meaning, dishWord: the word it is (said in the headline)
+ *       card(asks, { level, words }) -> { items, dishCard?, dishWord? }   the game's own rule for turning asks into a card's
+ *       rows; dishCard: the dish's own card as a meaning, dishWord: the word it is (said in the headline)
+ *       lines: the game's lines map (./lines.rules.js): the headline is its "ask" slot's line for the person's asks, and the
+ *       row that line names lands with it; a greeting is due only where the map fills the "greeting" slot
  *   round.touches: the kit's ledger of touches (./kit/touches.rules.js), empty as the round starts, filled by the scenes
  */
+
+import { lineOf } from "./lines.rules.js";
 
 export function chanceFrom(holder) {
   return function chance() {
@@ -72,7 +76,7 @@ function taught(ask, level, seats, ladder, chance) {
   return Object.fromEntries(t.words.slice(0, seats).map((word, i) => [who[i], word]));
 }
 
-export function newRound({ game, settings, people, level, seed, player = {}, ladder = {}, met = {}, today = null, best = {}, earned = {}, tried = {}, card }) {
+export function newRound({ game, settings, people, level, seed, player = {}, ladder = {}, met = {}, today = null, best = {}, earned = {}, tried = {}, card, lines }) {
   const o = settings.order;
   if (!["each", "nani"].includes(o.speaker)) throw new Error(`round: order.speaker "${o.speaker}" is not a way of speaking the order`);
   const round = { game, level, seed: seed >>> 0, drawn: 0, player: { gender: player.gender || null }, ladder: { ...ladder }, met: { ...met }, today, touches: [] };
@@ -80,7 +84,7 @@ export function newRound({ game, settings, people, level, seed, player = {}, lad
   round.tried = { ...tried };
   round.best = best[`${game}:${level}`] || null; // the best time so far at this level
   // a greeting is due on the first meeting of the day
-  round.greeting = !!settings.greeting && !!today && met.greetedOn !== today;
+  round.greeting = !!lineOf(lines, "greeting") && !!today && met.greetedOn !== today;
   const chance = chanceFrom(round);
   const count = atLevel(o.people.countByLevel, level);
   const who = o.people.first.concat(shuffle(o.people.others, chance)).slice(0, count);
@@ -101,7 +105,12 @@ export function newRound({ game, settings, people, level, seed, player = {}, lad
         asks[ask.id] = t !== undefined ? t : drawAsk(ask, level, chance);
       }
       const c = card(asks, { level, words: settings.words });
-      return { who: p.id, spokenBy: o.speaker === "each" ? p.id : "nani", asks, headline: c.headline, items: c.items, dishCard: c.dishCard || null, dishWord: c.dishWord || null };
+      // the order's opening is the map's: its form by what this person asks for, and the row it names lands with it
+      const head = lineOf(lines, "ask", { ask: asks, word: settings.words });
+      if (!head) throw new Error("round: the lines map has no line for the order's opening (its \"ask\" slot) for these asks");
+      const headline = { id: head.id, meaning: head.meaning, register: head.register || null };
+      const items = c.items.map((it) => ({ ...it, inHeadline: it.id === head.lands }));
+      return { who: p.id, spokenBy: o.speaker === "each" ? p.id : "nani", asks, headline, items, dishCard: c.dishCard || null, dishWord: c.dishWord || null };
     }),
   };
   return round;

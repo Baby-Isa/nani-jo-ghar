@@ -81,31 +81,134 @@
   }
  },
  "lines": {
-  "_about": "The lines every mode says, as meanings for the language engine. no: Nani's \"no\" as a wrong thing is refused (Mum's na).",
-  "wellDone": {
-   "fn": "Exclaim",
-   "x": "intj.well-done"
-  },
-  "thanks": {
-   "fn": "Exclaim",
-   "x": "phrase.thank-you-the-english-words-the-family-says-them"
-  },
-  "goodbye": {
-   "fn": "Exclaim",
-   "x": "phrase.goodbye-khuda-hafiz"
-  },
-  "no": {
-   "fn": "Exclaim",
-   "x": "phrase.no"
-  },
-  "notYet": {
-   "fn": "Exclaim",
-   "x": "phrase.not-now"
-  },
-  "oho": {
-   "fn": "Exclaim",
-   "x": "intj.oh-no"
-  }
+  "_about": "The kit's lines, by slot, for every game (the lines map: js/shared/lines.rules.js): the conversation's own (the greeting and its answers, thanks, goodbye, one id each in every game) and those the kit's own pieces say. A game leaves one of these slots empty by setting it to null in its own lines. The corrections' meanings are made by the kit's own rule (js/shared/kit/wrong-order.rules.js), and each must fit one of these (check step 3).",
+  "greeting": [
+   {
+    "id": "greet",
+    "moment": "the greeting",
+    "who": "the first person",
+    "why": "the first person greets the child, on the day's first meeting",
+    "meaning": { "fn": "Exclaim", "x": "cook.line.greet" }
+   }
+  ],
+  "greeting-answers": [
+   {
+    "id": "reply-salaam",
+    "moment": "the greeting: the child's answers",
+    "who": "the child (the right answer; the person says it back)",
+    "right": true,
+    "by": "child",
+    "emoji": "🙋",
+    "why": "the greeting's right answer, the child's own line, offered alike with the wrong one so only the Kutchi tells them apart; the person says it back as they reply",
+    "meaning": { "fn": "Exclaim", "x": "cook.line.greet-reply" }
+   },
+   {
+    "id": "reply-goodbye",
+    "moment": "the greeting: the child's answers",
+    "who": "the child (the wrong answer)",
+    "by": "child",
+    "emoji": "👋🚪",
+    "why": "the greeting's wrong answer, offered alike with the right one",
+    "meaning": { "fn": "Exclaim", "x": "phrase.goodbye-khuda-hafiz" }
+   }
+  ],
+  "word": [
+   {
+    "id": "word",
+    "moment": "cooking: a thing's word alone",
+    "who": "the shelf's pill, Nani's helper card",
+    "why": "a thing's word alone: its shelf pill, Nani's helper card, and the call as a thing goes in (levels 1 and 2)",
+    "meaning": { "word": "$thing" }
+   }
+  ],
+  "no": [
+   {
+    "id": "no",
+    "moment": "cooking: a wrong thing refused",
+    "who": "Nani",
+    "why": "Nani's \"no\" (Mum's na), as a wrong thing is refused where the level refuses mistakes",
+    "meaning": { "fn": "Exclaim", "x": "phrase.no" }
+   }
+  ],
+  "not-yet": [
+   {
+    "id": "not-yet",
+    "moment": "cooking: the knob too early",
+    "who": "Nani",
+    "why": "Nani's \"not yet\": the knob turned down before the green",
+    "meaning": { "fn": "Exclaim", "x": "phrase.not-now" }
+   }
+  ],
+  "praise": [
+   {
+    "id": "well-done",
+    "moment": "well done",
+    "who": "Nani",
+    "why": "Nani's one well done, once every person's whole card is right; and each right card on the wrong-order card",
+    "meaning": { "fn": "Exclaim", "x": "intj.well-done" }
+   }
+  ],
+  "oho": [
+   {
+    "id": "oho",
+    "moment": "the wrong-order pop-up: it opens",
+    "who": "Nani",
+    "why": "the wrong-order card opens (Mum's oho, never a buzz)",
+    "meaning": { "fn": "Exclaim", "x": "intj.oh-no" }
+   }
+  ],
+  "correction": [
+   {
+    "id": "fix-not-wanted",
+    "moment": "the wrong-order pop-up: the correction",
+    "who": "the person ordering",
+    "why": "the wrong-order card: the person says a thing went in that they did not want (one nobody asked for, or one of a \"no\" row)",
+    "meaning": { "fn": "NotNeed", "thing": "$row" },
+    "mum": "I don't want ginger. / I don't want milk. (any thing put in that wasn't asked for)"
+   },
+   {
+    "id": "fix-only",
+    "moment": "the wrong-order pop-up: the correction",
+    "who": "the person ordering",
+    "why": "the wrong-order card: too many went in, so the person says the right amount (Zafar, 20 Nov: \"only two sugars\")",
+    "meaning": { "fn": "Only", "x": "$row" },
+    "mum": "Only one sugar. / Only two sugars. (said by the person ordering when too many went in)"
+   },
+   {
+    "id": "fix-wanted",
+    "moment": "the wrong-order pop-up: the correction",
+    "who": "the person ordering",
+    "why": "the wrong-order card: too few went in, or a thing asked for was left out, so the person asks for it again",
+    "meaning": { "fn": "Need", "who": "p1", "thing": "$row" },
+    "mum": "I'd like three sugars. (said when too few went in) / Don't forget the cardamom. (any thing left out)"
+   },
+   {
+    "id": "fix-amount",
+    "moment": "the wrong-order pop-up: the correction",
+    "who": "the person ordering",
+    "why": "the wrong-order card: the glass was poured the other amount, so the person says the amount they asked for, as its card says it",
+    "meaning": { "fn": "Amt", "x": "$amount" },
+    "mum": "Only half. / Only a full one. (the glass poured the wrong amount)"
+   }
+  ],
+  "thanks": [
+   {
+    "id": "thanks",
+    "moment": "the serve: thanks",
+    "who": "each person",
+    "why": "each person thanks the child as their dish is served (the English words, as the family says them, until a Kutchi line is decided)",
+    "meaning": { "fn": "Exclaim", "x": "phrase.thank-you-the-english-words-the-family-says-them" }
+   }
+  ],
+  "goodbye": [
+   {
+    "id": "goodbye",
+    "moment": "the serve: goodbye",
+    "who": "each person",
+    "why": "each person says goodbye as they leave",
+    "meaning": { "fn": "Exclaim", "x": "phrase.goodbye-khuda-hafiz" }
+   }
+  ]
  },
  "wordArt": {
   "_about": "A word's own picture, the same on the shelf, on its card and in the helper. closeup: the thing itself, close up and out of its jar, for the small round count pills above the stove (Zafar, 14 Nov: \"an easy to see piece of ginger, garlic etc.\"). size: the shelf's size class (L, M, S).",
@@ -1204,31 +1307,6 @@
   }
  },
 
- "greetings": {
-  "_about": "The greeting's lines: each a meaning for the language engine, and the small picture that goes with an answer. by: who says the line, where it is not the person greeting (\"child\": an answer, the child's own line, said in the child's own form; the view and the check read it alike).",
-  "salaam": {
-   "meaning": {
-    "fn": "Exclaim",
-    "x": "cook.line.greet"
-   }
-  },
-  "salaam-reply": {
-   "by": "child",
-   "meaning": {
-    "fn": "Exclaim",
-    "x": "cook.line.greet-reply"
-   },
-   "emoji": "🙋"
-  },
-  "goodbye": {
-   "by": "child",
-   "meaning": {
-    "fn": "Exclaim",
-    "x": "phrase.goodbye-khuda-hafiz"
-   },
-   "emoji": "👋🚪"
-  }
- },
  "ladder": {
   "_about": "The word ladder, one for both sides of a word (Zafar, 24 Nov; grammar-in-play 9(a) 32): from stage 1, a word climbs one stage for every rightsPerStage right first tries in a row, whichever side (milk asked or not), up to the top stage; a wrong first try costs one stage, the run stepping back one stage's worth, never below stage 1 (Zafar, 24 Nov). pillRun: a word whose run reaches this loses its written word on the shelf pill (a miss brings it back until the next right pick).",
   "top": 4,

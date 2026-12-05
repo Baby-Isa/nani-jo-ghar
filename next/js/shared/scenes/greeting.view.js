@@ -7,8 +7,9 @@
 import { createRoom, roomRefs } from "../kit/people.js";
 import { lineHtml } from "../kit/nani-box.js";
 import { atLevel } from "../round.js";
+import { linesIn } from "../lines.rules.js";
 
-export function greetingView({ stage, say, kit, people, ui, send, roomArt }) {
+export function greetingView({ stage, say, kit, lines: map, people, ui, send, roomArt }) {
   const K = kit.greeting;
   // (the stage's own clock, through the scene's lifetime: it stands still while the round is held behind the turn card)
   let life = null;
@@ -17,7 +18,9 @@ export function greetingView({ stage, say, kit, people, ui, send, roomArt }) {
   // ends it where it was, its voice with it
   let asking = null;
   // the greeting's lines are few and known from the round's start: their clips are decoded long before they are said
-  Object.values(kit.greetings).forEach((g) => g && g.meaning && say.warm(g.meaning, { by: g.by }));
+  const mine = linesIn(map, "greeting").concat(linesIn(map, "greeting-answers"));
+  const lineById = (id) => mine.find((l) => l.id === id);
+  mine.forEach((g) => say.warm(g.meaning, { by: g.by }));
   let room = null;
   let bubble = null;
   let row = null;
@@ -64,7 +67,7 @@ export function greetingView({ stage, say, kit, people, ui, send, roomArt }) {
         yield room.walkIn();
         yield wait(kit.order.walkWait - kit.order.walkIn);
         // (each line said by whom its data says: an answer is the child's own, in the child's own form)
-        const ask = kit.greetings[state.line];
+        const ask = lineById(state.line);
         lines.ask = say.line(ask.meaning, { by: ask.by });
         const face = stage.art.file(people[state.who].face);
         room.bubble(0, `<button class="say round" data-act="again"></button><span class="face" style="background-image:url(${face})"></span><span class="text">${lineHtml(lines.ask)}</span><button class="round pass" data-act="skip">${K.passGlyph}</button>`, "greet");
@@ -76,7 +79,7 @@ export function greetingView({ stage, say, kit, people, ui, send, roomArt }) {
         row.className = "replies";
         row.dataset.ownTaps = "1";
         for (const opt of state.options) {
-          const o = kit.greetings[opt];
+          const o = lineById(opt);
           lines[opt] = say.line(o.meaning, { by: o.by });
           const wrap = document.createElement("div");
           wrap.className = "reply-wrap";

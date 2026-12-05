@@ -8,7 +8,7 @@ The minimum for step 4c (decision 38 c). **No frequency ranking and no simulator
 | Words with no Kutchi yet (English placeholders in the game today) | 26 | 253 |
 | A form of a word we know is missing (plural, 'with the …') | 0 | 1 |
 | Is it a he-word or a she-word? (the engine used the he-form, Mum's rule, and flags it) | 5 | 5 |
-| We know the word but have no recording of it | 90 | 32 |
+| We know the word but have no recording of it | 89 | 32 |
 
 Lines and words checked: Cook 248, clinic 395. A recording counts here if any take exists; 40 more words have a take that is not yet heard by Zafar in `lab/family-audio.html` (every clip is approved for the game and plays now; a store build needs every clip re-recorded and marked final: Zafar, 12 Nov).
 
@@ -16,7 +16,7 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
 
 ## Cook
 
-123 things to ask or record, from the lines and words the game uses today.
+122 things to ask or record, from the lines and words the game uses today.
 
 ### Sentences and frames the engine cannot say yet (2)
 
@@ -93,7 +93,7 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
 5. One mixed, two mixed. (Or: "I'd like some mixed, please", said politely.) Ask: new.
    - Needed by: Cook word "mixed" (ph-mixed); Cook word "mixed" (ph-mixed), more than one.
 
-### We know the word but have no recording of it (90)
+### We know the word but have no recording of it (89)
 
 1. Please record: "paani"
    - Needed by: Cook word "water" (cook-paani).
@@ -193,7 +193,7 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
    - Needed by: cook line "How are you?" (cook.line.howareyou).
 49. Please record: "aiye"
    - Needed by: cook line "How are you?" (cook.line.howareyou).
-50. Please record: "aau"
+50. Please record: "au"
    - Needed by: cook line "I'm fine, thank you." (cook.line.fine).
 51. Please record: "theek"
    - Needed by: cook line "I'm fine, thank you." (cook.line.fine).
@@ -201,7 +201,7 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
    - Needed by: cook line "I'm fine, thank you." (cook.line.fine); cook line "This is for {x}." (cook.line.forwho), with kin-nana; cook line "It's ready." (cook.line.ready) … (4 lines).
 53. Please record: "banai"
    - Needed by: cook line "Can you make me {x}?" (cook.line.canyou), with cook-chai; cook line "Can you make me {x}?" (cook.line.canyou), with cook-daal.
-54. Please record: "dinda"
+54. Please record: "dinde"
    - Needed by: cook line "Can you make me {x}?" (cook.line.canyou), with cook-chai; cook line "Can you make me {x}?" (cook.line.canyou), with cook-daal.
 55. Please record: "mu"
    - Needed by: cook line "Wait for me!" (cook.line.wait).
@@ -271,9 +271,7 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
    - Needed by: cook line "Put the chai in the pan." (cook.line.guide-tea-pan); cook line "Put water in the pan." (cook.line.guide-water-pan); cook line "Put water in the pan" (cook.guide.chai-tray:water) … (4 lines).
 88. Please record: "paani"
    - Needed by: cook line "Put water in the pan." (cook.line.guide-water-pan); cook line "Put water in the pan" (cook.guide.chai-tray:water).
-89. Please record: "khani"
-   - Needed by: cook line "Bring me these for {x}" (cook.line.headline-pantry), with cook-chai.
-90. Please record: "achi"
+89. Please record: "khanyetchi"
    - Needed by: cook line "Bring me these for {x}" (cook.line.headline-pantry), with cook-chai.
 
 ## The clinic
@@ -964,7 +962,7 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
 A game file still shows an English placeholder (`kutchi: null`) for something the engine already knows. Step 4d and 4e (moving Cook and the clinic onto the engine) pick these up for free; nothing needs asking.
 
 - `ph-pantry` (data/cook.json): "pantry" → *kabaat*
-- `conversation.line.who-am-i` (data/conversations/lines.json): "Do you know who I am?" → *toke khabar ai, aau ker aiya* (draft)
+- `conversation.line.who-am-i` (data/conversations/lines.json): "Do you know who I am?" → *toke khabar ai, au ker aiya* (draft)
 - `body-hand` (data/clinic.json): "hand" → *hath* (draft)
 - `body-eye` (data/clinic.json): "eye" → *akh* (draft)
 - `body-knee` (data/clinic.json): "knee" → *gutan* (draft)

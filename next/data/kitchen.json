@@ -14,24 +14,37 @@
  "notYetEveryMs": 1500,
  "noEveryMs": 1500,
  "lines": {
-  "_about": "Nani's lines for the kitchen's own steps, as meanings for the language engine. use: put this thing in ($item is the thing). light, turn-down: the knob. Picking the next vessel shows that vessel's next line, said only with the pick's stuck help, never as it opens (old js/cook/stations/chai-tray.js:393-409); a control's call comes at its step's moment (lights), together with its first light (old js/cook/coach.js:800-840; values.md:82-83).",
-  "use": {
-   "fn": "DoIt",
-   "verb": "v.put-in",
-   "obj": {
-    "fn": "Item",
-    "kind": "$item"
+  "_about": "The kitchen's lines, by slot, for every game of the family (the lines map: js/shared/lines.rules.js): Nani's lines for the cook scene's steps. use: put this thing in (\"$item\" is the thing), for any thing the game has no line of its own for. Picking the next vessel shows that vessel's next line, said only with the pick's stuck help, never as it opens (old js/cook/stations/chai-tray.js:393-409); a control's call comes at its step's moment (lights), together with its first light (old js/cook/coach.js:800-840; values.md:82-83).",
+  "use": [
+   {
+    "id": "use",
+    "moment": "cooking: put a thing in",
+    "who": "Nani",
+    "why": "Nani: put the thing in, for any thing the game has no line of its own for",
+    "teaches": [{ "row": 1, "role": "secondary" }, { "row": 23, "role": "tertiary" }],
+    "meaning": { "fn": "DoIt", "verb": "v.put-in", "obj": { "fn": "Item", "kind": "$item" } }
    }
-  },
-  "light": {
-   "fn": "Command",
-   "verb": "v.light",
-   "obj": "n.stove"
-  },
-  "turn-down": {
-   "fn": "Exclaim",
-   "x": "cook.line.guide-slow"
-  }
+  ],
+  "light": [
+   {
+    "id": "light",
+    "moment": "cooking: light the stove",
+    "who": "Nani",
+    "why": "Nani: light the stove, once a pan holds what it needs",
+    "teaches": [{ "row": 1, "role": "secondary" }],
+    "meaning": { "fn": "Command", "verb": "v.light", "obj": "n.stove" }
+   }
+  ],
+  "turn-down": [
+   {
+    "id": "turn-down",
+    "moment": "cooking: turn it down",
+    "who": "Nani",
+    "why": "Nani: turn it down, as the heat reaches the green",
+    "teaches": [{ "row": 1, "role": "secondary" }],
+    "meaning": { "fn": "Exclaim", "x": "cook.line.guide-slow" }
+   }
+  ]
  },
  "art": {
   "_about": "The kitchen's own pictures, by art id. hob: by how many burners.",

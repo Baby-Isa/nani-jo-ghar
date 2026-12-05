@@ -9,9 +9,9 @@
     "howareyou-child": { "k": "Tu ki aiye?", "en": "How are you?", "src": "§21, §27 B43", "status": "family", "audio": ["fam:tu-ki-aiye"], "pic": "🙂❓" },
     "howareyou-ki-ai": { "k": "Ki ai?", "en": "How are you? (casual)", "src": "§21", "status": "family", "audio": [], "pic": "🙂❓" },
     "howareyou-elder": { "k": "Aai ki aayo?", "en": "How are you? (to an elder)", "src": "§21, §27 B43", "status": "family", "audio": ["fam:aai-ki-aayo"], "pic": "🙂❓" },
-    "fine": { "k": "Aau theek ai.", "en": "I'm fine.", "src": "§27 B43; re-take R11", "status": "family", "audio": ["fam:aau-theek-ai-r3"], "pic": "👍" },
-    "fine-ask-elder": { "k": "Aau theek ai. Aai ki aayo?", "en": "I'm fine. And how are you?", "src": "§21, §27 B43; whole line Mum 28 Sept (Round 3 K5; docs/language/grammar-notes.md §30)", "status": "family", "audio": ["fam:aau-theek-ai-aai-ki-aayo"], "pic": "👍❓", "register": "aai" },
-    "fine-ask-child": { "k": "Aau theek ai. Tu ki aiye?", "en": "I'm fine. And how are you?", "src": "§21, §27 B43; whole line Mum 28 Sept (Round 3 K6; docs/language/grammar-notes.md §30)", "status": "family", "audio": ["fam:aau-theek-ai-tu-ki-aiye"], "pic": "👍❓", "register": "tu" },
+    "fine": { "k": "Au theek ai.", "en": "I'm fine.", "src": "§27 B43; re-take R11", "status": "family", "audio": ["fam:aau-theek-ai-r3"], "pic": "👍" },
+    "fine-ask-elder": { "k": "Au theek ai. Aai ki aayo?", "en": "I'm fine. And how are you?", "src": "§21, §27 B43; whole line Mum 28 Sept (Round 3 K5; docs/language/grammar-notes.md §30)", "status": "family", "audio": ["fam:aau-theek-ai-aai-ki-aayo"], "pic": "👍❓", "register": "aai" },
+    "fine-ask-child": { "k": "Au theek ai. Tu ki aiye?", "en": "I'm fine. And how are you?", "src": "§21, §27 B43; whole line Mum 28 Sept (Round 3 K6; docs/language/grammar-notes.md §30)", "status": "family", "audio": ["fam:aau-theek-ai-tu-ki-aiye"], "pic": "👍❓", "register": "tu" },
 
     "make-x": { "k": "Tu muke {x} banai dinda?", "en": "Can you make me {x}?", "src": "§27 B40 (frame confirmed with chai; other dishes built from chunks, §10a.5); daar, maani, chaat, samosa, mishkaki: Mum 28 Sept (Round 3 K7-K9; docs/language/grammar-notes.md §30)", "status": "family", "audio": [], "whole": {"cook-chai": "fam:tu-muke-chai-banai-dinda", "cook-daar": "fam:tu-muke-daar-banai-dinda", "cook-maani": "fam:tu-muke-maani-banai-dinda", "ph-chaat": "fam:tu-muke-chaat-banai-dinda", "ph-samosa": "fam:tu-muke-samosa-banai-dinda", "ph-mishkaki": "fam:tu-muke-mishkaki-banai-dinda"}, "pic": "🍳❓" },
     "ha": { "k": "Ha!", "en": "Yes! (of course)", "src": "§23, §27 B41", "status": "family", "audio": ["fam:ha-of-course"], "pic": "🙆" },
@@ -27,7 +27,7 @@
     "welcome": { "k": "Jara e wandho nai.", "en": "You're welcome. (no trouble at all)", "src": "§27 B42", "status": "family", "audio": ["fam:jara-e-wandho-nai"], "pic": "😊" },
 
     "who-am-i": { "k": null, "en": "Do you know who I am?", "src": "PH (design §9.2 item 18): Nana's version not recorded yet (Nani's is who-am-i-nani)", "status": "placeholder", "placeholder": true, "audio": [], "pic": "🤔" },
-    "who-am-i-nani": { "k": "Toke khabar ai, aau ker aiya?", "en": "Do you know who I am?", "src": "Mum 28 Sept (Round 3 K13; docs/language/grammar-notes.md §30), as Nani says it", "status": "family", "audio": ["fam:toke-khabar-ai-aau-ker-aiya"], "pic": "🤔", "confirm": "Zafar to check the spelling (heard by Whisper)" },
+    "who-am-i-nani": { "k": "Toke khabar ai, au ker aiya?", "en": "Do you know who I am?", "src": "Mum 28 Sept (Round 3 K13; docs/language/grammar-notes.md §30), as Nani says it", "status": "family", "audio": ["fam:toke-khabar-ai-aau-ker-aiya"], "pic": "🤔", "confirm": "Zafar to check the spelling (heard by Whisper)" },
     "name-nana": { "k": "Nana!", "en": "Nana!", "src": "Cast; kin-nana (§8 'Hi Nana lai ai'); Mum 28 Sept (Round 3 K14; docs/language/grammar-notes.md §30)", "status": "cast", "audio": ["fam:nana"], "pic": "👴", "name": "nana" },
     "name-nani": { "k": "Nani!", "en": "Nani!", "src": "Cast; Mum 28 Sept (Round 3 K14; docs/language/grammar-notes.md §30)", "status": "cast", "audio": ["fam:nani"], "pic": "👵", "name": "nani" },
     "name-ali": { "k": "Ali!", "en": "Ali!", "src": "Cast (a name); Mum 28 Sept (Round 3 K14; docs/language/grammar-notes.md §30)", "status": "cast", "audio": ["fam:ali"], "pic": "👦", "name": "ali" },

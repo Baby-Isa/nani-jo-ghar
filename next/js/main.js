@@ -10,6 +10,7 @@ import { createStage } from "./shared/stage.js";
 import { createFrame, setLook } from "./shared/frame.js";
 import { createRunner } from "./shared/runner.js";
 import { newRound, levelsOf } from "./shared/round.js";
+import { linesOf } from "./shared/lines.rules.js";
 import { loadProgress, saveRound, meetNow, newPlayer, playerName, triedOf, OWN_PLAYER } from "./shared/progress.js";
 import { loadJSON as json, build } from "./core/env.js";
 
@@ -55,6 +56,8 @@ async function start() {
   const family = settings.family;
   const [familySettings, { game }, familyCode] = await Promise.all([json(`data/${family}.json`), import(`./games/${id}/index.js`), import(`./${family}/index.js`)]);
   const level = Math.max(1, Math.min(levelsOf(kit), Number(ask.get("level")) || 1));
+  // the game's lines map, made once: its own lines, its family's and the kit's, by slot, for the round and the scenes
+  const lines = linesOf({ kit, family: familySettings, settings });
   // "New player" in the cog: the same link with a fresh player, started again (the plain link stays the child's)
   const player = {
     name: playerName(progress.id, kit.cog.player),
@@ -71,13 +74,13 @@ async function start() {
     // the round's lifetime: its clock, its kit, and its scenes' lifetimes, each a part of it
     const roundLife = (last = page.child());
     const seed = Number(ask.get("seed")) || Math.floor(Math.random() * 2 ** 31);
-    const round = newRound({ game: id, settings, people: people.people, level, seed, player: progress.player, ladder: progress.ladder, met: progress.met, today: new Date().toDateString(), best: progress.best, earned: progress.earned, tried: triedOf(progress), card: game.rules.card });
+    const round = newRound({ game: id, settings, people: people.people, level, seed, player: progress.player, ladder: progress.ladder, met: progress.met, today: new Date().toDateString(), best: progress.best, earned: progress.earned, tried: triedOf(progress), card: game.rules.card, lines });
     // a grown-up's lab from the labs page (?lab=wrong-order: the round opens on its dishes made, one wrong): never in a store
     // build, and never kept in anyone's record (its dishes are made up); the family says which labs it offers
     const lab = ask.get("lab");
     if (lab && build() === "store") throw new Error("labs are for testing only");
     if (lab) round.lab = lab;
-    const parts = { game, settings, [family]: familySettings, kit, people: people.people, stage, say, art, round, roundLife, player, meet: (key) => !round.lab && meetNow(progress, key) };
+    const parts = { game, settings, [family]: familySettings, kit, lines, people: people.people, stage, say, art, round, roundLife, player, meet: (key) => !round.lab && meetNow(progress, key) };
     let run = null;
     const scenes = await familyCode.scenesWithViews({ ...parts, send: (move) => run.send(move), tree: () => run.tree() });
     run = createRunner({

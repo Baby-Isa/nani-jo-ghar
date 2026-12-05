@@ -14,10 +14,9 @@ import { cookLights } from "./cook.lights.js";
 import { rowMayHold, hiddenWord, TAKE_BACK } from "./cook.rules.js";
 import { createCountPills } from "./count-pills.js";
 import { reviewView } from "./review.view.js";
+import { lineOf } from "../shared/lines.rules.js";
 
-const fill = (meaning, item) => JSON.parse(JSON.stringify(meaning).replace(/\$item/g, item));
-
-export function cookView({ stage, say, kit, kitchen, settings, game, people, ui, send, peek, ctxOf, picOf }) {
+export function cookView({ stage, say, kit, kitchen, settings, lines, steps, game, people, ui, send, peek, ctxOf, picOf }) {
   const G = game.rules;
   const A = settings.art;
   const K = kitchen.layout;
@@ -49,12 +48,21 @@ export function cookView({ stage, say, kit, kitchen, settings, game, people, ui,
     return G.look(x.emptied ? G.reset() : x.dish, { fire: f.fire, heat: f.heat, lo: k.lo, hi: k.hi, boilAt: bubbleAt(k), rate: k.rate }, ctxOf(s, v));
   };
 
-  /** Nani's line for a step: the game's own line for a thing where it has one, else the family's. */
+  /** A slot's line from the game's lines map, for a thing (where it is about one), as the language engine says it. */
+  const slotLine = (slot, item) => {
+    const line = lineOf(lines, slot, { item, word: settings.words });
+    return line ? say.line(line.meaning) : null;
+  };
+  /** A thing's word alone, its "word" slot's line (none where the slot is empty). */
+  const wordLine = (item) => {
+    const line = lineOf(lines, "word", { thing: item });
+    return line ? say.word(line.meaning.word) : null;
+  };
+  /** Nani's line for a step: its slot's line, the game's own for a thing where it has one, else the family's. */
   function lineFor(step) {
     if (step && step.kind === "choose") return lineFor(step.then);
     if (!step || !step.line) return null;
-    if (step.line === "use") return say.line((settings.lines.use && settings.lines.use[step.item]) || fill(kitchen.lines.use, step.item));
-    return say.line(settings.lines[step.line] || kitchen.lines[step.line]);
+    return slotLine(step.line, step.item);
   }
 
   const ticks = (s, v) => ui.cards.ticks(v, s.vessels[v].ticked, s.vessels[v].placed);
@@ -82,7 +90,7 @@ export function cookView({ stage, say, kit, kitchen, settings, game, people, ui,
   const itemRow = (v, item) => (ui.round.order.for[v].items.find((i) => i.word === item && !i.no) || {}).id;
 
   /** Her helper card: the thing to use now as its own word card, its speaker saying that word alone. */
-  const helperCard = (step) => ({ pic: kit.wordArt[step.item].art, line: say.word(step.item) });
+  const helperCard = (step) => ({ pic: kit.wordArt[step.item].art, line: wordLine(step.item) });
 
   const handlers = {
     // a first-time light of its own, at its moment: the count pill, the first time a spoonful thing goes past what was asked
@@ -98,7 +106,8 @@ export function cookView({ stage, say, kit, kitchen, settings, game, people, ui,
       counts(s);
       lights.clear();
       D.shelf.pop(e.item, pills.popAt(D.plan, v, e.item));
-      if (atLevel(kit.levels.wordAtTap, level)) say.speak(say.word(e.item), { ifIdle: true });
+      const word = atLevel(kit.levels.wordAtTap, level) && wordLine(e.item);
+      if (word) say.speak(word, { ifIdle: true });
       const look = lookOf(s, v);
       const pan = D.vessels[v].pan;
       if (e.how === "pour")
@@ -137,12 +146,14 @@ export function cookView({ stage, say, kit, kitchen, settings, game, people, ui,
       life.wait(C.flameAfterMs).then(() => ui.sounds.play("flame", { under: true }));
     },
     "not-yet"() {
-      say.speak(say.line(kit.lines.notYet));
+      const line = slotLine("not-yet");
+      if (line) say.speak(line);
     },
     // a wrong thing refused (where the level refuses it): Nani's "no", after any line being said, as a tapped word waits
     // its turn, never dropped
     no() {
-      say.speak(say.line(kit.lines.no));
+      const line = slotLine("no");
+      if (line) say.speak(line);
     },
     green() {
       ui.sounds.play("green");
@@ -274,10 +285,12 @@ export function cookView({ stage, say, kit, kitchen, settings, game, people, ui,
       const n = state.vessels.length;
       const row = state.row;
       // every line Nani can say in this scene, its clips decoded now rather than as each step opens
-      for (const k of Object.keys(kitchen.lines).concat(Object.keys(settings.lines))) if (k !== "use" && !k.startsWith("_")) lineFor({ line: k });
+      for (const slot of steps) if (slot !== "use") lineFor({ line: slot });
       row.flat().forEach((item) => lineFor({ line: "use", item }));
-      say.warm(kit.lines.notYet);
-      say.warm(kit.lines.no);
+      for (const slot of ["not-yet", "no"]) {
+        const line = lineOf(lines, slot);
+        if (line) say.warm(line.meaning);
+      }
       stage.clear("worktop");
       stage.show("worktop");
       const view = { s: stage.scaleOf("worktop"), top: stage.topOf("worktop"), left: 0, right: stage.sheet.w };

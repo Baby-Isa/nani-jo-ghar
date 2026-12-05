@@ -308,32 +308,145 @@
   }
  },
  "lines": {
-  "_about": "Nani's lines for this game's own steps, as meanings for the language engine. standing: shown before the first step. use: a thing with its own line; any other thing takes the kitchen's line. take: the ready pan into the glass, one glass at a time, so always Mum's one-person line, \"his or her glass\", which follows the glass, right for a man or a woman, at every level (Zafar, 19 Nov); takeAgain: a full glass's second pour.",
-  "standing": {
-   "fn": "Say",
-   "x": "cook.guide.chai-tray"
-  },
-  "use": {
-   "cook-paani": {
-    "fn": "Say",
-    "x": "cook.guide.chai-tray:water"
+  "_about": "Chai's own lines, by slot: the lines map (its contract: js/shared/lines.rules.js). The Lines section of docs/games/chai.md is made from it; see there what each line is and when it is heard.",
+  "ask": [
+   {
+    "id": "ask-spice",
+    "moment": "the order: its opening",
+    "who": "each person ordering",
+    "when": { "ask.spice": true },
+    "lands": "spice",
+    "register": "polite",
+    "why": "the order's opening when a spice is asked for: the spice named in it, its card popping on its own word",
+    "teaches": [{ "row": 3, "role": "secondary" }],
+    "meaning": { "fn": "Need", "who": "p1", "thing": { "fn": "MixedIn", "head": "$word.dish", "x": { "fn": "Item", "kind": "$ask.spice" } } }
    },
-   "cook-chai": {
-    "fn": "Say",
-    "x": "cook.guide.chai-tray:tea"
+   {
+    "id": "ask-half",
+    "moment": "the order: its opening",
+    "who": "each person ordering",
+    "when": [{ "ask.amount": "$word.half", "ask.named": false }, { "ask.amount": "$word.half", "ask.milk": true, "ask.sugar": true }],
+    "lands": "amount",
+    "register": "polite",
+    "why": "the order's opening when half a glass is asked for, and the order names no kind or is milky and sweet: half named in it",
+    "teaches": [{ "row": 3, "role": "secondary" }, { "row": 19, "role": "primary" }],
+    "meaning": { "fn": "Need", "who": "p1", "thing": { "fn": "Item", "kind": "$word.dish", "mods": ["$word.half"] } }
+   },
+   {
+    "id": "ask-black",
+    "moment": "the order: its opening",
+    "who": "each person ordering",
+    "when": { "ask.named": true, "ask.milk": false },
+    "register": "polite",
+    "why": "the order's opening for black chai, named (from level 3)",
+    "teaches": [{ "row": 3, "role": "secondary" }],
+    "meaning": { "fn": "Need", "who": "p1", "thing": { "fn": "Item", "kind": "$word.dish", "mods": ["$word.black"] } }
+   },
+   {
+    "id": "ask-unsweetened",
+    "moment": "the order: its opening",
+    "who": "each person ordering",
+    "when": { "ask.named": true, "ask.sugar": false },
+    "register": "polite",
+    "why": "the order's opening for unsweetened chai, named (from level 3)",
+    "teaches": [{ "row": 3, "role": "secondary" }],
+    "meaning": { "fn": "Need", "who": "p1", "thing": { "fn": "Item", "kind": "$word.dish", "mods": ["$word.unsweet"] } }
+   },
+   {
+    "id": "ask-plain",
+    "moment": "the order: its opening",
+    "who": "each person ordering",
+    "register": "polite",
+    "why": "the order's opening, \"I'd like chai\", with the formal, agreeing ending, \"so they learn properly\" (decision 27): every other order",
+    "teaches": [{ "row": 3, "role": "secondary" }],
+    "meaning": { "fn": "Need", "who": "p1", "thing": { "fn": "Item", "kind": "$word.dish" } }
    }
-  },
-  "take": {
-   "fn": "Say",
-   "x": "phrase.put-it-in-his-or-her-glass"
-  },
-  "take-again": {
-   "fn": "Say",
-   "x": "cook.guide.chai-tray:pour-again"
-  }
+  ],
+  "items": [
+   {
+    "id": "card-dish",
+    "moment": "the order: each thing, as its card pops",
+    "who": "each person ordering",
+    "why": "the dish's own card, at level 1 only, popping on the dish word itself",
+    "meaning": { "fn": "Item", "kind": "$word.dish", "n": 1 }
+   },
+   {
+    "id": "card-thing",
+    "moment": "the order: each thing, as its card pops",
+    "who": "each person ordering",
+    "why": "a thing asked for, said as its card pops (milk, cardamom, ginger), and a thing as it went in on the wrong-order card",
+    "meaning": { "fn": "Item", "kind": "$thing" }
+   },
+   {
+    "id": "card-count",
+    "moment": "the order: each thing, as its card pops",
+    "who": "each person ordering",
+    "why": "a counted thing with its number (one to three sugars), and on the wrong-order card as many as went in, up to six",
+    "teaches": [{ "row": 6, "role": "primary", "level": 2 }, { "row": 10, "role": "tertiary" }],
+    "meaning": { "fn": "Item", "kind": "$thing", "n": "$n" }
+   },
+   {
+    "id": "card-amount",
+    "moment": "the order: each thing, as its card pops",
+    "who": "each person ordering",
+    "why": "half or full, its card at the row's end, \"that's when they need to see it (before they pour)\" (Zafar, 18 Nov)",
+    "teaches": [{ "row": 19, "role": "primary", "level": 4 }],
+    "meaning": { "fn": "Amt", "x": "$amount" }
+   },
+   {
+    "id": "card-no",
+    "moment": "the order: each thing, as its card pops",
+    "who": "each person ordering",
+    "why": "a \"no\" (no milk, no sugar), said last so the row only moves forward: two orders alike but for the no",
+    "teaches": [{ "row": 4, "role": "primary" }],
+    "meaning": { "fn": "NoItem", "x": { "fn": "Item", "kind": "$thing" } }
+   }
+  ],
+  "use": [
+   {
+    "id": "use-water",
+    "moment": "cooking: put a thing in",
+    "who": "Nani",
+    "when": { "item": "$word.water" },
+    "why": "Nani: put the water in the pan, Mum's whole take (12 Nov), which he liked",
+    "teaches": [{ "row": 1, "role": "secondary" }],
+    "meaning": { "fn": "Say", "x": "cook.guide.chai-tray:water" }
+   },
+   {
+    "id": "use-tea",
+    "moment": "cooking: put a thing in",
+    "who": "Nani",
+    "when": { "item": "$word.leaves" },
+    "why": "Nani: put the tea in the pan, Mum's whole take (12 Nov)",
+    "teaches": [{ "row": 1, "role": "secondary" }],
+    "meaning": { "fn": "Say", "x": "cook.guide.chai-tray:tea" }
+   }
+  ],
+  "take": [
+   {
+    "id": "take",
+    "moment": "cooking: pour into the glass",
+    "who": "Nani",
+    "why": "Nani: put it in his or her glass, at every pour, one glass at a time (Zafar, 19 Nov)",
+    "teaches": [{ "row": 1, "role": "secondary" }],
+    "meaning": { "fn": "Say", "x": "phrase.put-it-in-his-or-her-glass" },
+    "mum": "Put it in his or her glass."
+   }
+  ],
+  "take-again": [
+   {
+    "id": "take-again",
+    "moment": "cooking: the second pour",
+    "who": "Nani",
+    "why": "Nani at level 4: fill it up all the way, a full glass's second pour",
+    "teaches": [{ "row": 1, "role": "secondary" }],
+    "meaning": { "fn": "Say", "x": "cook.guide.chai-tray:pour-again" },
+    "mum": "Fill it up all the way. (the second pour at chai level 4, to the top line)"
+   }
+  ]
  },
  "teaches": {
-  "_about": "What this game carries, as data: the single source for the word counter. id: the word's id in the language engine, or a row of the grammar ladder. role: primary (the game cannot be won without understanding it), secondary (heard and used, not deciding), tertiary (heard in passing). level: where it enters. Written from what old chai really says on 17 Nov 2026; the roles are the lead builder's reading, for Zafar to correct.",
+  "_about": "The words this game carries, as data: the single source for the word counter (the grammar ladder's rows it carries are counted from its lines map, `lines`, each line's `teaches`). id: the word's id in the language engine. role: primary (the game cannot be won without understanding it), secondary (heard and used, not deciding), tertiary (heard in passing). level: where it enters. Written from what old chai really says on 17 Nov 2026; the roles are the lead builder's reading, for Zafar to correct.",
   "starter": false,
   "words": [
    {
@@ -502,21 +615,6 @@
     "why": "the serve's \"his or her glass\", said for every glass, one at a time (Zafar, 19 Nov)"
    },
    {
-    "id": "adv.all",
-    "role": "tertiary",
-    "level": 1
-   },
-   {
-    "id": "gen.of",
-    "role": "tertiary",
-    "level": 1
-   },
-   {
-    "id": "v.make",
-    "role": "tertiary",
-    "level": 1
-   },
-   {
     "id": "phrase.fill-it-up-all-the-way",
     "role": "tertiary",
     "level": 4
@@ -584,50 +682,6 @@
     "role": "tertiary",
     "level": 4,
     "why": "the decoy that looks like sugar"
-   }
-  ],
-  "patterns": [
-   {
-    "row": 4,
-    "role": "primary",
-    "level": 2,
-    "why": "two orders alike but for the no: milk, no milk"
-   },
-   {
-    "row": 6,
-    "role": "primary",
-    "level": 2,
-    "why": "one, two, three sugars"
-   },
-   {
-    "row": 19,
-    "role": "primary",
-    "level": 4,
-    "why": "half or full"
-   },
-   {
-    "row": 3,
-    "role": "secondary",
-    "level": 1,
-    "why": "I want: heard in every order"
-   },
-   {
-    "row": 1,
-    "role": "secondary",
-    "level": 1,
-    "why": "Nani's commands"
-   },
-   {
-    "row": 10,
-    "role": "tertiary",
-    "level": 1,
-    "why": "the number agrees with the thing"
-   },
-   {
-    "row": 23,
-    "role": "tertiary",
-    "level": 1,
-    "why": "put it in, with its helper verb"
    }
   ]
  },
@@ -834,11 +888,5 @@
    "pour-tea",
    "pour-short"
   ]
- },
- "greeting": {
-  "_about": "The greeting slot: the person who orders first greets the child on the first meeting of the day, with the right answer and one wrong one offered alike. The lines are the kit's.",
-  "line": "salaam",
-  "right": "salaam-reply",
-  "wrong": "goodbye"
  }
 }

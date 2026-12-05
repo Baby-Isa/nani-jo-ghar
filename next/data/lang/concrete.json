@@ -483,9 +483,10 @@
     }
    ],
    "status": "confirmed",
-   "src": "grammar-notes §27 B40 (Tu muke chai banai dinda? / Aai muke chai banai dinda?), §30 K7-K9, §29 R10",
+   "src": "grammar-notes §27 B40 (Tu muke chai banai dinda? / Aai muke chai banai dinda?), §30 K7-K9, §29 R10; §72 (Zafar, 4 Dec: dinde to a younger person, dinda to an older one)",
    "notes": [
-    "No word for 'can': the question is in the rising voice at the end (§27 B40). dinda and dinde: which is for an elder is open (§37.7)."
+    "No word for 'can': the question is in the rising voice at the end (§27 B40).",
+    "The asking give follows who is asked (Zafar, 4 Dec, §72; settles §37.7): tu takes dinde, aai takes dinda. Mum's takes Tu muke … banai dinda? (§27 B40, §30 K7-K9; CK-CHAI-79) are kept, unchanged and detached: Zafar's decision 1 (4 Dec) pairs tu with dinde, so they are to be re-recorded with dinde (G12)."
    ]
   },
   "HowAreYou": {
@@ -525,7 +526,8 @@
    "status": "confirmed",
    "src": "grammar-notes §27 B43, §29 R11 (Aau theek ai; spelling confirmed by Zafar 26 Sept)",
    "notes": [
-    "Mum says ai, not aiya, here (Aau theek ai) although 'I am' elsewhere is aiya (Aau rasore me aiya, §51): a fixed phrase or a real difference? Ask Mum."
+    "Mum says ai, not aiya, here (Au theek ai) although 'I am' elsewhere is aiya (Au rasore me aiya, §51): a fixed phrase or a real difference? Ask Mum.",
+    "I is spelled Au (Zafar, 4 Dec, §72); the notes have aau."
    ]
   },
   "NotNeed": {
@@ -1005,7 +1007,32 @@
     }
    ],
    "status": "confirmed",
-   "src": "grammar-notes §9 (hi ambo khan, ke hi maani khan: ke = or), §46 (wadho ke nindho?)"
+   "src": "grammar-notes §46 (wadho ke nindho?); §72 (Zafar, 4 Dec: ke when asking)",
+   "notes": [
+    "The meaning's mood picks the word (Zafar, 4 Dec, §72): ke when asking (the default), ka when telling or instructing (mood: \"tell\"). §9's instruction is now Hi ambo khan, ka hi maani khan (Zafar, 4 Dec, second pantry note 2:57-3:02: it replaces §9's ke)."
+   ],
+   "exceptions": [
+    {
+     "only": {
+      "$mood": [
+       "tell"
+      ]
+     },
+     "slots": [
+      {
+       "arg": "a"
+      },
+      {
+       "lex": "conj.or-tell"
+      },
+      {
+       "arg": "b"
+      }
+     ],
+     "status": "confirmed",
+     "src": "grammar-notes §72 (Zafar, 4 Dec: ka when telling or instructing, 'sit here or there'; second pantry note 2:57-3:02: Hi ambo khan, ka hi maani khan, replacing §9's ke)"
+    }
+   ]
   },
   "PutAt": {
    "slots": [
@@ -1269,11 +1296,7 @@
      "lex": "post.for"
     },
     {
-     "lex": "v.take",
-     "cell": "conj"
-    },
-    {
-     "lex": "v.come",
+     "lex": "v.bring",
      "cell": "conj"
     },
     {
@@ -1283,21 +1306,52 @@
    ],
    "mark": ".",
    "status": "draft",
-   "src": "grammar-notes §65 (12 Nov 0:38-0:43: Hi muke chai lai khani achi de, bring me these for chai: khani achi de, take and come and give)",
+   "src": "grammar-notes §65 (12 Nov 0:38-0:43: Hi muke chai lai khani achi de, bring me these for chai), §72 (Zafar, 4 Dec: bring is khanyetchi de, his spelling; khani achi de is the same phrase heard as three words)",
    "notes": [
-    "Said with chai only; a he-word dish takes its -e form before lai (§18, §41)."
+    "Said with chai only; a he-word dish takes its -e form before lai (§18, §41).",
+    "Mum's 12 Nov take (hi-muke-chai-lai-khani-achi-de) is transcribed khani achi de: it no longer matches the rule's words; kept, for Zafar (G12)."
    ]
   },
   "Fetch": {
-   "status": "unknown",
-   "ask": [
-    "L29",
-    "N1",
-    "N2"
+   "slots": [
+    {
+     "arg": "to",
+     "case": "dat"
+    },
+    {
+     "arg": "things",
+     "required": true,
+     "list": {
+      "ask": [
+       "K14",
+       "L29"
+      ]
+     }
+    },
+    {
+     "lex": "v.bring",
+     "cell": "conj"
+    },
+    {
+     "lex": "v.give",
+     "cell": "imp.informal"
+    }
    ],
-   "english": "Bring me {things}",
-   "what": "Nani sending the child to fetch a list ('bring me flour, sugar and milk')",
-   "src": "grammar-kb feature 23; Round 5 L29"
+   "mark": ".",
+   "only": {
+    "to.person": [
+     "p1"
+    ]
+   },
+   "onlyAsk": [
+    "new (bring it to someone else: not said)"
+   ],
+   "status": "draft",
+   "src": "grammar-notes §72 (Zafar, 4 Dec: Muke khun khanyetchi de; the pantry voice note's K2)",
+   "notes": [
+    "Draft, one thing only: §72 gives one sentence. Two things wait on Zafar's tick of K14 (Muke dudh ne khun khani achi de, pantry-kutchi-to-confirm.md); three or more on L29.",
+    "The asking form (will you bring …? khanyetchi dinde, K4, K34) is not in this rule: told, not asked."
+   ]
   },
   "GaveTo": {
    "slots": [
@@ -1325,6 +1379,85 @@
     "The past of give follows the giver's gender (dino / dini), and for 'I' the speaker's (dinos / dinis: Zafar 26 Oct). The thing given (ambo, a he-word) does not change it (E panke ambo dini)."
    ],
    "exceptions": [
+    {
+     "only": {
+      "$tense": [
+       "fut"
+      ],
+      "who.person": [
+       "p2",
+       "p2resp"
+      ]
+     },
+     "slots": [
+      {
+       "arg": "who",
+       "case": "dir"
+      },
+      {
+       "arg": "to",
+       "case": "dat"
+      },
+      {
+       "arg": "thing",
+       "case": "dir"
+      },
+      {
+       "lex": "v.give",
+       "cell": "fut.{who.person}"
+      }
+     ],
+     "status": "confirmed",
+     "src": "grammar-notes §72 (Zafar, 4 Dec, second pantry note 0:46-1:25: Tu muke chai dinde, a boy or a girl; Aai muke chai dinda; Aai loka muke chai dinda)"
+    },
+    {
+     "only": {
+      "$tense": [
+       "fut"
+      ],
+      "who.lex": [
+       "pron.p3"
+      ],
+      "who.number": [
+       "sg"
+      ]
+     },
+     "slots": [
+      {
+       "arg": "who",
+       "case": "dir"
+      },
+      {
+       "arg": "to",
+       "case": "dat"
+      },
+      {
+       "arg": "thing",
+       "case": "dir"
+      },
+      {
+       "lex": "v.give",
+       "cell": "fut.p3.{$g|who.gender}"
+      }
+     ],
+     "status": "confirmed",
+     "src": "grammar-notes §72 (Zafar, 4 Dec, second pantry note 0:56-1:08: E muke chai dindi, she; E muke chai dindo, he; said with e only)"
+    },
+    {
+     "only": {
+      "$tense": [
+       "fut"
+      ]
+     },
+     "status": "unknown",
+     "ask": [
+      "G-TENSE-120",
+      "new"
+     ],
+     "what": "I, we, they, a name or an elder will give (only you, e for he or she, and the elders' aai were said)",
+     "english": "someone will give {thing} to someone",
+     "src": "grammar-notes §72 (only you, he and she with e, and the elders were said); §21 (an elder takes the plural ending: e achda)"
+    },
     {
      "only": {
       "who.person": [
@@ -1448,7 +1581,10 @@
    ],
    "mark": ".",
    "status": "draft",
-   "src": "grammar-notes §60 C95 (Muke winnu aaye; Inke winnu aaye; Iloka ke winnu aaye; Zafar 26 Oct, decision 2)"
+   "src": "grammar-notes §60 C95 (Muke winnu aaye; Inke winnu aaye; Iloka ke winnu aaye; Zafar 26 Oct, decision 2)",
+   "notes": [
+    "With make, Zafar writes one word, banaynuai (Muke chai banaynuai, I want to make tea: §72, 4 Dec), not winnu aaye's two: this rule does not build it (make has no 'to do' form here), so the engine keeps Zafar's sentence as a phrase."
+   ]
   },
   "HaveTo": {
    "slots": [

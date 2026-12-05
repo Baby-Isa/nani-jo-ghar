@@ -408,8 +408,12 @@ export function linearize(L, meaning, ctx = {}) {
         });
         return;
       }
+      // a rule that gives only how the last item joins (`last`, no `between`) has no join for the middle of a longer
+      // list: that is a gap, never a guess (Fetch: two things are said, three are not yet; grammar-notes §72)
       items.forEach((it, i) => {
-        if (i) runSlots(i === items.length - 1 ? slot.list.last || slot.list.between || [] : slot.list.between || [], scope);
+        const join = i && (i === items.length - 1 ? slot.list.last || slot.list.between : slot.list.between);
+        if (i && join) runSlots(join, scope);
+        else if (i) placeholder("and", addGap({ kind: "rule", id: `${scope.meaning.fn}.${slot.arg}:list`, what: `how to join the middle of a list of ${slot.arg} in ${scope.meaning.fn}`, ask: [].concat(slot.list.ask || []) }));
         linValue(it, argDecl, { ...slot, each: false, list: null }, scope, inhCase);
       });
       return;
@@ -440,7 +444,13 @@ export function linearize(L, meaning, ctx = {}) {
       }
       if (slot.arg) {
         const v = scope.meaning[slot.arg];
-        if (v == null) continue; // absent (optional) arguments say nothing
+        // absent (optional) arguments say nothing; a slot the sentence cannot do without (`required`) is a gap when absent
+        // or an empty list (Fetch with nothing to bring: grammar-notes §72 gives no such sentence)
+        if (slot.required && (v == null || (Array.isArray(v) && !v.length))) {
+          placeholder(slot.arg, addGap({ kind: "rule", id: `${scope.meaning.fn}.${slot.arg}:missing`, what: `${scope.meaning.fn} with no ${slot.arg}`, ask: [] }));
+          continue;
+        }
+        if (v == null) continue;
         const inhCase = slot.case ? fill(slot.case, scope).cell : "dir";
         if (slot.via) {
           [].concat(v).forEach((x) => linNode({ fn: slot.via, x, $parent: scope.own }, { case: inhCase }));
@@ -468,6 +478,9 @@ export function linearize(L, meaning, ctx = {}) {
       placeholder(m0.fn, g);
       return;
     }
+    // an argument whose values the abstract syntax lists (Or's mood: ask, tell) takes only those: a misspelt value is a gap,
+    // never a silent fall back to the default
+    const badArg = Object.entries(abs.args || {}).find(([name, decl]) => m0[name] != null && Array.isArray(decl.values) && !decl.values.includes(m0[name]));
     const found = ruleFor(m0);
     const m = found.m;
     let rule = found.rule;
@@ -481,15 +494,17 @@ export function linearize(L, meaning, ctx = {}) {
       scope.ruleDraft = rule.status === "draft";
     }
     if (m0.$parent) scope.argFeats = ((base) => (name) => (name === "parent" ? m0.$parent : base(name)))(scope.argFeats);
-    const unknown = !rule || rule.status === "unknown" || !onlyHolds(rule, scope);
+    const unknown = badArg || !rule || rule.status === "unknown" || !onlyHolds(rule, scope);
     if (unknown) {
       const why = !rule ? "no rule yet" : rule.status === "unknown" ? "not known yet" : "not known for this case";
-      const g = addGap({
-        kind: "rule",
-        id: m.fn,
-        what: `how to say "${(rule && rule.what) || abs.en || m.fn}" (${why})`,
-        ask: [].concat((rule && (rule.status === "unknown" ? rule.ask : rule.onlyAsk || rule.ask)) || abs.ask || []),
-      });
+      const g = badArg
+        ? addGap({ kind: "rule", id: `${m0.fn}.${badArg[0]}`, what: `"${m0[badArg[0]]}" is not a ${badArg[0]} of ${m0.fn} (${badArg[1].values.join(", ")})`, ask: [] })
+        : addGap({
+            kind: "rule",
+            id: m.fn,
+            what: `how to say "${(rule && rule.what) || abs.en || m.fn}" (${why})`,
+            ask: [].concat((rule && (rule.status === "unknown" ? rule.ask : rule.onlyAsk || rule.ask)) || abs.ask || []),
+          });
       // the honest rendering: the rule's English with its arguments said in Kutchi where they can be
       const tpl = (rule && rule.english) || abs.english || abs.en || m.fn;
       String(tpl)

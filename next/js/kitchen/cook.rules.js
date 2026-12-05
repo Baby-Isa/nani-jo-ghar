@@ -4,7 +4,9 @@
  * (this family's), the stuck-help clocks (the kit's) and the game's own rules, which it asks three questions:
  * what is the next right move, is this dish right, reset this dish. It ends itself when every dish holds what was asked.
  *
- *   cookRules({ game, settings, kitchen, kit }) -> { start, move, leave, stepOf, ctxOf }
+ *   cookRules({ game, settings, kitchen, kit }) -> { start, move, leave, stepOf, ctxOf, steps, slots }
+ *   steps: the slots of the game's lines map Nani's lines for the steps are read by (a step's `line` names one); slots:
+ *   those, a thing's word alone, and her "no" and "not yet"
  *   hiddenWord(step, hint) -> the thing whose word Nani's line shows as dots while her hint is shut, or null
  *   rowMayHold(settings, kit, level) -> every thing the row may hold (its pictures are named before the row is drawn)
  *   TAKE_BACK: the count pill's first-time light, as its light event names it
@@ -46,6 +48,10 @@ export const hiddenWord = (step, hint = false) => {
   const st = step && step.kind === "choose" ? step.then : step;
   return st && st.hides && !hint ? st.item : null;
 };
+
+/** Nani's lines for the family's steps, by slot (a step's `line` is one of them), and those the cook's events call for. */
+const STEP_SLOTS = ["use", "light", "turn-down", "take", "take-again"];
+const SAID_SLOTS = ["word", "no", "not-yet"];
 
 export function cookRules({ game, settings, kitchen, kit }) {
   const G = game.rules;
@@ -415,6 +421,8 @@ export function cookRules({ game, settings, kitchen, kit }) {
 
   return {
     states: ["cooking", "review", "wrong-order", "done"],
+    steps: STEP_SLOTS,
+    slots: STEP_SLOTS.concat(SAID_SLOTS),
     start(round, chance) {
       const s = {
         name: "cooking",

@@ -7,10 +7,10 @@
    "ref": "p1",
    "person": "p1",
    "number": "sg",
-   "lemma": "aau",
+   "lemma": "au",
    "gloss": "I / me",
    "forms": {
-    "dir": "aau",
+    "dir": "au",
     "dat": "muke",
     "poss.he.sg.dir": {
      "t": "munjo",
@@ -44,7 +44,15 @@
     "§51 C61 (aau)"
    ],
    "notes": [
-    "muke = to me: wanting, knowing and needing all take the 'to me' form (§37.1)."
+    "muke = to me: wanting, knowing and needing all take the 'to me' form (§37.1).",
+    "Spelled Au (Zafar, 4 Dec, evening, §72: 'Spell it like Au', with a U, not a W); aau before. Mum writes au too (§69-§70)."
+   ],
+   "history": [
+    {
+     "date": "2026-12-04",
+     "change": "lemma and form dir: aau respelled au, everywhere the family's Kutchi is written (the recordings' text too, never their audio)",
+     "src": "grammar-notes §72 (Zafar, 4 Dec 2026, second pantry note 2:05-2:11: 'U'; evening message: 'Spell it like Au')"
+    }
    ]
   },
   {
@@ -86,6 +94,9 @@
    "src": [
     "grammar-notes §21",
     "§51 C62"
+   ],
+   "notes": [
+    "Nani says tu to the child playing, not aai (Zafar, 4 Dec, §72)."
    ]
   },
   {
@@ -134,6 +145,30 @@
    "src": [
     "grammar-notes §21",
     "§51 C63"
+   ]
+  },
+  {
+   "id": "pron.p2resp-pl",
+   "pos": "Pron",
+   "ref": "p2resppl",
+   "person": "p2resp",
+   "number": "pl",
+   "lemma": "aai loka",
+   "gloss": "you (elders, more than one)",
+   "forms": {
+    "dir": {
+     "t": "aai loka",
+     "status": "draft",
+     "src": "grammar-notes §72 (Zafar, 4 Dec 2026, second pantry note 1:15-1:25; spelling: Whisper heard lokha; loka is the lead's choice, after eloka: draft until Zafar ticks it (G3; the final review, 4 Dec, A2); the meaning is his)"
+    }
+   },
+   "status": "draft",
+   "src": [
+    "grammar-notes §72 (Zafar, 4 Dec 2026, second pantry note 1:15-1:25: Aai loka muke chai dinda; in the plural aai becomes aai loka)"
+   ],
+   "notes": [
+    "The elder's give (dinda) is the same for one elder and for more; the plural shows in aai loka (§72).",
+    "Draft: the spelling loka is the lead's (Whisper heard lokha), for Zafar's tick."
    ]
   },
   {
@@ -5503,7 +5538,7 @@
    "history": [
     {
      "date": "2026-10-05",
-     "change": "status: rasoro is Mum's own word (Aau rasore me aiya); only its -e form before a postposition is a draft, and that is the paradigm cell's status",
+     "change": "status: rasoro is Mum's own word (Au rasore me aiya); only its -e form before a postposition is a draft, and that is the paradigm cell's status",
      "src": "grammar-notes §20, §51 C61"
     }
    ]
@@ -6621,6 +6656,32 @@
      "E82"
     ]
    }
+  },
+  {
+   "id": "n.oclock",
+   "pos": "N",
+   "gender": null,
+   "lemma": "wage",
+   "gloss": "o'clock (ba wage: two o'clock)",
+   "forms": {
+    "pl.dir": {
+     "t": "wage",
+     "status": "confirmed",
+     "src": "grammar-notes §72 (Zafar, 4 Dec 2026: ba wage, two o'clock)"
+    }
+   },
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §72 (Zafar, 4 Dec 2026: Muke ba wage chai khapeti; wage, o'clock: no word starts with V, §28)"
+   ],
+   "ask": {
+    "gender": [
+     "new"
+    ]
+   },
+   "notes": [
+    "Heard after ba (two) only; one o'clock and 'it's N o'clock' are not said."
+   ]
   },
   {
    "id": "n.oil",
@@ -11981,17 +12042,18 @@
   {
    "id": "v.bring",
    "pos": "V",
-   "lemma": "khanech",
+   "lemma": "khanyech",
    "gloss": "bring",
    "forms": {
     "imp.informal": {
-     "t": "khanech",
-     "src": "grammar-notes §43 C36"
+     "t": "khanyech",
+     "status": "confirmed",
+     "src": "grammar-notes §72 (Zafar, 4 Dec, second pantry note 1:51-2:04: 'Number four is the second one': khanyech, not khanech)"
     },
     "conj": {
-     "t": "khanechi",
-     "status": "draft",
-     "src": "grammar-notes §33 S1 (khanechi dinde: ⚠)"
+     "t": "khanyetchi",
+     "status": "confirmed",
+     "src": "grammar-notes §72 (Zafar, 4 Dec: Muke khun khanyetchi de, bring me the sugar; his spelling, one word)"
     },
     "imp.polite": {
      "status": "unknown",
@@ -12005,17 +12067,36 @@
    "src": [
     "grammar-notes §43 (wadho cup khanech)",
     "grammar-notes §33 S1 (khanechi dinde)",
+    "grammar-notes §72 (Zafar, 4 Dec, second pantry note 1:51-2:04: the bare 'bring!' is the second of khanech / khanyech)"
+   ],
+   "notes": [
+    "The bare command is khanyech (Zafar, 4 Dec, §72; was khanech, his spelling of 5 Oct, §43); before de it is khanyetchi (§72): the notes' khani achi de (§65) and S1's khanechi (Whisper's hearing, §33) are the same phrase heard apart."
+   ]
+  },
+  {
+   "id": "v.bring-2",
+   "pos": "V",
+   "lemma": "khanech",
+   "gloss": "bring",
+   "forms": {
+    "imp.informal": {
+     "t": "khanech",
+     "src": "lexicon.md §6.1 (C22-C49 9:56)"
+    },
+    "imp.polite": {
+     "status": "unknown",
+     "ask": [
+      "C142-C151"
+     ],
+     "src": "grammar-notes §38 (only the bare commands to a child were said); the elder's form is asked in Round 5 C142-C151"
+    }
+   },
+   "status": "confirmed",
+   "src": [
     "lexicon.md §6.1 (C22-C49 9:56)"
    ],
    "notes": [
-    "Spelling khanech confirmed by Zafar 5 Oct; khanechi (S1) is Whisper's hearing.",
     "wadho cup khanech (bring the big cup); cf. khanechi (§33 S1)"
-   ],
-   "open": [
-    {
-     "q": "Is khanech the same family as khan (take) + achi (come)? S1's khanechi is ⚠.",
-     "src": "grammar-notes §36 (Claude's check, not evidence), §37.8"
-    }
    ]
   },
   {
@@ -12483,14 +12564,24 @@
      "src": "grammar-notes §9"
     },
     "fut.p2": {
-     "t": "dinda",
+     "t": "dinde",
+     "status": "confirmed",
+     "src": "grammar-notes §72 (Zafar, 4 Dec: dinde to a younger person; the pantry, Nani to the child, uses dinde; second pantry note 0:46-0:51: Tu muke chai dinde, a boy or a girl), §33 S1 (khanechi dinde, Nani to a grandchild)"
+    },
+    "fut.p3.she": {
+     "t": "dindi",
      "status": "draft",
-     "src": "grammar-notes §27 B40, §30 K7-K9 (dinda, said by Mum with tu; sometimes dinde)"
+     "src": "grammar-notes §72 (Zafar, 4 Dec, second pantry note 0:56-1:02: E muke chai dindi, she will give me tea; spelling: Whisper's hearing of Zafar's voice, which heard i for e, for his tick (G3; the final review, 4 Dec, A2); the meaning is his)"
+    },
+    "fut.p3.he": {
+     "t": "dindo",
+     "status": "draft",
+     "src": "grammar-notes §72 (Zafar, 4 Dec, second pantry note 1:03-1:08: E muke chai dindo, he will give me tea; spelling: Whisper's hearing of Zafar's voice, which heard i for e, for his tick (G3; the final review, 4 Dec, A2); the meaning is his)"
     },
     "fut.p2resp": {
      "t": "dinda",
-     "status": "draft",
-     "src": "grammar-notes §27 B40, §29 R10 (Aai muke chai banai dinda?)"
+     "status": "confirmed",
+     "src": "grammar-notes §72 (Zafar, 4 Dec: dinda to an older one; second pantry note 1:09-1:25: Aai muke chai dinda, Aai loka muke chai dinda), §27 B40, §29 R10 (Aai muke chai banai dinda?)"
     },
     "fut.p1.she": {
      "t": "dis",
@@ -12534,14 +12625,8 @@
    "src": [
     "grammar-notes §9 (Muke chamchi de: give me a teaspoon; pass is the same as give)"
    ],
-   "open": [
-    {
-     "q": "dinda and dinde: one is for an elder, one for someone younger; which is which? Mum said dinda with both aai and tu, and dinde as Nani to a grandchild (S1).",
-     "ask": [
-      "Q8"
-     ],
-     "src": "grammar-notes §37.7"
-    }
+   "notes": [
+    "The future give follows who gives (Zafar, 4 Dec, §72): dinde for tu (a boy or a girl), dindi she, dindo he (said with e only; their spellings are Whisper's, draft until Zafar ticks them), dinda for an elder and for elders (aai loka). Asking, it is the same: dinde to a younger person, dinda to an older one (settles §37.7). Mum's takes Tu muke … banai dinda? (§27 B40; CK-CHAI-79) are kept and detached, to be re-recorded with dinde (decision 1, Zafar, 4 Dec)."
    ]
   },
   {
@@ -12843,7 +12928,8 @@
     "cl-make"
    ],
    "notes": [
-    "jhini maani banai"
+    "jhini maani banai",
+    "I'm making tea is Zafar's sentence Au chai banayanti (§72), kept whole as a phrase (phrase.im-making-tea): banayanti is in no cell, so no rule builds another sentence with it."
    ]
   },
   {
@@ -14287,6 +14373,22 @@
    ]
   },
   {
+   "id": "conj.but",
+   "pos": "Conj",
+   "lemma": "pan",
+   "gloss": "but",
+   "forms": {
+    "-": "pan"
+   },
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §72 (Zafar, 4 Dec: pan is both 'but' and 'also', replacing his pun for 'but', 22 Nov)"
+   ],
+   "notes": [
+    "The same word as pan, also (adv.also). Zafar's pun (22 Nov) is replaced."
+   ]
+  },
+  {
    "id": "conj.or",
    "pos": "Conj",
    "lemma": "ke",
@@ -14296,8 +14398,28 @@
    },
    "status": "confirmed",
    "src": [
-    "grammar-notes §9 (hi ambo khan, ke hi maani khan)",
-    "grammar-notes §49 (wadho ke nindho?)"
+    "grammar-notes §49 (wadho ke nindho?)",
+    "grammar-notes §72 (Zafar, 4 Dec: ke when asking)"
+   ],
+   "notes": [
+    "ke when asking; ka when telling or instructing (conj.or-tell: Zafar, 4 Dec, §72). §9's hi ambo khan, ke hi maani khan, an instruction, is now said with ka (§72)."
+   ]
+  },
+  {
+   "id": "conj.or-tell",
+   "pos": "Conj",
+   "lemma": "ka",
+   "gloss": "or (telling or instructing: sit here or there)",
+   "forms": {
+    "-": "ka"
+   },
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §72 (Zafar, 4 Dec: ka when telling or instructing; the pantry uses ka)",
+    "grammar-notes §72 (Zafar, 4 Dec, second pantry note 2:57-3:02: Hi ambo khan, ka hi maani khan, replacing §9's ke)"
+   ],
+   "notes": [
+    "ke when asking (conj.or); ka when telling (§72)."
    ]
   },
   {
@@ -14369,6 +14491,9 @@
    "src": [
     "grammar-notes §8 (Ma lai pan hakro banai)",
     "grammar-notes §9 (dungri pan wij)"
+   ],
+   "notes": [
+    "pan is also 'but' (conj.but: Zafar, 4 Dec, §72)."
    ]
   },
   {
@@ -15745,7 +15870,7 @@
   {
    "id": "phrase.bring-the-big-cup",
    "pos": "Phrase",
-   "lemma": "wadho cup khanech",
+   "lemma": "wadho cup khanyech",
    "gloss": "bring the big cup",
    "parts": [
     {
@@ -15763,7 +15888,8 @@
    ],
    "status": "confirmed",
    "src": [
-    "grammar-notes §43"
+    "grammar-notes §43",
+    "grammar-notes §72 (Zafar, 4 Dec, second pantry note 1:51-2:04: the bare 'bring!' is khanyech; was khanech)"
    ]
   },
   {
@@ -16048,8 +16174,11 @@
   {
    "id": "phrase.can-you-make-me-chai",
    "pos": "Phrase",
-   "lemma": "tu muke chai banai dinda",
+   "lemma": "tu muke chai banai dinde",
    "gloss": "Can you make me chai?",
+   "forms": {
+    "-": "tu muke chai banai dinde"
+   },
    "parts": [
     {
      "lex": "pron.p2",
@@ -16065,7 +16194,7 @@
     },
     {
      "lex": "v.make",
-     "cell": "imp.informal"
+     "cell": "conj"
     },
     {
      "lex": "v.give",
@@ -16078,6 +16207,18 @@
    ],
    "aliases": [
     "story.line.make-chai"
+   ],
+   "history": [
+    {
+     "date": "2026-12-04",
+     "change": "lemma: tu muke chai banai dinda respelled tu muke chai banai dinde: decision 1: tu takes dinde (Mum's take CK-CHAI-79 is kept, detached, to re-record)",
+     "src": "grammar-notes §72 (Zafar, 4 Dec 2026, second pantry note 0:00-0:51)"
+    },
+    {
+     "date": "2026-12-04",
+     "change": "form:-: tu muke chai banai dinda respelled tu muke chai banai dinde: decision 1: tu takes dinde (Mum's take CK-CHAI-79 is kept, detached, to re-record)",
+     "src": "grammar-notes §72 (Zafar, 4 Dec 2026, second pantry note 0:00-0:51)"
+    }
    ]
   },
   {
@@ -16100,7 +16241,7 @@
     },
     {
      "lex": "v.give",
-     "cell": "fut.p2"
+     "cell": "fut.p2resp"
     }
    ],
    "status": "draft",
@@ -16688,7 +16829,7 @@
   {
    "id": "phrase.do-you-know-who-i-am",
    "pos": "Phrase",
-   "lemma": "toke khabar ai, aau ker aiya",
+   "lemma": "toke khabar ai, au ker aiya",
    "gloss": "do you know who I am?",
    "parts": [
     {
@@ -18029,7 +18170,7 @@
   {
    "id": "phrase.help-cook-boy",
    "pos": "Phrase",
-   "lemma": "ha, aau randhan lai madad kar dos",
+   "lemma": "ha, au randhan lai madad kar dos",
    "gloss": "yes, I'll help you cook (a boy says it)",
    "parts": [
     {
@@ -18073,7 +18214,7 @@
   {
    "id": "phrase.help-cook-girl",
    "pos": "Phrase",
-   "lemma": "ha, aau randhan lai madad kar dis",
+   "lemma": "ha, au randhan lai madad kar dis",
    "gloss": "yes, I'll help you cook (a girl says it)",
    "parts": [
     {
@@ -19001,6 +19142,39 @@
    ]
   },
   {
+   "id": "phrase.i-want-chai-at-two-oclock",
+   "pos": "Phrase",
+   "lemma": "muke ba wage chai khapeti",
+   "gloss": "I want chai at two o'clock.",
+   "parts": [
+    {
+     "lex": "pron.p1",
+     "cell": "dat"
+    },
+    {
+     "lex": "num.2",
+     "cell": "-"
+    },
+    {
+     "lex": "n.oclock",
+     "cell": "pl.dir"
+    },
+    {
+     "lex": "n.tea",
+     "cell": "sg.dir"
+    },
+    {
+     "lex": "v.want",
+     "cell": "pres.she.sg"
+    }
+   ],
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §72 (Zafar, 4 Dec 2026: Muke ba wage chai khapeti)",
+    "docs/curriculum/sittings/grammar-2026-11-29/pantry-kutchi-to-confirm.md K53 (Mum's gloss: 'wanted')"
+   ]
+  },
+  {
    "id": "phrase.i-want-shells-for-my-castle",
    "pos": "Phrase",
    "gloss": "I want shells for my castle!",
@@ -19016,6 +19190,22 @@
      "to record"
     ]
    }
+  },
+  {
+   "id": "phrase.i-want-to-make-tea",
+   "pos": "Phrase",
+   "lemma": "muke chai banaynuai",
+   "gloss": "I want to make tea.",
+   "forms": {
+    "-": "muke chai banaynuai"
+   },
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §72 (Zafar, 4 Dec 2026: banaynuai, one word: Muke chai banaynuai)"
+   ],
+   "notes": [
+    "not analysed into words yet: banaynuai is not in the lexicon (build/lang/phrases.mjs)"
+   ]
   },
   {
    "id": "phrase.ill-do-it-you-count",
@@ -19064,7 +19254,7 @@
     "grammar-notes §68-§69 (Mum, 17 Nov 2026, by message, 17:31: au dhirjati, not dhirjanti)"
    ],
    "notes": [
-    "not analysed into words yet: au, dhirjati are not in the lexicon (build/lang/phrases.mjs)"
+    "not analysed into words yet: dhirjati is not in the lexicon (build/lang/phrases.mjs)"
    ],
    "open": [
     {
@@ -19103,7 +19293,7 @@
     "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: au tundi aiya; read by Mum, who sent only corrections: Zafar, 17 Nov); with Mum's corrected root (grammar-notes §69)"
    ],
    "notes": [
-    "not analysed into words yet: au, thandi are not in the lexicon (build/lang/phrases.mjs)"
+    "not analysed into words yet: thandi is not in the lexicon (build/lang/phrases.mjs)"
    ]
   },
   {
@@ -19126,7 +19316,7 @@
   {
    "id": "phrase.im-fine-and-how-are-you",
    "pos": "Phrase",
-   "lemma": "aau theek ai. Aai ki aayo",
+   "lemma": "au theek ai. Aai ki aayo",
    "gloss": "I'm fine. And how are you?",
    "parts": [
     {
@@ -19168,7 +19358,7 @@
   {
    "id": "phrase.im-fine-and-how-are-you-2",
    "pos": "Phrase",
-   "lemma": "aau theek ai. Tu ki aiye",
+   "lemma": "au theek ai. Tu ki aiye",
    "gloss": "I'm fine. And how are you?",
    "parts": [
     {
@@ -19207,15 +19397,23 @@
    "pos": "Phrase",
    "lemma": "au raji aiya",
    "gloss": "I'm happy.",
-   "forms": {
-    "-": "au raji aiya"
-   },
+   "parts": [
+    {
+     "lex": "pron.p1",
+     "cell": "dir"
+    },
+    {
+     "lex": "a.happy",
+     "cell": "he.sg.dir"
+    },
+    {
+     "lex": "cop.be",
+     "cell": "p1.sg"
+    }
+   ],
    "status": "confirmed",
    "src": [
     "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: au Raji aiya; read by Mum, who sent only corrections: Zafar, 17 Nov)"
-   ],
-   "notes": [
-    "not analysed into words yet: au is not in the lexicon (build/lang/phrases.mjs)"
    ]
   },
   {
@@ -19270,7 +19468,7 @@
   {
    "id": "phrase.im-in-the-kitchen-a-man-or-a-woman",
    "pos": "Phrase",
-   "lemma": "aau rasore me aiya",
+   "lemma": "au rasore me aiya",
    "gloss": "I'm in the kitchen (a man or a woman)",
    "parts": [
     {
@@ -19296,6 +19494,24 @@
    ]
   },
   {
+   "id": "phrase.im-making-tea",
+   "pos": "Phrase",
+   "lemma": "au chai banayanti",
+   "gloss": "I'm making tea.",
+   "forms": {
+    "-": "au chai banayanti"
+   },
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §72 (Zafar, 4 Dec 2026: I'm making tea, Au chai banayanti)"
+   ],
+   "notes": [
+    "The lead's reading, not in §72: Nani speaking, so perhaps a woman's form; a man's is not said.",
+    "Au, as the engine's I is now spelled (Zafar, 4 Dec).",
+    "not analysed into words yet: banayanti is not in the lexicon (build/lang/phrases.mjs)"
+   ]
+  },
+  {
    "id": "phrase.im-not-tired-i-havent-become-tired",
    "pos": "Phrase",
    "lemma": "au nay thakirais",
@@ -19308,7 +19524,7 @@
     "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: au nay tukhirais; read by Mum, who sent only corrections: Zafar, 17 Nov); with Mum's corrected root (grammar-notes §69)"
    ],
    "notes": [
-    "not analysed into words yet: au, nay are not in the lexicon (build/lang/phrases.mjs)"
+    "not analysed into words yet: nay is not in the lexicon (build/lang/phrases.mjs)"
    ]
   },
   {
@@ -19333,15 +19549,23 @@
    "pos": "Phrase",
    "lemma": "au tuki aiya",
    "gloss": "I'm short.",
-   "forms": {
-    "-": "au tuki aiya"
-   },
+   "parts": [
+    {
+     "lex": "pron.p1",
+     "cell": "dir"
+    },
+    {
+     "lex": "a.short-person",
+     "cell": "he.sg.dir"
+    },
+    {
+     "lex": "cop.be",
+     "cell": "p1.sg"
+    }
+   ],
    "status": "confirmed",
    "src": [
     "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: au tuki aiya; read by Mum, who sent only corrections: Zafar, 17 Nov)"
-   ],
-   "notes": [
-    "not analysed into words yet: au is not in the lexicon (build/lang/phrases.mjs)"
    ]
   },
   {
@@ -19349,15 +19573,23 @@
    "pos": "Phrase",
    "lemma": "au lambo aiya",
    "gloss": "I'm tall (as a boy or a man says it)",
-   "forms": {
-    "-": "au lambo aiya"
-   },
+   "parts": [
+    {
+     "lex": "pron.p1",
+     "cell": "dir"
+    },
+    {
+     "lex": "a.tall",
+     "cell": "he.sg.dir"
+    },
+    {
+     "lex": "cop.be",
+     "cell": "p1.sg"
+    }
+   ],
    "status": "confirmed",
    "src": [
     "grammar-notes §70 (Mum, 17 Nov 2026, WhatsApp 18:25-18:56: a boy says au lambo aiya; not au lambo ayo)"
-   ],
-   "notes": [
-    "not analysed into words yet: au is not in the lexicon (build/lang/phrases.mjs)"
    ]
   },
   {
@@ -19365,15 +19597,23 @@
    "pos": "Phrase",
    "lemma": "au lambi aiya",
    "gloss": "I'm tall (as a woman says it)",
-   "forms": {
-    "-": "au lambi aiya"
-   },
+   "parts": [
+    {
+     "lex": "pron.p1",
+     "cell": "dir"
+    },
+    {
+     "lex": "a.tall",
+     "cell": "she.sg.dir"
+    },
+    {
+     "lex": "cop.be",
+     "cell": "p1.sg"
+    }
+   ],
    "status": "confirmed",
    "src": [
     "grammar-notes §68-§69 (Mum, 17 Nov 2026, by message, 17:36)"
-   ],
-   "notes": [
-    "not analysed into words yet: au is not in the lexicon (build/lang/phrases.mjs)"
    ]
   },
   {
@@ -19432,7 +19672,7 @@
     ]
    },
    "notes": [
-    "not analysed into words yet: au, thakirai are not in the lexicon (build/lang/phrases.mjs)"
+    "not analysed into words yet: thakirai is not in the lexicon (build/lang/phrases.mjs)"
    ],
    "history": [
     {
@@ -19447,15 +19687,23 @@
    "pos": "Phrase",
    "lemma": "au thaki aiya",
    "gloss": "I'm tired (another way)",
-   "forms": {
-    "-": "au thaki aiya"
-   },
+   "parts": [
+    {
+     "lex": "pron.p1",
+     "cell": "dir"
+    },
+    {
+     "lex": "a.tired",
+     "cell": "he.sg.dir"
+    },
+    {
+     "lex": "cop.be",
+     "cell": "p1.sg"
+    }
+   ],
    "status": "confirmed",
    "src": [
     "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: au tukhi aiya; read by Mum, who sent only corrections: Zafar, 17 Nov); with Mum's corrected root (grammar-notes §69)"
-   ],
-   "notes": [
-    "not analysed into words yet: au is not in the lexicon (build/lang/phrases.mjs)"
    ]
   },
   {
@@ -19497,15 +19745,23 @@
    "pos": "Phrase",
    "lemma": "au bukhi aiya",
    "gloss": "I'm very hungry.",
-   "forms": {
-    "-": "au bukhi aiya"
-   },
+   "parts": [
+    {
+     "lex": "pron.p1",
+     "cell": "dir"
+    },
+    {
+     "lex": "a.hungry",
+     "cell": "he.sg.dir"
+    },
+    {
+     "lex": "cop.be",
+     "cell": "p1.sg"
+    }
+   ],
    "status": "confirmed",
    "src": [
     "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: Au bukhi aiya; read by Mum, who sent only corrections: Zafar, 17 Nov)"
-   ],
-   "notes": [
-    "not analysed into words yet: au is not in the lexicon (build/lang/phrases.mjs)"
    ]
   },
   {
@@ -25206,7 +25462,7 @@
   {
    "id": "phrase.wait-ill-taste-it",
    "pos": "Phrase",
-   "lemma": "khobar, aau chakha",
+   "lemma": "khobar, au chakha",
    "gloss": "wait, I'll taste it",
    "parts": [
     {
@@ -25957,22 +26213,43 @@
   {
    "id": "phrase.will-you-bring-me-the-chai-things",
    "pos": "Phrase",
-   "lemma": "muke chai ji chiju khanechi dinde",
+   "lemma": "muke chai ji chiju khanyetchi dinde",
    "gloss": "will you bring me the chai things?",
-   "forms": {
-    "-": "muke chai ji chiju khanechi dinde"
-   },
+   "parts": [
+    {
+     "lex": "pron.p1",
+     "cell": "dat"
+    },
+    {
+     "lex": "n.tea",
+     "cell": "sg.dir"
+    },
+    {
+     "lex": "gen.of",
+     "cell": "she.sg.dir"
+    },
+    {
+     "lex": "n.thing",
+     "cell": "pl.dir"
+    },
+    {
+     "lex": "v.bring",
+     "cell": "conj"
+    },
+    {
+     "lex": "v.give",
+     "cell": "fut.p2"
+    }
+   ],
    "status": "draft",
    "src": [
     "grammar-notes §33 S1 (⚠)",
+    "grammar-notes §72 (Zafar, 5 Dec: respell S1's khanechi as khanyetchi)",
     "data/story/first-launch.json lines.pantry-ask: Mum 28 Sept, Round 3 S1, second half ('pantry' isn't needed) (docs/language/grammar-notes.md §33); spelling heard by Whisper, for Zafar to check."
    ],
    "aliases": [
     "story.pantry-ask",
     "story.line.pantry-ask"
-   ],
-   "notes": [
-    "not analysed into words yet: dinde is not in the lexicon (build/lang/phrases.mjs)"
    ]
   },
   {

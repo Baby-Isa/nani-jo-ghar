@@ -4,23 +4,23 @@ Built by `node build/lang/import_all.mjs`. The data check: 0 errors, 1 warnings.
 
 ## Lexicon
 
-1256 entries (171 are fixed expressions made of other words).
+1264 entries (179 are fixed expressions made of other words).
 
 | By part of speech | Entries |
 |---|---|
-| Phrase | 567 |
-| N | 444 |
-| V | 67 |
+| Phrase | 570 |
+| N | 445 |
+| V | 68 |
 | A | 55 |
 | Adv | 33 |
 | Post | 28 |
 | Num | 17 |
 | PN | 16 |
-| Pron | 9 |
+| Pron | 10 |
 | Q | 7 |
 | Dem | 4 |
+| Conj | 4 |
 | Intj | 4 |
-| Conj | 2 |
 | Gen | 1 |
 | Cop | 1 |
 | Link | 1 |
@@ -28,14 +28,14 @@ Built by `node build/lang/import_all.mjs`. The data check: 0 errors, 1 warnings.
 | By status | Entries |
 |---|---|
 | to-record | 656 |
-| confirmed | 432 |
-| draft | 168 |
+| confirmed | 439 |
+| draft | 169 |
 
 | By source (an entry can cite several) | Citations |
 |---|---|
-| grammar-notes | 571 |
+| grammar-notes | 582 |
 | data/clinic* | 482 |
-| other | 250 |
+| other | 251 |
 | parked modes | 166 |
 | data/cook.json | 126 |
 | lexicon.md §6 | 69 |
@@ -45,11 +45,11 @@ Built by `node build/lang/import_all.mjs`. The data check: 0 errors, 1 warnings.
 
 ## Grammar
 
-5 word classes (paradigms); 160 meanings; 159 rules (39 confirmed, 26 draft, 94 unknown, asking Mum); 9 exceptions.
+5 word classes (paradigms); 160 meanings; 159 rules (39 confirmed, 27 draft, 93 unknown, asking Mum); 13 exceptions.
 
 ## Recordings
 
-568 distinct recordings in data/family-audio.json (546 with a file). 745 rows in clips.json: 186 word forms, 294 fixed phrases, 265 sentences the rules build. 62 recordings are not linked (clash list § 6).
+568 distinct recordings in data/family-audio.json (546 with a file). 737 rows in clips.json: 186 word forms, 291 fixed phrases, 260 sentences the rules build. 68 recordings are not linked (clash list § 6).
 
 ## Games
 

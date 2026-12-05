@@ -1,7 +1,9 @@
 /*
  * The order scene's rules, with no screen. Each person's order is said part by part: the headline, then each thing
  * asked for, the "no" things last. Nothing of an order shows before it is said: a card lands only as its part ends.
- * The slots are named so a game fills or leaves them: ask (the headline), items, check, question, options.
+ * The slots are named so a game fills or leaves them, keys of its lines map (../lines.rules.js): ask (the headline, the
+ * map's line for what the person asks for, picked as the round is made: ../round.js), items (the cards the game's card
+ * makes, each on the map), question, options (none built yet in the order; the check back is the check scene's).
  * Pure: the view (or a robot) says when a part has been said; a tap on the kitchen skips to the end.
  *
  *   orderRules({ settings, kit }) -> { start, move, leave }
@@ -81,7 +83,7 @@ export function orderRules({ settings, kit }) {
 
   return {
     states: ["saying", "done"],
-    slots: ["ask", "items", "check", "question", "options"],
+    slots: ["ask", "items", "question", "options"],
     start(round) {
       if (!round.order.for.length) return { name: "done" };
       // the first-time lesson: once ever per child, on the first big card that really hides a part, just before it is seen.

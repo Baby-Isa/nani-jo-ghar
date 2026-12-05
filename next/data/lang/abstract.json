@@ -808,6 +808,14 @@
     },
     "b": {
      "type": "NP"
+    },
+    "mood": {
+     "type": "Mood",
+     "values": [
+      "ask",
+      "tell"
+     ],
+     "optional": true
     }
    },
    "en": "{a} or {b}",
@@ -904,9 +912,17 @@
     },
     "thing": {
      "type": "NP"
+    },
+    "tense": {
+     "type": "Tense",
+     "values": [
+      "past",
+      "fut"
+     ],
+     "optional": true
     }
    },
-   "en": "{who} gave {thing} to {to}.",
+   "en": "{who} gave / will give {thing} to {to}.",
    "elicit": [
     "Nana gave the mango to me. I gave the mango to you. (to a child; a man says it, a woman says it)"
    ]

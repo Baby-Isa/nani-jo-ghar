@@ -6,11 +6,18 @@ import { lineHtml } from "../kit/nani-box.js";
 import { createEndScreen } from "../kit/end-screen.js";
 import { rightFirst } from "../kit/touches.rules.js";
 import { listedRows } from "./conversation.rules.js";
+import { lineOf } from "../lines.rules.js";
+
+/** A slot's line, its clips fetched and decoded now, long before it is said (none where the slot is empty). */
+const warmSlot = (say, lines, slot) => {
+  const line = lineOf(lines, slot);
+  if (line) say.warm(line.meaning);
+};
 
 /** Well done: one praise from Nani, in her box as she says it, with a small card by a face at the serving spot. */
-export function wellDoneView({ stage, say, kit, ui, send }) {
+export function wellDoneView({ stage, say, kit, lines, ui, send }) {
   const T = kit.lineTimes;
-  say.warm(kit.lines.wellDone); // (known from the round's start: its clips are decoded long before it is said)
+  warmSlot(say, lines, "praise"); // (known from the round's start)
   // (the stage's own clock, through the scene's lifetime: it stands still while the round is held behind the turn card)
   let life = null;
   const wait = (ms) => life.wait(ms);
@@ -41,14 +48,14 @@ export function wellDoneView({ stage, say, kit, ui, send }) {
 }
 
 /** The serve: everyone back where they ordered from, one tray each, each dish landing on its own; then the thanks. */
-export function serveView({ stage, say, kit, people, ui, send, roomArt, trayArt, dishArt }) {
+export function serveView({ stage, say, kit, lines, people, ui, send, roomArt, trayArt, dishArt }) {
   const R = kit.room;
   // (the stage's own clock, through the scene's lifetime)
   let life = null;
   const wait = (ms) => life.wait(ms);
-  // the thanks and the goodbye are known from the round's start: their clips are decoded long before they are said
-  say.warm(kit.lines.thanks);
-  say.warm(kit.lines.goodbye);
+  // the thanks and the goodbye are known from the round's start
+  warmSlot(say, lines, "thanks");
+  warmSlot(say, lines, "goodbye");
   let room = null;
   let trays = [];
   /** Each tray under its person, as wide as the gap to the next allows, whole inside the slice of the room the screen shows. */

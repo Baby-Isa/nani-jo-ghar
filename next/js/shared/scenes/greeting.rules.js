@@ -3,16 +3,25 @@
  * voice and one look, so only the Kutchi tells them apart. A wrong answer costs nothing: the person asks again, and
  * after a couple of wrong tries the right one is lit. Nobody is made to wait: with no answer the person says it for
  * the child. Answered or not, the person replies, pleased, before the scene ends (the view says when it has been said).
- * The slot is filled only when the round says a greeting is due; otherwise the scene costs no time.
+ * Its two slots are the game's lines map's: "greeting", the person's line, and "greeting-answers", the child's answers,
+ * the right one marked; the scene plays only where the map fills them and the round says a greeting is due, otherwise it costs no time.
  *
- *   greetingRules({ settings, kit }) -> { start, move, leave }
+ *   greetingRules({ lines, kit }) -> { start, move, leave }      lines: the game's lines map (../lines.rules.js)
  *   moves: answer {choice} | hear {what} | skip | time {ms} | said (replying)
  *   events: ask (as the scene opens) | answered | wrong-answer {light} | modelled | hear | reply
  */
 import { machine } from "../machine.js";
+import { lineOf, linesIn } from "../lines.rules.js";
 
-export function greetingRules({ settings, kit }) {
-  const g = settings.greeting || null;
+const SLOTS = ["greeting", "greeting-answers"];
+
+export function greetingRules({ lines, kit }) {
+  const ask = lineOf(lines, "greeting");
+  const options = linesIn(lines, "greeting-answers");
+  const right = options.find((o) => o.right);
+  const wrong = options.find((o) => !o.right);
+  if (ask && (!right || !wrong || options.length !== 2)) throw new Error('greeting: its "greeting-answers" slot holds one right answer and one wrong one');
+  const g = ask ? { line: ask.id, right: right.id, wrong: wrong.id } : null;
   const K = kit.greeting;
   const modelled = (s) => ({ state: { ...s, name: "replying", answered: false, skipped: true }, events: [{ type: "modelled", choice: s.right }, { type: "reply" }] });
   const move = machine({
@@ -41,7 +50,7 @@ export function greetingRules({ settings, kit }) {
   });
   return {
     states: ["asking", "replying", "done"],
-    slots: ["greeting", "options", "goodbye"],
+    slots: SLOTS,
     start(round, chance) {
       if (!g || !round.greeting) return { name: "done" };
       const options = chance() < K.rightFirst ? [g.right, g.wrong] : [g.wrong, g.right];

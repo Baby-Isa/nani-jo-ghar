@@ -8,7 +8,8 @@
  *       halves: the pours a glass takes to be full (half is one); rest: the pour's frame each number of halves poured
  *       rests on; foamShare: past the green, the share of milky chai's rise that foams before it spills; milkInWater: how milky
  *       water with milk and no leaves yet shows
- *   card(ask, { words }) -> { headline, items, dishCard, dishWord }   the person's order card, as meanings and rows
+ *   card(ask, { words }) -> { items, dishCard, dishWord }   the person's order card, as rows of meanings (its opening
+ *       line is the lines map's)
  *   newDish() -> dish
  *   wrongNow(dish, item, ctx), howMany(dish, item, ctx)   is this thing wrong now for this pan; how many of it are in (the
  *       level's rule for mistakes is the kit's, js/shared/kit/mistakes.rules.js, and the kitchen applies it)
@@ -56,25 +57,14 @@ const kindOf = (item, ctx) => {
   return "spice";
 };
 
-/** The person's card: the headline as a meaning, then the rows in their fixed order, the "no" rows last. */
+/**
+ * The person's card: the rows in their fixed order, the "no" rows last. Its opening line (the headline) is the game's
+ * lines map's, picked by what the person asks for (data/games/chai.json lines.ask), as is which row it names.
+ */
 export function card(ask, { words }) {
   const w = words;
   const item = (kind, extra = {}) => ({ fn: "Item", kind, ...extra });
-  const want = (thing) => ({ meaning: { fn: "Need", who: "p1", thing }, register: "polite" });
-  const halfAsked = ask.amount === w.half;
-  let headline;
-  let inHeadline = null;
-  if (ask.spice) {
-    headline = want({ fn: "MixedIn", head: w.dish, x: item(ask.spice) });
-    inHeadline = "spice";
-  } else if (halfAsked && (!ask.named || (ask.milk && ask.sugar > 0))) {
-    headline = want(item(w.dish, { mods: [w.half] }));
-    inHeadline = "amount";
-  } else if (ask.named && !ask.milk) headline = want(item(w.dish, { mods: [w.black] }));
-  else if (ask.named && ask.sugar === 0) headline = want(item(w.dish, { mods: [w.unsweet] }));
-  else headline = want(item(w.dish));
-
-  const row = (id, word, meaning, more = {}) => ({ id, word, meaning, n: 1, no: false, said: true, inHeadline: inHeadline === id, ...more });
+  const row = (id, word, meaning, more = {}) => ({ id, word, meaning, n: 1, no: false, said: true, ...more });
   const items = [row("water", w.water, item(w.water), { said: false }), row("leaves", w.leaves, item(w.leaves), { said: false })];
   if (ask.spice) items.push(row("spice", ask.spice, item(ask.spice)));
   if (ask.milk) items.push(row("milk", w.milk, item(w.milk)));
@@ -84,7 +74,7 @@ export function card(ask, { words }) {
   if (ask.amount) items.push(row("amount", ask.amount, { fn: "Amt", x: ask.amount }, { atServe: true }));
   if (!ask.milk) items.push(row("no-milk", w.milk, { fn: "NoItem", x: item(w.milk) }, { no: true }));
   if (ask.sugar === 0) items.push(row("no-sugar", w.sugar, { fn: "NoItem", x: item(w.sugar) }, { no: true }));
-  return { headline, items, dishCard: { fn: "Item", kind: w.dish, n: 1 }, dishWord: w.dish };
+  return { items, dishCard: { fn: "Item", kind: w.dish, n: 1 }, dishWord: w.dish };
 }
 
 const refuse = (dish, item, why) => ({ dish, events: [{ type: "refused", item, why }] });
