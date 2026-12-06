@@ -3,15 +3,17 @@
  * dishes and each person's face beside theirs, and fills a dish through the states the game names. A game supplies
  * only a dish's art id and its fill state; it never draws its own plates, glasses or labels.
  *
- *   const serving = createServing({ stage, kit, spot, people, art: { base, empty }, dim, life })
+ *   const serving = createServing({ stage, kit, spot, people, art: { base, empty }, dim })
  *       spot: the family's plan (where, how big, each dish's place); people: [{ id, face }]
- *       life: the lifetime of the scene that makes it (js/shared/life.js): its settling, twinkles and fades end with it
- *   serving.keptBy(life)   a later scene keeps the spot on screen (the well done's praise): its moves run on that scene's lifetime
+ *   The spot is the round's: made once by the scene that first shows it and kept for the scenes after (the well done's
+ *   praise). It starts nothing of its own; each action that waits or moves is handed the lifetime of the scene that asks
+ *   (js/shared/life.js), and its settling, twinkles and fades end with that scene:
  *   serving.set(i, ref)                 the dish resting in a state
  *   serving.frame(i, ref)               one frame of a fill (drawn just above the resting dish)
- *   serving.settle(i)   serving.undim()   serving.drop(i) -> Promise   serving.twinkle(i, big?) -> Promise   serving.away(seats)
+ *   serving.settle(i, life) -> Promise   serving.undim(life)   serving.drop(i) -> Promise   serving.away(seats)
+ *   serving.twinkle(i, big, life) -> Promise
  *   serving.review(checks) -> Promise   the big faces: happy with a hop, or sad with a small shake of the head
- *   serving.praise(text) / serving.closeReview() -> Promise     serving.partsOf(i) (its glass, its face) / serving.dishMiddle(i)
+ *   serving.praise(text, life) / serving.closeReview() -> Promise     serving.partsOf(i) (its glass, its face) / serving.dishMiddle(i)
  *   servingRefs({ kit, art, people }) -> { draw, then }: its dishes and labels, then its drop, twinkles and the review's faces
  */
 export const servingRefs = ({ kit, art, people }) => ({
@@ -19,9 +21,8 @@ export const servingRefs = ({ kit, art, people }) => ({
   then: [kit.art.drop].concat(kit.art.twinkles, people.flatMap((p) => [p.faceHappy, p.faceSad].filter(Boolean))),
 });
 
-export function createServing({ stage, kit, spot, people, art, dim, s, life: madeWith }) {
+export function createServing({ stage, kit, spot, people, art, dim, s }) {
   const L = kit.look;
-  let life = madeWith; // the lifetime of the scene the spot is shown in now
   const shadows = stage.layer("worktop", "shadows");
   const base = stage.layer("worktop", "spot");
   const veilL = stage.layer("worktop", "veil");
@@ -55,7 +56,6 @@ export function createServing({ stage, kit, spot, people, art, dim, s, life: mad
   const glassW = () => spot.gR * 2;
 
   return {
-    keptBy: (l) => (life = l),
     set(i, ref) {
       dishes[i].pic.swap(ref, { rim: spot.gR });
       dishes[i].over.set({ alpha: 0 });
@@ -63,12 +63,15 @@ export function createServing({ stage, kit, spot, people, art, dim, s, life: mad
     frame(i, ref) {
       dishes[i].over.swap(ref, { rim: spot.gR }).set({ alpha: 1 });
     },
-    async settle(i) {
+    /** The dish settles with a small squash and back: a task of the scene's lifetime. */
+    settle(i, life) {
       const o = dishes[i].pic.obj;
       const sc = o.scaleX;
-      for (const [k, ms] of V.settle) await life.tween(o, { scale: sc * k }, ms);
+      return life.go(function* () {
+        for (const [k, ms] of V.settle) yield life.tween(o, { scale: sc * k }, ms);
+      });
     },
-    undim: () => life.tween(veil, { alpha: 0 }, V.undimMs),
+    undim: (life) => life.tween(veil, { alpha: 0 }, V.undimMs),
     /** These dishes and their faces are away from the spot (orders done right while another is remade); the rest are here. */
     away(list) {
       dishes.forEach((d, i) => {
@@ -87,8 +90,11 @@ export function createServing({ stage, kit, spot, people, art, dim, s, life: mad
       await d.to({ y: w.y - D.to * gw }, D.fallMs, "quadIn");
       d.remove();
     },
-    /** Three small gold twinkles, one after another, in added light. */
-    async twinkle(i, bigOnes = false) {
+    /**
+     * Three small gold twinkles, one after another, in added light. Each waits its turn as a task of the scene's lifetime;
+     * once it shows, its own moves are the stage's and run to their end.
+     */
+    twinkle(i, bigOnes, life) {
       const gw = glassW();
       const w = dishes[i].well;
       const T = V.twinkle;
@@ -97,17 +103,22 @@ export function createServing({ stage, kit, spot, people, art, dim, s, life: mad
       const cx = w.x + kind.x * gw;
       const cy = w.y + kind.y * gw;
       const spots = T.spots;
-      await Promise.all(
-        kit.art.twinkles.map(async (ref, n) => {
-          await life.wait(n * T.gapMs);
-          const t = stage.picture(fx, ref, { x: cx + spots[n][0] * span, y: cy + spots[n][1] * span, w: span * spots[n][2] });
-          t.obj.setBlendMode("ADD");
-          const full = t.obj.scaleX;
-          t.set({ scale: full * T.from });
-          await t.to({ scale: full, angle: T.turn }, T.inMs);
-          await t.to({ scale: full * T.outTo, angle: 2 * T.turn, alpha: 0 }, T.outMs);
-          t.remove();
-        })
+      const shine = async (ref, n) => {
+        const t = stage.picture(fx, ref, { x: cx + spots[n][0] * span, y: cy + spots[n][1] * span, w: span * spots[n][2] });
+        t.obj.setBlendMode("ADD");
+        const full = t.obj.scaleX;
+        t.set({ scale: full * T.from });
+        await t.to({ scale: full, angle: T.turn }, T.inMs);
+        await t.to({ scale: full * T.outTo, angle: 2 * T.turn, alpha: 0 }, T.outMs);
+        t.remove();
+      };
+      return Promise.all(
+        kit.art.twinkles.map((ref, n) =>
+          life.go(function* () {
+            yield life.wait(n * T.gapMs);
+            return shine(ref, n);
+          })
+        )
       );
     },
     /** Every dish is looked at: each person's big face pops in at their dish, happy or sad. Never a cross. */
@@ -147,8 +158,8 @@ export function createServing({ stage, kit, spot, people, art, dim, s, life: mad
           }
       });
     },
-    /** The praise, on a small white card beside one of the faces. */
-    praise(text) {
+    /** The praise, on a small white card beside one of the faces, fading in on the scene's lifetime. */
+    praise(text, life) {
       const f = big[big.length - 1];
       if (!f) return;
       const P = V.praise;

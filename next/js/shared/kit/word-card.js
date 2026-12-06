@@ -16,10 +16,10 @@
  *       row being these cards alone). Run now, once the faces are in, and when the card's width or the panel's scale
  *       changes; never on a change of form.
  *   wirePeeks(card, { kit, onPeek })            onPeek("english" | "picture")
- *   revealLesson(card, { kit, light, sounds }) -> Promise      resolves when every part has been tapped open
+ *   revealLesson(card, { kit, light, sounds, life }) -> Promise      resolves when every part has been tapped open: a task of
+ *       the lifetime it is handed (js/shared/life.js), its beats on the stage's clock; it settles, its light gone, as that ends
  */
 const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const EYE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
 // a row of dots, one picture: n circles of one diameter, `gap` diameters apart, drawn in one go, so every dot is the same
 // however the row falls on the screen's pixels (a box for each dot is snapped to the pixels on its own: one comes out a
@@ -287,7 +287,7 @@ function partBox(part, K) {
 }
 
 /** The lesson on a big card: each part the card hides (its blurred picture, its dotted English) lit in turn; a tap on the lit part shows it. */
-export async function revealLesson(card, { kit, light, sounds }) {
+export function revealLesson(card, { kit, light, sounds, life }) {
   const K = kit.cards;
   card.classList.add("lesson");
   const parts = [".well.blur", ".en.dots"].map((sel) => card.querySelector(sel)).filter((p) => p && p.getBoundingClientRect().height >= K.lessonMinPx);
@@ -303,21 +303,27 @@ export async function revealLesson(card, { kit, light, sounds }) {
     if (!at || at.part !== part || at.key !== key) at = { part, key, box: partBox(part, K), avoid: near.filter((p) => p !== part).map((p) => partBox(p, K)) };
     return at;
   };
-  // one light the whole lesson: first round the whole card, then gliding onto each part in turn (the standard's)
+  // one light the whole lesson: first round the whole card, then gliding onto each part in turn (the standard's); the lesson's
+  // end, or its lifetime's, puts the light out
   light.show(() => rectOf(card), { hard: true });
-  await wait(K.lessonCardMs);
-  for (const [i, part] of parts.entries()) {
-    part.classList.add("lit");
-    const lightOn = (glide) => light.show(() => boxes(part).box, { hard: true, avoid: () => boxes(part).avoid, ...glide });
-    lightOn({ from: light.box(), ms: K.lessonMoveMs });
-    if (!(await tapOn(part, kit.look.minTap, K.lessonBeatMs))) break; // (the card went away: its light goes too)
-    part.classList.remove("lit");
-    part.classList.add("shown");
-    lightOn({}); // (the part as it now shows: a word's letters where its dots were)
-    sounds.play("reveal");
-    await wait(i === parts.length - 1 ? K.lessonEndMs : K.lessonBeatMs);
-  }
-  light.hide();
-  card.classList.remove("lesson");
-  parts.forEach((p) => p.classList.remove("shown"));
+  return life.go(function* () {
+    try {
+      yield life.wait(K.lessonCardMs);
+      for (const [i, part] of parts.entries()) {
+        part.classList.add("lit");
+        const lightOn = (glide) => light.show(() => boxes(part).box, { hard: true, avoid: () => boxes(part).avoid, ...glide });
+        lightOn({ from: light.box(), ms: K.lessonMoveMs });
+        if (!(yield tapOn(part, kit.look.minTap, K.lessonBeatMs))) break; // (the card went away: its light goes too)
+        part.classList.remove("lit");
+        part.classList.add("shown");
+        lightOn({}); // (the part as it now shows: a word's letters where its dots were)
+        sounds.play("reveal");
+        yield life.wait(i === parts.length - 1 ? K.lessonEndMs : K.lessonBeatMs);
+      }
+    } finally {
+      light.hide();
+      card.classList.remove("lesson");
+      parts.forEach((p) => p.classList.remove("shown"));
+    }
+  });
 }

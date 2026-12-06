@@ -24,7 +24,7 @@ export function wellDoneView({ stage, say, kit, lines, ui, send }) {
   function* praise(meaning) {
     const line = say.line(meaning);
     yield wait(T.wellDoneAfter);
-    if (ui.serving) ui.serving.praise(line.text);
+    if (ui.serving) ui.serving.praise(line.text, life);
     // every card's tick gives one pop, with its sound, as Nani says well done
     ui.cards.seats.forEach((s, i) => (ui.cards.served(i), ui.cards.cheer(i), ui.cards.fold(i)));
     ui.sounds.play("stamp");
@@ -36,7 +36,6 @@ export function wellDoneView({ stage, say, kit, lines, ui, send }) {
     // (nothing new to draw: the kitchen stays as the cooking left it, and the praise comes as the scene opens)
     enter(state, round, lifetime) {
       life = lifetime;
-      if (ui.serving) ui.serving.keptBy(life);
     },
     on(events) {
       for (const e of events) if (e.type === "praise") life.go(praise(e.line));
@@ -48,7 +47,7 @@ export function wellDoneView({ stage, say, kit, lines, ui, send }) {
 }
 
 /** The serve: everyone back where they ordered from, one tray each, each dish landing on its own; then the thanks. */
-export function serveView({ stage, say, kit, lines, people, ui, send, roomArt, trayArt, dishArt }) {
+export function serveView({ stage, say, kit, lines, people, ui, send, roomArt, roundLife, trayArt, dishArt }) {
   const R = kit.room;
   // (the stage's own clock, through the scene's lifetime)
   let life = null;
@@ -85,7 +84,7 @@ export function serveView({ stage, say, kit, lines, people, ui, send, roomArt, t
     room.reading(true);
     const quiet = Math.max(kit.order.silentMin, Math.min(kit.order.silentMax, kit.order.silentBase + kit.order.silentPerLetter * l.text.length));
     // they talk while the line is said, and stop as it ends (the room's), or as the scene's lifetime does
-    yield room.says(e.seat, Promise.all([Promise.race([say.speak(l), wait(quiet + R.voiceCapMs)]), wait(l.plan.some((c) => c.file) ? kit.order.minHoldMs : quiet)]));
+    yield room.says(e.seat, Promise.all([Promise.race([say.speak(l), wait(quiet + R.voiceCapMs)]), wait(l.plan.some((c) => c.file) ? kit.order.minHoldMs : quiet)]), life);
     room.reading(false);
     // their line said, the bubble goes and they rest a beat in their happy pose, a hand raised, before the next line
     room.mood(e.seat, "happy");
@@ -111,7 +110,7 @@ export function serveView({ stage, say, kit, lines, people, ui, send, roomArt, t
     const n = round.people.length;
     const spread = (i) => R.naniX + R.serveSpread[0] + ((stage.sheet.w - R.serveSpread[1] - R.naniX - R.serveSpread[0]) * i) / (n - 1);
     const standing = n > 2 ? round.people.map((p, i) => ({ ...p, spot: spread(i) })) : round.people;
-    room = createRoom({ stage, kit, roomArt, people, standing, lift: 0, walk: false, nani: true, speech: "line", life });
+    room = createRoom({ stage, kit, roomArt, people, standing, lift: 0, walk: false, nani: true, speech: "line", life: roundLife });
     ui.room = room;
     // the heads with the speech strip above them, down to the foot of the widest tray's shadow, stay whole at any size, on a
     // resize too; where that cannot fit at the painting's full width the trays stay whole and the people stand lower (the room's)

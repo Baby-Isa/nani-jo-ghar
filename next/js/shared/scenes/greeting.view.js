@@ -9,7 +9,7 @@ import { lineHtml } from "../kit/nani-box.js";
 import { atLevel } from "../round.js";
 import { linesIn } from "../lines.rules.js";
 
-export function greetingView({ stage, say, kit, lines: map, people, ui, send, roomArt }) {
+export function greetingView({ stage, say, kit, lines: map, people, ui, send, roomArt, roundLife }) {
   const K = kit.greeting;
   // (the stage's own clock, through the scene's lifetime: it stands still while the round is held behind the turn card)
   let life = null;
@@ -60,11 +60,11 @@ export function greetingView({ stage, say, kit, lines: map, people, ui, send, ro
       asking = life.child();
       asking.onEnd(() => say.stop());
       return life.go(function* () {
-        room = createRoom({ stage, kit, roomArt, people, standing: round.people, lift: atLevel(kit.room.liftByPeople, round.people.length), life });
+        room = createRoom({ stage, kit, roomArt, people, standing: round.people, lift: atLevel(kit.room.liftByPeople, round.people.length), life: roundLife });
         ui.room = room;
         ui.cards.seats.forEach((s) => (s.el.hidden = true));
         stage.uncover();
-        yield room.walkIn();
+        yield room.walkIn(life);
         yield wait(kit.order.walkWait - kit.order.walkIn);
         // (each line said by whom its data says: an answer is the child's own, in the child's own form)
         const ask = lineById(state.line);

@@ -15,10 +15,10 @@ export function reviewView({ stage, kit, settings, game, people, ui, send, drawn
   const faceOf = (s) => (i, right) => (right ? people[s.vessels[i].who].faceHappy : people[s.vessels[i].who].faceSad) || people[s.vessels[i].who].face;
   return {
     review(e, s) {
-      later(function* () {
+      later(function* (life) {
         const D = drawn();
         D.hob.stepBack();
-        e.checks.forEach((c, i) => c.right && D.serving.twinkle(i, true));
+        e.checks.forEach((c, i) => c.right && D.serving.twinkle(i, true, life));
         yield D.serving.review(e.checks, faceOf(s));
         e.checks.forEach((c) => ui.sounds.play(c.right ? "right" : "soft"));
         send({ type: "reviewed" });

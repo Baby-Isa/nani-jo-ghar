@@ -167,7 +167,7 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
       D.hob.ringOut(e.vessel, kitchen.heat.calmMs);
       D.hob.steam(e.vessel, false);
       D.vessels[e.vessel].pan.show(lookOf(s, e.vessel), kitchen.heat.calmMs);
-      D.serving.undim();
+      D.serving.undim(life);
       ui.sounds.play("knob");
     },
     over(e, s) {
@@ -256,7 +256,7 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
           // a glass closes only once it holds the amount its person asked for, so every one sparkles, a half glass too, whatever
           // went in: never a verdict (Zafar, 19 Nov; the old game's tray station, :862-875 and :1409-1414)
           ui.sounds.play("sparkle");
-          D.serving.twinkle(v);
+          D.serving.twinkle(v, false, life);
         });
         life.wait(kit.cards.foldAfterMs).then(() => ui.cards.fold(v));
       });
@@ -316,9 +316,10 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
       // the layers, back to front
       ["ground", "shadows", "halos", "hob", "spot", "flames", "marks", "vessels", "things", "veil", "pills", "steam", "rings", "fly", "fx", "labels", "carried"].forEach((name) => stage.layer("worktop", name));
       const who = state.vessels.map((x) => people[x.who]);
-      // the kit's pieces and the hob, each made with the scene's lifetime: what they start ends with the scene
+      // the hob and the shelf, each made with the scene's lifetime: what they start ends with the scene; the serving spot is
+      // the round's, kept on for well done, each of its moves handed the lifetime of the scene that asks
       const hob = createHob({ stage, kitchen, plan, people: who, steamArt: kit.art.steam, onKnob: (v) => send({ type: "knob", vessel: v }), onFace: (v) => send({ type: "face", vessel: v }), life });
-      const serving = createServing({ stage, kit, spot: plan.spot, people: who, art: settings.serving.art, dim: settings.serving.dim, s: view.s, life });
+      const serving = createServing({ stage, kit, spot: plan.spot, people: who, art: settings.serving.art, dim: settings.serving.dim, s: view.s });
       const shelf = createShelf({ stage, say, kit, k: K, row: rowPlan, wordArt: kit.wordArt, pillShows: (id) => !ui.round.earned[id], onItem: (id) => send({ type: "item", id }), onPill: (id) => say.speak(say.word(id)), life });
       const vessels = plan.vessels.map((at, i) => {
         const sh = settings.vessel.shadow;

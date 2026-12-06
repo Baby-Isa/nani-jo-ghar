@@ -6,7 +6,8 @@
  *   const shelf = createShelf({ stage, say, kit, k, row, wordArt, onItem, onPill, life })
  *       row: what layout.rowOf gave; k: the family's layout numbers (band, sizes, pill)
  *       life: the lifetime of the scene that makes it (js/shared/life.js): its taps, flights, glows and pops end with it
- *   shelf.pour(id, to, times, onFill) -> Promise      shelf.spoon(id, to, spoonRef, times, onLand) -> Promise
+ *   shelf.pour(id, to, times, onFill) -> Promise      shelf.spoon(id, to, spoonRef, times, onLand) -> Promise  (each a task of
+ *       the lifetime: it settles as its moves end, or as the lifetime does)
  *   shelf.back(id, from, spoonRef) -> Promise         shelf.wiggle(id)   shelf.glow(id, on, { once? })   shelf.dimOthers(id | null)
  *   shelf.pop(id, at)       the thing's word pops over the vessel as it goes in
  *   shelf.partsOf(id) -> [{ x, y, w, h }] in design px: the thing (with the room it hops into) and its pill, lit as one
@@ -127,55 +128,58 @@ export function createShelf({ stage, say, kit, k, row, wordArt, pillShows, onIte
 
   return {
     /** A bottle or carton: it flies to the vessel, tips, pours (the vessel's own picture changes meanwhile) and returns. */
-    async pour(id, to, t, { onTip, onFill, onBack } = {}) {
-      const it = items.get(id);
-      it.pic.set({ visible: false });
-      it.shade.set({ visible: false });
-      const copy = stage.picture(fly, wordArt[id].art, { x: it.slot.x, y: it.mid, h: it.h });
-      await arcTo(copy, to, t.fly, t.arc);
-      const tip = copy.to({ angle: t.tilt }, t.tip, "out");
-      wait(t.sound).then(() => onTip && onTip());
-      await tip;
-      if (onFill) onFill(t.fill);
-      await wait(t.fill);
-      await copy.to({ angle: 0 }, t.untip);
-      await arcTo(copy, { x: it.slot.x, y: it.mid }, t.back, t.backArc);
-      copy.remove();
-      it.pic.set({ visible: true });
-      it.shade.set({ visible: true });
-      if (onBack) onBack();
-      const base = it.pic.obj.scaleX;
-      await life.tween(it.pic.obj, { scaleX: base * Z.squash.wide, scaleY: base * Z.squash.flat }, Z.squash.inMs);
-      await life.tween(it.pic.obj, { scaleX: base, scaleY: base }, Z.squash.outMs);
-    },
+    pour: (id, to, t, { onTip, onFill, onBack } = {}) =>
+      life.go(function* () {
+        const it = items.get(id);
+        it.pic.set({ visible: false });
+        it.shade.set({ visible: false });
+        const copy = stage.picture(fly, wordArt[id].art, { x: it.slot.x, y: it.mid, h: it.h });
+        yield arcTo(copy, to, t.fly, t.arc);
+        const tip = copy.to({ angle: t.tilt }, t.tip, "out");
+        wait(t.sound).then(() => onTip && onTip());
+        yield tip;
+        if (onFill) onFill(t.fill);
+        yield wait(t.fill);
+        yield copy.to({ angle: 0 }, t.untip);
+        yield arcTo(copy, { x: it.slot.x, y: it.mid }, t.back, t.backArc);
+        copy.remove();
+        it.pic.set({ visible: true });
+        it.shade.set({ visible: true });
+        if (onBack) onBack();
+        const base = it.pic.obj.scaleX;
+        yield life.tween(it.pic.obj, { scaleX: base * Z.squash.wide, scaleY: base * Z.squash.flat }, Z.squash.inMs);
+        yield life.tween(it.pic.obj, { scaleX: base, scaleY: base }, Z.squash.outMs);
+      }),
     /** A spoonful from a jar: a teaspoon flies to the vessel and stirs; the thing lands as the stir ends. */
-    async spoon(id, to, spoonRef, t, { onLand, len } = {}) {
-      const it = items.get(id);
-      const sp = stage.picture(fly, spoonRef, { x: it.slot.x, y: it.mid - Z.spoon.above, w: len, origin: Z.spoon.origin, angle: Z.spoon.rest });
-      await arcTo(sp, { x: to.x, y: to.y - to.r }, t.fly, t.arc);
-      // the stir: the bowl goes round the middle, then lifts away
-      const st = { a: 0 };
-      sp.set({ angle: Z.spoon.over });
-      const onUpdate = () => {
-        const ang = -Math.PI / 2 + st.a * t.turns * 2 * Math.PI;
-        sp.obj.x = to.x + Math.cos(ang) * to.r;
-        const last = st.a > Z.spoon.lastPart ? (st.a - Z.spoon.lastPart) / (1 - Z.spoon.lastPart) : 0; // the end of the stir: it lifts and fades
-        sp.obj.y = to.y + Math.sin(ang) * to.r - last * to.r * Z.spoon.liftTo;
-        sp.obj.alpha = 1 - last * Z.spoon.liftTo;
-      };
-      await life.tween(st, { a: 1, onUpdate }, t.stir, "linear");
-      sp.remove();
-      if (onLand) onLand();
-    },
+    spoon: (id, to, spoonRef, t, { onLand, len } = {}) =>
+      life.go(function* () {
+        const it = items.get(id);
+        const sp = stage.picture(fly, spoonRef, { x: it.slot.x, y: it.mid - Z.spoon.above, w: len, origin: Z.spoon.origin, angle: Z.spoon.rest });
+        yield arcTo(sp, { x: to.x, y: to.y - to.r }, t.fly, t.arc);
+        // the stir: the bowl goes round the middle, then lifts away
+        const st = { a: 0 };
+        sp.set({ angle: Z.spoon.over });
+        const onUpdate = () => {
+          const ang = -Math.PI / 2 + st.a * t.turns * 2 * Math.PI;
+          sp.obj.x = to.x + Math.cos(ang) * to.r;
+          const last = st.a > Z.spoon.lastPart ? (st.a - Z.spoon.lastPart) / (1 - Z.spoon.lastPart) : 0; // the end of the stir: it lifts and fades
+          sp.obj.y = to.y + Math.sin(ang) * to.r - last * to.r * Z.spoon.liftTo;
+          sp.obj.alpha = 1 - last * Z.spoon.liftTo;
+        };
+        yield life.tween(st, { a: 1, onUpdate }, t.stir, "linear");
+        sp.remove();
+        if (onLand) onLand();
+      }),
     /** A spoonful taken back: a spoon flies from the vessel to its jar and is gone. */
-    async back(id, from, spoonRef, t, len) {
-      const it = items.get(id);
-      const sp = stage.picture(fly, spoonRef, { x: from.x, y: from.y, w: len, origin: Z.spoon.origin, angle: Z.spoon.rest });
-      await arcTo(sp, { x: it.slot.x, y: it.mid }, t.fly, t.arc);
-      await sp.to({ angle: Z.spoon.tip }, Z.spoon.tipMs);
-      await wait(Z.spoon.goneMs);
-      sp.remove();
-    },
+    back: (id, from, spoonRef, t, len) =>
+      life.go(function* () {
+        const it = items.get(id);
+        const sp = stage.picture(fly, spoonRef, { x: from.x, y: from.y, w: len, origin: Z.spoon.origin, angle: Z.spoon.rest });
+        yield arcTo(sp, { x: it.slot.x, y: it.mid }, t.fly, t.arc);
+        yield sp.to({ angle: Z.spoon.tip }, Z.spoon.tipMs);
+        yield wait(Z.spoon.goneMs);
+        sp.remove();
+      }),
     /** The word pop: a white card with a speaker and the word, over the vessel; it rises in, stays, and drifts away. */
     pop(id, at) {
       const P = L.pop;
@@ -202,17 +206,19 @@ export function createShelf({ stage, say, kit, k, row, wordArt, pillShows, onIte
       life.wait(P.stayMs).then(() => life.tween(c, { alpha: 0, y: y - P.rise }, P.outMs)).then(() => c.destroy());
     },
     /** A refused tap: the thing rocks and ends straight. No sound, no cross. */
-    async wiggle(id) {
+    wiggle(id) {
       const it = items.get(id);
-      if (!it || it.busy) return;
+      if (!it || it.busy) return Promise.resolve();
       it.busy = true;
       const o = it.pic.obj;
-      for (let i = 0; i < L.wiggle.times; i++) {
-        await life.tween(o, { angle: -L.wiggle.deg }, L.wiggle.ms);
-        await life.tween(o, { angle: L.wiggle.deg }, L.wiggle.ms);
-      }
-      await life.tween(o, { angle: 0 }, L.wiggle.ms);
-      it.busy = false;
+      return life.go(function* () {
+        for (let i = 0; i < L.wiggle.times; i++) {
+          yield life.tween(o, { angle: -L.wiggle.deg }, L.wiggle.ms);
+          yield life.tween(o, { angle: L.wiggle.deg }, L.wiggle.ms);
+        }
+        yield life.tween(o, { angle: 0 }, L.wiggle.ms);
+        it.busy = false;
+      });
     },
     /**
      * A lit thing glows (a soft gold halo of its own outline, breathing) and hops where it stands until told to stop; once:

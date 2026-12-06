@@ -8,7 +8,8 @@
  *
  *   orderRules({ settings, kit }) -> { start, move, leave }
  *   moves: said | skip | repeat {who} | peek {word} | lessoned
- *   events: person {seat} | part {seat, part} | landed {seat, items} | skipped | folded
+ *   events: person {seat} | part {seat, part: {kind, lands, pops, …}} | landed {seat, items} | skipped | folded
+ *   partsOf(person, { dishCard? }) -> [part]   the parts, each with the cards it pops and on which word
  */
 import { machine } from "../machine.js";
 import { atLevel, pictureHidden } from "../round.js";
@@ -21,15 +22,32 @@ const LESSON_MET = "revealCard";
  * The parts one person's order is said in: the headline with the things it names, then each other thing said. A thing
  * the headline names that ticks only as its dish is served (a measure, half or full) lands with the last part, at the row's
  * end, so the row only ever moves forward as the order is said (Zafar, 18 Nov).
+ *
+ * Each part also says which big cards pop as it is said, in turn, and on which word (`pops`), so the view only follows:
+ *   { card: "dish" | a row's id, word: the word the card is (held by how well the child knows it), onWord: it pops as its
+ *     own word is heard in the line (else as its turn comes, once the line is heard), withLine: it is held until the line
+ *     ends too (else only its word's time, the rest of the sentence said after it has gone) }
+ * At the levels that show the dish's own card (dishCard), the headline's first card is the dish's, popping on the dish's word
+ * and held with the line; the row the headline names (the lines map's `lands`, `inHeadline` on its row) pops after it. Past
+ * those levels the row the headline names pops on its own word and is held the other cards' time (Zafar, 21 Nov). Each other
+ * part pops its own row as it is heard, held with its line. At most one card of a part pops on its word.
  */
-export function partsOf(person) {
+export function partsOf(person, { dishCard = false } = {}) {
   const said = person.items.filter((i) => i.said);
   const late = said.filter((i) => i.inHeadline && i.atServe).map((i) => i.id);
   const head = { kind: "headline", line: person.headline, lands: said.filter((i) => i.inHeadline && !i.atServe).map((i) => i.id) };
   const parts = [head].concat(said.filter((i) => !i.inHeadline).map((i) => ({ kind: "item", item: i.id, lands: [i.id] })));
   const last = parts[parts.length - 1];
   parts[parts.length - 1] = { ...last, lands: last.lands.concat(late) };
-  return parts;
+  const wordOf = (id) => person.items.find((i) => i.id === id).word;
+  return parts.map((part) => {
+    const first = part.lands[0];
+    const named = part.kind === "headline" && !dishCard;
+    const pops = (part.kind === "headline" && dishCard ? [{ card: "dish", word: person.dishWord, onWord: !!person.dishWord, withLine: true }] : []).concat(
+      first ? [{ card: first, word: wordOf(first), onWord: named, withLine: !named }] : []
+    );
+    return { ...part, pops };
+  });
 }
 
 export function orderRules({ settings, kit }) {
@@ -37,10 +55,13 @@ export function orderRules({ settings, kit }) {
   if (!SPEAKERS.includes(speaker)) throw new Error(`order: "${speaker}" is not a way of speaking the order`);
   if (speaker !== "each") throw new Error(`order: speaking the order as "${speaker}" is not built yet`);
 
+  // the parts as this round's level says them: the dish's own card pops only at the levels that show it
+  const partsAt = (person, round) => partsOf(person, { dishCard: !!atLevel(kit.levels.dishCard, round.level) });
   const partEvent = (s, round) => {
     const person = round.order.for[s.seat];
-    const part = partsOf(person)[s.part];
-    return { type: "part", seat: s.seat, who: person.who, spokenBy: person.spokenBy, part, last: s.part === partsOf(person).length - 1, lesson: !!s.lesson && !s.lessoned && s.lesson.seat === s.seat && s.lesson.part === s.part ? LESSON_MET : null, dishCard: s.part === 0 && atLevel(kit.levels.dishCard, round.level) ? person.dishCard || true : null };
+    const parts = partsAt(person, round);
+    const part = parts[s.part];
+    return { type: "part", seat: s.seat, who: person.who, spokenBy: person.spokenBy, part, last: s.part === parts.length - 1, lesson: !!s.lesson && !s.lessoned && s.lesson.seat === s.seat && s.lesson.part === s.part ? LESSON_MET : null, dishCard: s.part === 0 && atLevel(kit.levels.dishCard, round.level) ? person.dishCard || true : null };
   };
   const unsaid = (person) => person.items.filter((i) => !i.said).map((i) => i.id);
 
@@ -49,7 +70,7 @@ export function orderRules({ settings, kit }) {
       saying: {
         said(s, mv, { round }) {
           const person = round.order.for[s.seat];
-          const parts = partsOf(person);
+          const parts = partsAt(person, round);
           const events = [];
           const lands = parts[s.part].lands;
           if (lands.length) events.push({ type: "landed", seat: s.seat, items: lands });
@@ -90,8 +111,9 @@ export function orderRules({ settings, kit }) {
       // A card hides its picture (it never hides its Kutchi: only Nani's line does); dotted English alone does not call it
       let lesson = null;
       round.order.for.forEach((person, seat) =>
-        partsOf(person).forEach((x, part) => {
-          const shows = x.lands[0] && person.items.find((i) => i.id === x.lands[0]);
+        partsAt(person, round).forEach((x, part) => {
+          const row = x.pops.find((p) => p.card !== "dish");
+          const shows = row && person.items.find((i) => i.id === row.card);
           if (!lesson && !round.met[LESSON_MET] && shows && pictureHidden(kit, round, shows.word)) lesson = { seat, part };
         })
       );

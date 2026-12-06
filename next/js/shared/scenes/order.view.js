@@ -8,8 +8,9 @@ import { createRoom, roomKey, roomRefs } from "../kit/people.js";
 import { lineHtml } from "../kit/nani-box.js";
 import { atLevel } from "../round.js";
 import { wordStage } from "../progress.js";
+import { partsOf } from "./order.rules.js";
 
-export function orderView({ stage, say, kit, people, ui, send, roomArt, picOf, meet = null }) {
+export function orderView({ stage, say, kit, people, ui, send, roomArt, picOf, roundLife, meet = null }) {
   const O = kit.order;
   let room = null;
   let big = null;
@@ -19,74 +20,83 @@ export function orderView({ stage, say, kit, people, ui, send, roomArt, picOf, m
   // (the stage's own clock, through the scene's lifetime: it stands still while the round is held behind the turn card)
   const wait = (ms) => life.wait(ms);
 
+  /** A part's words in its bubble: its line, ending in a full stop on the person's last part and a comma before. */
+  const bubbleHtml = (seat, part, last) => {
+    const line = part.kind === "headline" ? ui.cards.headOf(seat) : ui.cards.lineOf(seat, part.item);
+    return lineHtml(line, ui.itemWords).replace(/[.!?]$/, "") + (last ? "." : ",");
+  };
+  /**
+   * Where every bubble of this order would sit, each person's every part, before any big card: the card keeps one place for
+   * the whole order, so it leaves room for them all, not only the bubble said first.
+   */
+  const everyBubble = (round) =>
+    round.order.for.flatMap((person, seat) => partsOf(person).map((part, i, all) => room.bubbleBoxFor(seat, bubbleHtml(seat, part, i === all.length - 1))));
+
   /** The least time a big card is held: by how well the child knows its word (the kit's words.holdMs). */
   const holdOf = (round, word) => wait(kit.words.holdMs[wordStage(round, word)]);
 
   /**
-   * One part: its bubble and its voice start together; its card pops as the line's first word is really heard (or when the
-   * line ends unheard, a line with no voice at once), is held for its word's time and the line together, and flies as both
-   * are over. At the levels that show it, the dish's own card comes first, as any item card does but on the dish's own
-   * word, held by that word's time and the line, then goes where it stands: one big card at a time, so a headline's own
-   * item card pops only after it. A task of the scene's lifetime: each yield waits, and the scene's end stops it there.
+   * One part: its bubble and its voice start together; its big cards pop as the rules list them (the part's `pops`: which
+   * card, on which word, held with the line or only its word's time), one big card at a time. A card that pops on its word
+   * waits for that word to be really heard (it pops as its turn comes where the line is not heard or does not say it); any
+   * other pops as its turn comes once the line's first word is heard (or the line ends unheard, a line with no voice at
+   * once). The dish's own card goes where it stands; a row's card flies into its slot as its hold is over. A task of the
+   * scene's lifetime: each yield waits, and the scene's end stops it there.
    */
   function* sayPart(e, round) {
     const person = round.order.for[e.seat];
     const part = e.part;
     const head = part.kind === "headline";
     const line = head ? ui.cards.headOf(e.seat) : ui.cards.lineOf(e.seat, part.item);
-    const mark = e.last ? "." : ",";
-    const html = lineHtml(line, ui.itemWords).replace(/[.!?]$/, "") + mark;
+    const html = bubbleHtml(e.seat, part, e.last);
     ui.cards.show(e.seat);
     ui.cards.focus(e.seat);
     // the bubble where it would sit; the big card sized to leave it room; then the bubble beside the card
     room.bubble(e.seat, html);
-    const card = ui.cards.bigPlace(room.probe().filter((p) => p.kind === "head"), room.bubbleBox());
+    const card = ui.cards.bigPlace(room.inTheWay(), room.bubbleBox(), { bubbles: () => everyBubble(round) });
     room.bubble(e.seat, html, "", { ...card, gap: O.bubbleGap });
-    saying = { seat: e.seat };
+    saying = { seat: e.seat, round };
     room.reading(true);
     let wasHeard = false;
     let heardIt = null;
     const heard = new Promise((res) => (heardIt = res));
-    let dishIt = null;
-    const dishHeard = new Promise((res) => (dishIt = res));
-    const dishEntry = e.dishCard && person.dishWord ? say.entry(person.dishWord) : null;
-    const dishSaid = !!dishEntry && line.tokens.some((tk) => tk.word === dishEntry.id);
-    // past the dish card's levels, a thing the opening sentence names pops on its own word, as the dish card does, and is
-    // held its own time, not the sentence's (Zafar, 21 Nov: "arriving when the word ... is spoken and lasting the same time
-    // as the other item cards")
-    const named = head && !e.dishCard && part.lands[0] ? person.items.find((i) => i.id === part.lands[0]) : null;
-    const namedEntry = named ? say.entry(named.word) : null;
-    const namedSaid = !!namedEntry && line.tokens.some((tk) => tk.word === namedEntry.id);
+    const dishPop = part.pops.find((p) => p.card === "dish");
+    const rowPop = part.pops.find((p) => p.card !== "dish");
+    // the part's one card that pops on its own word, where the line really says that word
+    const onWord = part.pops.find((p) => p.onWord);
+    const wordEntry = onWord ? say.entry(onWord.word) : null;
+    const wordSaid = !!wordEntry && line.tokens.some((tk) => tk.word === wordEntry.id);
+    let wordIt = null;
+    const wordHeard = new Promise((res) => (wordIt = res));
     // heard: a clip of the line really started (never a clip that failed to load, a piece with no voice, a sound asleep)
-    const spoken = say.speak(line, { onHeard: () => ((wasHeard = true), heardIt()), onWord: dishSaid ? { word: dishEntry.id, then: dishIt } : namedSaid ? { word: namedEntry.id, then: dishIt } : null }).then(() => room.reading(false));
+    const spoken = say.speak(line, { onHeard: () => ((wasHeard = true), heardIt()), onWord: wordSaid ? { word: wordEntry.id, then: wordIt } : null }).then(() => room.reading(false));
     // a line no voice says is still given its time to be read, so a silent order is never hurried
     const quiet = Math.max(O.silentMin, Math.min(O.silentMax, O.silentBase + O.silentPerLetter * line.text.length)) * O.quietShare;
     const readTime = wait(quiet);
     const said = Promise.race([spoken.then(() => (wasHeard ? null : readTime)), wait(quiet + O.voiceCapMs)]);
     // the person talks for as long as their line is said, whatever its cards do meanwhile (held, a lesson, a flight): the
     // room's to end, and its talk ends with the scene's lifetime too, skipped or over
-    room.says(e.seat, said);
+    room.says(e.seat, said, life);
+    // (a line heard waits for a card's own word; a line no voice says shows it as its other cards would show)
+    const waitsForWord = (p) => p.onWord && wasHeard && wordSaid;
     // (a clip still loading is waited for as long as the player itself waits for it: the card never pops before the word)
     yield Promise.race([heard, spoken, wait(kit.voice.loadMs)]);
-    if (e.dishCard) {
-      // (a line heard waits for its dish word; a line no voice says shows it as its other cards would show)
-      if (wasHeard && dishSaid) yield Promise.race([dishHeard, spoken]);
+    if (dishPop) {
+      if (waitsForWord(dishPop)) yield Promise.race([wordHeard, spoken]);
       const dishCard = ui.cards.pop(e.seat, null, { line: say.line(person.dishCard, { row: true }), pic: picOf("dish", person) });
-      yield Promise.all([holdOf(round, person.dishWord), said]);
+      yield Promise.all([holdOf(round, dishPop.word), dishPop.withLine ? said : null]);
       const gone = dishCard.out();
-      if (part.lands.length) yield gone;
+      if (rowPop) yield gone;
     }
-    const landing = part.lands[0];
-    // (a line heard waits for the named thing's own word)
-    if (landing && named && wasHeard && namedSaid) yield Promise.race([dishHeard, spoken]);
-    if (landing) {
+    if (rowPop) {
+      if (waitsForWord(rowPop)) yield Promise.race([wordHeard, spoken]);
       if (head) ui.cards.open(e.seat);
       // (a headline that names a thing lands it as an item's line does: the place before what lands at the row's left)
       ui.cards.lead(e.seat, part.lands);
-      big = ui.cards.pop(e.seat, landing);
+      big = ui.cards.pop(e.seat, rowPop.card);
     }
     // (a part with no card of its own waits only for its line)
-    yield Promise.all([landing ? holdOf(round, person.items.find((i) => i.id === landing).word) : null, named ? null : said]);
+    yield Promise.all([rowPop ? holdOf(round, rowPop.word) : null, rowPop && !rowPop.withLine ? null : said]);
     if (big) {
       // the first card that hides a part: the order waits while the child taps each hidden part open; it is met for good
       // the moment it plays, so a round left early never shows it again
@@ -98,9 +108,9 @@ export function orderView({ stage, say, kit, people, ui, send, roomArt, picOf, m
       yield big.fly();
       big = null;
     }
-    // (the rest of the sentence after the named thing's card has gone)
-    if (named) yield said;
-    if (head && !landing) {
+    // (the rest of the sentence, after a card held only its word's time has gone)
+    if (rowPop && !rowPop.withLine) yield said;
+    if (head && !rowPop) {
       yield wait(O.partGap);
       ui.cards.open(e.seat);
       yield wait(O.cardOpen);
@@ -112,7 +122,7 @@ export function orderView({ stage, say, kit, people, ui, send, roomArt, picOf, m
   function relayout() {
     if (!room || !saying) return;
     room.placeBubble(null);
-    const card = ui.cards.bigPlace(room.probe().filter((p) => p.kind === "head"), room.bubbleBox(), { again: true });
+    const card = ui.cards.bigPlace(room.inTheWay(), room.bubbleBox(), { again: true, bubbles: () => everyBubble(saying.round) });
     room.placeBubble({ ...card, gap: O.bubbleGap });
   }
 
@@ -126,15 +136,14 @@ export function orderView({ stage, say, kit, people, ui, send, roomArt, picOf, m
       // new object after every scene, so the room is known by who stands in it)
       const lift = atLevel(kit.room.liftByPeople, round.people.length);
       const here = !!ui.room && ui.room.key === roomKey(round.people, lift) && stage.showing() === "room";
-      room = here ? ui.room : createRoom({ stage, kit, roomArt, people, standing: round.people, lift, life });
-      if (here) room.keptBy(life);
+      room = here ? ui.room : createRoom({ stage, kit, roomArt, people, standing: round.people, lift, life: roundLife });
       ui.room = room;
       life.onResize(relayout);
       stage.uncover();
       life.onTap({ view: "room", x: -kit.room.far, y: -kit.room.far, w: 2 * kit.room.far + stage.sheet.w, h: 2 * kit.room.far + stage.sheet.h }, () => send({ type: "skip" }));
       return life.go(function* () {
         if (!here) {
-          yield room.walkIn();
+          yield room.walkIn(life);
           yield wait(O.walkWait - O.walkIn);
         }
       });

@@ -2,11 +2,14 @@
  * The big card that pops as a thing is said, in its row card's own shape, then flies whole into its slot. Its place is
  * worked out once per order: beside the side panel, at the top or the foot by how many people order, as wide as the
  * play area lets it be but never taller than its share of the play area's height (Zafar's red box), and smaller still
- * until it touches no head. Everything inside it is sized from its width (--pw), so it scales as one picture.
+ * until it touches nothing it must keep clear of: the heads, and the boxes the room names in its own painting (the tap:
+ * Zafar, 29 Nov). Everything inside it is sized from its width (--pw), so it scales as one picture.
  *
  *   const big = createBigCard({ stage, say, kit, round, panel, wordCard, light, sounds, life })
  *       life: its cards' (the round's lifetime: js/shared/life.js)
- *   big.place(slotEl, heads?, bubble?, { again? }) -> { x, y, w, h }   in the play area's px (again: afresh, at a new size)
+ *   big.place(slotEl, clear?, bubble?, { again?, bubbles? }) -> { x, y, w, h }   in the play area's px, as `clear` is: the
+ *       boxes to keep clear of (the room's inTheWay()); again: afresh, at a new size; bubbles() -> every bubble of this
+ *       order where it would sit, each to be whole in the play area once moved beside the card (read only when placing)
  *   big.pop(src, slotEl) -> { el, fly(), out(), lesson(), remove() }   src: { el?, line, pic, word }
  */
 import { revealLesson, wireSpeaker, spaceWords } from "./word-card.js";
@@ -42,7 +45,7 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
     return r.width > 0 && r.height > 0 ? r.height / r.width : O.bigShape;
   }
 
-  function place(slotEl, heads = [], bubble = null, { again = false } = {}) {
+  function place(slotEl, clear = [], bubble = null, { again = false, bubbles = () => [] } = {}) {
     if (again) kept = null;
     if (kept) return kept;
     const play = stage.size();
@@ -53,13 +56,20 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
     const w = Math.min(w0, (play.h * O.bigMaxOfH) / shape);
     const [x, top] = O.bigAt;
     const box = (k) => ({ x, y: by.place === "top" ? top : play.h - top - w * shape * k, w: w * k, h: w * shape * k });
-    const o = stage.el.play.getBoundingClientRect();
-    const touches = (b) => heads.some((hd) => hd.x - o.left - O.bigHeadGap < b.x + b.w && hd.x - o.left + hd.w + O.bigHeadGap > b.x && hd.y - o.top - O.bigHeadGap < b.y + b.h && hd.y - o.top + hd.h + O.bigHeadGap > b.y);
+    const gap = O.bigHeadGap;
+    const touches = (b) => clear.some((c) => c.x - gap < b.x + b.w && c.x + c.w + gap > b.x && c.y - gap < b.y + b.h && c.y + c.h + gap > b.y);
     let k = 1;
     while (k > O.bigMinZoom && touches(box(k))) k -= O.zoomStep;
-    // and smaller until the speaker's bubble, level with it, need only move a little aside
-    const aside = (b) => (bubble && bubble.y < b.y + b.h && bubble.y + bubble.h > b.y ? b.x + b.w + O.bubbleGap - bubble.x : 0);
-    while (k > O.bigMinZoom && aside(box(k)) > bubble.w * O.bubbleShift) k -= O.zoomStep;
+    // and smaller until the speaker's bubble, level with it, need only move a little aside (no bubble: the card is placed
+    // where nobody speaks, as an order skipped before its first part and then said again from a face in the kitchen)
+    const aside = (b) => (bubble.y < b.y + b.h && bubble.y + bubble.h > b.y ? b.x + b.w + O.bubbleGap - bubble.x : 0);
+    while (bubble && k > O.bigMinZoom && aside(box(k)) > bubble.w * O.bubbleShift) k -= O.zoomStep;
+    // and smaller still until every bubble of the order, level with it and moved beside it, is whole in the play area: the
+    // card keeps one place for the whole order, so a later speaker's longer line is allowed for too
+    const all = bubbles();
+    const edge = kit.room.edge;
+    const cut = (b) => all.some((u) => u.y < b.y + b.h && u.y + u.h > b.y && u.x < b.x + b.w + O.bubbleGap && b.x + b.w + O.bubbleGap + u.w > play.w - edge);
+    while (k > O.bigMinZoom && cut(box(k))) k -= O.zoomStep;
     kept = box(k);
     if (again) showing.forEach((el) => el.dataset.flying || setBig(el, kept));
     return kept;
@@ -102,15 +112,17 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
         src.el.classList.remove("waiting");
         gone();
       },
-      /** The order's own card stays where it stands and fades out. */
-      async out() {
+      /** The order's own card stays where it stands and fades out (a task of the cards' lifetime). */
+      out() {
         el.classList.remove("in");
         el.classList.add("out");
-        await life.wait(O.dishCardOut);
-        gone();
+        return life.go(function* () {
+          yield life.wait(O.dishCardOut);
+          gone();
+        });
       },
       /** The first-time lesson: the order waits while the child taps each hidden part open. */
-      lesson: () => revealLesson(el, { kit, light, sounds }),
+      lesson: () => revealLesson(el, { kit, light, sounds, life }),
       remove: gone,
     };
   }

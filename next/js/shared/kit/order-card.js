@@ -15,8 +15,9 @@
  *   cards.cheer(seat)   a served card's tick gives one pop (the well done)
  *   cards.lead(seat, ids)  the order: the row glides so these cards land whole, the place before them at the left
  *   cards.pop(seat, id | null, dish?) -> the big card: { fly() -> Promise, out() -> Promise, lesson() -> Promise, el }
- *   cards.bigPlace(heads, bubble, { again? }) -> where the big card sits for this order, in the play area's px (kept for the
- *       whole order; again: worked out afresh for a new size of the play area, and a big card showing moves there)
+ *   cards.bigPlace(clear, bubble, { again?, bubbles? }) -> where the big card sits for this order, in the play area's px (kept
+ *       for the whole order; again: worked out afresh for a new size of the play area, and a big card showing moves there;
+ *       bubbles() -> every bubble of the order, each kept whole beside the card: ./big-card.js place)
  *   cards.replay(seat, dish?) -> Promise   the order said again from its face; dish: { line, pic }, the dish's own card,
  *       popped again beside it while the order is said (Zafar, 13 Nov: at level 1, as it first showed)
  *   cards.lift(seat, slots, host, { english })   cards.line(seat, host)   the card, or its folded line, lifted out of the panel
@@ -154,7 +155,7 @@ export function createCards({ stage, say, kit, round, people, picOf, onFace, onP
       seats.forEach((s, i) => ((s.el.hidden = list.includes(i)), host.appendChild(s.el)));
       if (top != null) (host.prepend(seats[top].el), panel.focus(seats[top].el));
     },
-    bigPlace: (heads, bubble, { again = false } = {}) => big.place(firstCard(seats[0]), heads, bubble, { again }),
+    bigPlace: (clear, bubble, { again = false, bubbles } = {}) => big.place(firstCard(seats[0]), clear, bubble, { again, bubbles }),
     /** The big card that pops as a thing is said (or the dish's own card beside it, in the person's first slot), then flies into its slot. */
     pop(seat, id, dish = null) {
       const src = dish || seats[seat].items.get(id);
