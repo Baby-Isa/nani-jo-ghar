@@ -7,14 +7,20 @@
  * them to, proves a round was really played (the game's record has grown), and is spent: a page loaded twice, or the
  * return address typed by hand, finds no note and pays nothing.
  *
+ * The proof is the game's record alone, never the address: the game keeps a round only once it is finished, and keeps
+ * nothing of a round left part-way. So a child who finishes a round, plays "again" and then leaves part-way comes back
+ * with a round finished, and it counts, though the address says "left".
+ *
  *   gameLink({ page, game, level, player }) -> the address that starts a game
  *   seenOf(progress) -> { wordId: times met }           from the game's record, as loaded by the game's own code
  *   launched(player, { game, level, from, seen }) -> player     from: { name, params, under } (a screen and its way back)
  *   readBack(search) -> { game, level, player, ended } | null   the return address's parameters, or none worth trusting
  *   homecoming(player, back, seenNow, { earn, days, places }) -> everything a return settles (below)
- *   arrived(player, back, seenNow) -> { player, from, played, words }
- *       the note spent. from: where the player set out (null: no note, or another game's); played: a round was finished
- *       and kept; words: the words met in it, most met first
+ *   arrived(player, back, seenNow) -> { player, from, level, played, words }
+ *       the note spent. back: { game } is all that is read of the address (the level played is the note's: the address
+ *       could say any). from: where the player set out (null: no note, or another game's); level: the level launched;
+ *       played: at least one round was finished and kept since the launch, whatever the address says of how the player
+ *       left; words: the words met, most met first
  */
 import { today, stageDone } from "./day.rules.js";
 import { firstTime, levelPlayed, visit, opensWith } from "./unlocks.rules.js";
@@ -39,28 +45,29 @@ export function readBack(search) {
 export function arrived(player, back, seenNow) {
   const note = player.launch;
   const spent = { ...player, launch: null };
-  if (!note || note.game !== back.game) return { player: spent, from: null, played: false, words: [] };
+  if (!note || note.game !== back.game) return { player: spent, from: null, level: null, played: false, words: [] };
   const grown = Object.keys(seenNow)
     .map((id) => [id, seenNow[id] - (note.seen[id] || 0)])
     .filter(([, more]) => more > 0)
     .sort((a, b) => b[1] - a[1]);
-  const played = back.ended === "round" && grown.length > 0;
-  return { player: spent, from: note.from || null, played, words: played ? grown.map(([id]) => id) : [] };
+  // (a round was finished if the game kept one: it keeps nothing of a round left part-way)
+  const played = grown.length > 0;
+  return { player: spent, from: note.from || null, level: note.level, played, words: played ? grown.map(([id]) => id) : [] };
 }
 
 /**
  * Everything a return settles, in one step: the note spent; a finished round paid for (the same whatever happened in it,
  * and a little more the first time a level is finished); the level noted as played; the day's stage done if the player
  * set out from today's story, and the day's place visited; and, with the first pocket money ever, whatever opens on it.
- *   homecoming(player, back, seenNow, { earn, days, places }) -> { player, from, played, paid, first, words }
+ *   homecoming(player, back, seenNow, { earn, days, places }) -> { player, from, level, played, paid, first, words }
  *       earn: shop.json's; first: this was the player's first pocket money
  */
 export function homecoming(player, back, seenNow, { earn: pay, days, places }) {
   const a = arrived(player, back, seenNow);
   if (!a.played) return { ...a, paid: 0, first: false };
   let p = a.player;
-  const paid = pay.roundFinished + (firstTime(p, back.game, back.level) ? pay.firstTimeThisLevel : 0);
-  p = levelPlayed(p, back.game, back.level);
+  const paid = pay.roundFinished + (firstTime(p, back.game, a.level) ? pay.firstTimeThisLevel : 0);
+  p = levelPlayed(p, back.game, a.level);
   const now = today(p, days);
   if (a.from && a.from.day && now.day && now.day.id === a.from.day && now.stage.stage === "game" && now.stage.game === back.game) {
     p = visit(stageDone(p, now.day.id, { words: a.words }), [now.day.place]);

@@ -1,7 +1,7 @@
 /*
  * The app shell's start (app.html): the page around the games. It loads the shell's settings and the kit's, sets the
  * look, reads this device's record, and shows the first screen: the start for a visit, or, when a game has just sent the
- * player back (?back=), the place they set out from. It names its screens and nothing else; each screen is a file in
+ * player back (?back=) or was left by the browser's own back, the place they set out from. It names its screens and nothing else; each screen is a file in
  * js/shell/screens/, each rule a *.rules.js file beside this one.
  *
  * The address: ?style=<id> (or ?look=) chooses a theme and keeps it for the device; ?sheet=1 shows every picture on the
@@ -88,14 +88,21 @@ async function start() {
   // one of the game's painted pictures that will not load (its file is not here) goes, frame and all: never a broken image
   listen(page, host, "error", (ev) => ev.target.closest && ev.target.closest(".sh-photo") && ev.target.closest(".sh-photo").remove(), true);
 
+  // the page shown again as it was left (the browser's own back out of a game, the page kept whole): the cover it left
+  // through comes off, and a round finished in the game meanwhile is counted
+  listen(page, window, "pageshow", (ev) => ev.persisted && !comeBack(app, null) && app.cover(false, { atOnce: true }));
+
   await fonts(kit.frame);
   const back = readBack(location.search);
   if (ask.get("sheet")) return router.start("sheet");
-  if (back) {
-    // a game has sent the player home: the address is spent at once, so a page loaded again pays nothing twice
-    history.replaceState(null, "", location.pathname);
+  // a return address is spent at once, whatever it says, so a page loaded again pays nothing twice and a bad one is
+  // not left showing
+  if (ask.has("back")) history.replaceState(null, "", location.pathname);
+  // a game has sent the player home; or the app is opened with a launch still open (the game was left without its own
+  // way home): the game's record says whether a round was finished
+  if (back || (store.player() && store.player().launch)) {
     await app.ready;
-    return comeBack(app, back);
+    if (comeBack(app, back)) return;
   }
   // a returning single player goes straight home: the first tap there lets sound play just as the start's tap would
   // (the kit's sounds and the voice player both wake on any tap, and home says nothing before one). Only when the

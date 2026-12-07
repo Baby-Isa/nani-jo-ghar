@@ -31,6 +31,7 @@ export const things = {
   "gate.figures": () =>
     line("M46 30a12 12 0 1 0 .1 0M30 108V70a16 16 0 0 1 32 0v38", "currentColor", 4) + line("M88 62a9 9 0 1 0 .1 0M76 108V88a12 12 0 0 1 24 0v20", "currentColor", 4),
   "mark.mum": () => circle(12, 12, 8, "maroon") + line("M8 12.5l3 3 5-6.5", "white", 2.2),
+  "mark.part": () => `<circle cx="12" cy="12" r="7" style="fill:none;stroke:var(--sh-art-maroon);stroke-width:2.2"/>` + path("M12 5a7 7 0 0 0 0 14z", "maroon"),
   "mark.built": () => `<circle cx="12" cy="12" r="7" style="fill:none;stroke:var(--sh-art-maroon);stroke-width:2.2"/>` + circle(12, 12, 2.6, "maroon"),
 
   "level.chai": (o = {}) => {

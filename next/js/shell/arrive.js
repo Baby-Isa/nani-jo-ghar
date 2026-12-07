@@ -5,9 +5,13 @@
  *
  *   goToday(app, { fresh? })   the day's stage now: the morning door, the adventure (the game itself), or the evening
  *                          book; fresh: the way back from it is home alone (a new player's first day)
- *   comeBack(app, back)    a game has sent the player home (back: the return address, read by readBack)
+ *   comeBack(app, back) -> true if it led somewhere
+ *                          a game has sent the player home (back: the return address, read by readBack), or the page is
+ *                          shown again with a launch still open (back null: the browser's own back out of the game, or
+ *                          a tab closed in the game and the app opened again). Either way the game's record is the
+ *                          proof: a round finished since the launch is counted and paid, once. With no address, and
+ *                          nothing new played, it leads nowhere (false): the page carries on as it was.
  */
-import { choose, playerOf } from "./store.rules.js";
 import { homecoming, seenOf } from "./back.rules.js";
 import { today } from "./day.rules.js";
 
@@ -25,11 +29,15 @@ export function goToday(app, { fresh = false } = {}) {
 
 export function comeBack(app, back) {
   const { store, data, router } = app;
-  // (the player the game names is chosen only if this device knows them: an address is never trusted further)
-  if (back.player && playerOf(store.now(), back.player)) store.set((s) => choose(s, back.player));
-  if (!app.me()) return router.start("start");
-  const home = homecoming(app.me(), back, seenOf(app.progress()), { earn: data.shop.earn, days: data.days.days, places: data.places.places });
+  const me = app.me();
+  // the return is the player's who set out, who is still the one playing. An address naming anyone else is not this
+  // launch's return, and is trusted for nothing: nobody is switched and nothing of theirs is settled by it
+  const mine = back && me && (!back.player || back.player === me.id) ? back : null;
+  const note = me && me.launch;
+  if (!mine && !note) return false;
+  const home = homecoming(me, mine || { game: note.game }, seenOf(app.progress()), { earn: data.shop.earn, days: data.days.days, places: data.places.places });
   store.me(() => home.player);
+  if (!mine && !home.played) return false;
   // (the page arrives under the cover the game left through, and the cover lifts)
   app.cover(true, { atOnce: true });
   app.page.wait(app.K.pages.coverHoldMs).then(() => app.cover(false));
@@ -39,9 +47,10 @@ export function comeBack(app, back) {
   const now = today(app.me(), data.days.days);
   let next = { name: "home", params: {}, under: [] };
   if (from.day && home.played && now.day && now.stage.stage === "book") next = { name: "book", params: { day: now.day.id }, under: UNDER_HOME };
-  else if (from.place) next = { name: "place", params: { place: from.place, played: home.played ? back.level : null }, under: UNDER_PLACE };
-  if (!home.paid) return router.start(next.name, next.params, next.under);
+  else if (from.place) next = { name: "place", params: { place: from.place, played: home.played ? home.level : null }, under: UNDER_PLACE };
   // pocket money: the first ever is its own short scene; later it is a sting over the screen the player lands on
-  if (home.first) return router.start("coins", { paid: home.paid, next }, UNDER_HOME);
-  router.start(next.name, { ...next.params, paid: home.paid }, next.under);
+  if (!home.paid) router.start(next.name, next.params, next.under);
+  else if (home.first) router.start("coins", { paid: home.paid, next }, UNDER_HOME);
+  else router.start(next.name, { ...next.params, paid: home.paid }, next.under);
+  return true;
 }

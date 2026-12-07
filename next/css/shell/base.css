@@ -88,7 +88,7 @@ svg.sh-art:not(.sh-k-icon) .pen:not(.soft) { stroke: var(--sh-art-line); stroke-
 .sh-btn.main { min-width: var(--tap-main); min-height: var(--tap-main); background: var(--sh-go); color: var(--sh-go-ink); border-color: var(--sh-go-edge); box-shadow: var(--sh-go-shadow); font-size: var(--t-l); padding: 0 calc(var(--g) * 2.2); }
 .sh-btn.main .sh-pic { width: calc(var(--tap-main) * .46); height: calc(var(--tap-main) * .46); }
 .sh-btn.main.round { width: var(--tap-main); height: var(--tap-main); padding: 0; }
-.sh-btn.main .sh-label :is(.k, .e, .gap) { color: inherit; }
+.sh-btn:is(.main, .grown) .sh-label :is(.k, .e, .gap) { color: inherit; }
 .sh-btn.bare { background: none; border-color: transparent; box-shadow: none; }
 .sh-btn.grown { background: var(--sh-grown); color: var(--sh-grown-ink); border-color: var(--sh-grown); }
 .sh-btn.waiting { opacity: .6; }
@@ -180,11 +180,14 @@ button.sh-chip { cursor: pointer; }
 .sh-nani .sh-label { justify-items: start; text-align: left; }
 
 /* ---- who is playing ---- */
-.sh-players { display: flex; align-items: center; justify-content: center; gap: calc(var(--g) * 2); }
-.sh-player { display: grid; justify-items: center; gap: calc(var(--g) * .5); width: clamp(96px, 28 * var(--u), 170px); cursor: pointer; }
-.sh-player .sh-face, .sh-player-new .sh-pic { width: 100%; height: auto; aspect-ratio: 1; }
+/* (one row of rooms, the faces level: each name keeps to its own room under its own face, a little wider than the face;
+   a long one is set smaller and may take a second line, never a neighbour's room) */
+.sh-players { --face: clamp(96px, 28 * var(--u), 170px); display: grid; grid-template: none; grid-auto-flow: column; grid-auto-columns: minmax(0, calc(var(--face) + var(--g) * 2)); justify-content: center; align-content: center; align-items: start; }
+.sh-player { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: calc(var(--g) * .5); min-width: 0; cursor: pointer; }
+.sh-player .sh-face, .sh-player-new .sh-pic { width: min(var(--face), 100%); height: auto; aspect-ratio: 1; }
 .sh-player-new .sh-pic { box-sizing: border-box; padding: 30%; border: var(--sh-line-strong) dashed var(--sh-edge); border-radius: var(--sh-r-round); color: var(--sh-ink-soft); }
-.sh-player-name { min-height: 1.3em; font-size: max(18px, var(--t)); font-weight: var(--sh-w-strong); }
+.sh-player-name { max-width: 100%; min-height: 1.3em; font-size: max(18px, var(--t)); line-height: 1.15; font-weight: var(--sh-w-strong); text-align: center; overflow-wrap: anywhere; text-wrap: balance; }
+.sh-player-name.long { font-size: max(14px, calc(var(--t) * .78)); }
 .sh-me { width: max(56px, 10 * var(--u)); height: max(56px, 10 * var(--u)); border-radius: var(--sh-r-round); cursor: pointer; }
 .sh-me .sh-face { width: 100%; height: 100%; }
 
@@ -269,7 +272,7 @@ button.sh-chip { cursor: pointer; }
 .sh-place-who { position: absolute; left: calc(var(--g) * .6); bottom: calc(var(--g) * .6); display: flex; gap: calc(var(--g) * .4); }
 .sh-place-who .sh-badge { width: max(36px, 7 * var(--u)); height: max(36px, 7 * var(--u)); box-shadow: 0 0 0 2px var(--sh-card); }
 .sh-place-word { display: inline-flex; grid-auto-flow: column; align-items: center; gap: var(--g); padding: 2px calc(var(--g) * .8); }
-.sh-place-word .speaker { width: 40px; height: 40px; }
+.sh-place-word .speaker { width: 48px; height: 48px; }
 .sh-levels { align-items: stretch; }
 .sh-level { grid-template-rows: minmax(0, 1fr) auto; flex: 1 0 clamp(118px, 40 * var(--u), 170px); max-width: 210px; max-height: 250px; align-self: center; height: 100%; }
 .sh-level-foot { display: flex; align-items: center; gap: calc(var(--g) * .6); color: var(--sh-ink); }
@@ -293,13 +296,18 @@ button.sh-chip { cursor: pointer; }
 .sh-wcard[data-act] { cursor: pointer; }
 .sh-wcard .well { aspect-ratio: auto; height: 100%; }
 .sh-wcard .well .sh-photo { width: 78%; height: 86%; }
-.sh-wcard .speaker { position: absolute; right: 5px; top: 5px; width: 36px; height: 36px; }
+/* (at the well's corner the speaker is drawn small, and its button is a full tap round it) */
+.sh-wcard .speaker { position: absolute; right: 0; top: 0; width: 48px; height: 48px; background: none; box-shadow: none; animation: none; }
+.sh-wcard .speaker::before { left: 6px; top: 6px; width: 36px; height: 36px; transform: none; border-radius: 50%; background: var(--speaker-bg); box-shadow: 0 0 0 2px var(--ring), 0 0 0 3px var(--ring-edge), 0 2px 4px -1px var(--spk-shadow); }
+.sh-wcard .speaker.on { box-shadow: none; }
+.sh-wcard .speaker.on::before { box-shadow: 0 0 0 3px var(--speaker-on-color), 0 2px 4px -1px var(--spk-shadow); }
+.sh-wcard .speaker::after { inset: 16px; z-index: 1; }
 .sh-wcard .sh-label .k { font-size: var(--t); }
 .sh-wcard.unmet { opacity: .4; box-shadow: none; }
 .sh-pic.faint { opacity: .45; }
 .sh-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-auto-flow: column; justify-items: start; align-items: center; gap: var(--g); padding: calc(var(--g) * .4) calc(var(--g) * .8); text-align: left; cursor: pointer; }
 .sh-row .sh-label { justify-items: start; }
-.sh-row .speaker { width: 40px; height: 40px; }
+.sh-row .speaker { width: 48px; height: 48px; }
 .sh-row-pic { width: max(40px, 8 * var(--u)); height: max(40px, 8 * var(--u)); display: grid; place-items: center; }
 .sh-row-pic .sh-photo, .sh-row-pic .sh-pic { width: 100%; height: 100%; }
 
@@ -318,7 +326,7 @@ button.sh-chip { cursor: pointer; }
 .sh-book-cards .sh-wcard { flex: 1 1 0; }
 .sh-book-line { display: flex; align-items: center; justify-content: space-between; gap: var(--g); padding: 2px calc(var(--g) * .8); align-self: end; }
 .sh-book-line .sh-label { justify-items: start; text-align: left; }
-.sh-book-line .speaker { width: 40px; height: 40px; }
+.sh-book-line .speaker { width: 48px; height: 48px; }
 .sh-book-cover, .sh-name-book { position: relative; height: 100%; aspect-ratio: 120 / 160; margin: 0 auto; }
 .sh-book-cover > .sh-pic, .sh-name-book > .sh-pic { width: 100%; height: 100%; }
 .sh-book-face { position: absolute; left: 31%; top: 13%; width: 38%; }
@@ -356,7 +364,8 @@ button.sh-chip { cursor: pointer; }
 .sh-dict-chips { display: flex; gap: var(--g); }
 .sh-dict-out { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .sh-dict-out > .sh-strip:only-child { grid-row: 1 / -1; }
-.sh-dict-none { padding: 0 0 calc(var(--g) / 2); justify-self: start; }
+.sh-dict-none { display: flex; align-items: center; gap: var(--g); padding: 0 0 calc(var(--g) / 2); justify-self: start; }
+.sh-dict-none .sh-pic { flex: none; width: calc(var(--tap) * .6); height: calc(var(--tap) * .6); }
 .sh-rows { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-columns: clamp(200px, 72 * var(--u), 320px); height: 100%; box-sizing: border-box; }
 .sh-rows.one { grid-template-rows: auto; align-content: start; height: auto; }
 .sh-letter { grid-row: 1 / -1; align-self: center; font-family: var(--sh-font-title); font-size: var(--t-xl); color: var(--sh-ink-soft); padding: 0 var(--g); }
@@ -373,7 +382,7 @@ button.sh-chip { cursor: pointer; }
 .sh-entry-word .sh-label .k { font-size: var(--t-xl); }
 .sh-entry-word .sh-badge { width: 40px; height: 40px; margin-left: auto; }
 .sh-entry-line .sh-label .k { font-size: var(--t); }
-.sh-entry-line .speaker { width: 40px; height: 40px; margin-left: auto; }
+.sh-entry-line .speaker { width: 48px; height: 48px; margin-left: auto; }
 .sh-entry-more { display: flex; align-items: stretch; gap: var(--g); min-height: 0; min-width: 0; }
 .sh-entry-with { flex: 1 1 0; min-width: 0; height: 100%; box-sizing: border-box; }
 .sh-entry-with .sh-wcard { width: clamp(96px, 30 * var(--u), 150px); }
@@ -390,10 +399,14 @@ button.sh-chip { cursor: pointer; }
 .sh-say-line .sh-label { justify-items: start; text-align: left; }
 .sh-say-line .sh-label .k { font-size: var(--t-l); }
 .sh-say-en { font-size: var(--t-l); font-weight: var(--sh-w-strong); }
-.sh-say-kind { font-size: var(--t-s); }
+.sh-say-kind { display: flex; align-items: center; gap: calc(var(--g) * .5); font-size: var(--t-s); }
+.sh-say-kind .sh-label { font-size: inherit; }
+/* a few words before a row: their picture first */
+.sh-hint { display: inline-flex; flex: none; align-items: center; gap: calc(var(--g) * .4); color: var(--sh-ink-soft); }
+.sh-hint .sh-pic { width: 22px; height: 22px; }
 .sh-mark { width: 22px; height: 22px; }
 .sh-piece { display: inline-flex; grid-auto-flow: column; align-items: center; gap: calc(var(--g) * .5); padding: 2px calc(var(--g) * .6); flex: none; }
-.sh-piece .speaker, .sh-say-line .speaker { width: 40px; height: 40px; }
+.sh-piece .speaker, .sh-say-line .speaker { width: 48px; height: 48px; }
 .sh-say-under { display: flex; align-items: center; gap: var(--g); min-height: var(--tap); overflow-x: auto; scrollbar-width: none; }
 .sh-phrase { font-weight: var(--sh-w-ui); white-space: nowrap; }
 .sh-ask { margin-left: auto; font-weight: var(--sh-w-ui); color: var(--sh-ink-soft); }
@@ -462,7 +475,6 @@ button.sh-mirror-frame { cursor: pointer; }
 .sh-corner-page ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--g); width: 100%; }
 .sh-corner-player, .sh-seg-row, .sh-ask-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--g); }
 .sh-corner-player .sh-face { width: var(--tap); height: var(--tap); }
-.sh-corner-page .sh-btn { min-height: 44px; }
 .sh-looks { display: flex; flex-wrap: wrap; gap: var(--g); }
 .sh-look { display: grid; gap: 6px; justify-items: start; min-width: 160px; padding: var(--g); border-radius: var(--sh-r-m); background: var(--sh-page); color: var(--sh-ink); border: var(--sh-line-strong) solid var(--sh-edge); font-family: var(--sh-font-title); cursor: pointer; }
 .sh-look.on { border-color: var(--sh-pick); box-shadow: 0 0 0 var(--sh-line-strong) var(--sh-pick); }

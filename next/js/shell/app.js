@@ -39,6 +39,7 @@ import { loadProgress, storeProgress } from "../shared/progress.js";
 import { pic } from "./draw.js";
 import { button, esc } from "./ui.js";
 import { gameLink, launched, seenOf } from "./back.rules.js";
+import { realLine, shownWord, heardLine } from "./doors.js";
 
 export function createApp({ K, data, kit, people, store, themes, draw, art, sounds, page, frame }) {
   const app = { K, data, kit, people, store, themes, draw, page, frame, router: null, say: null, ready: null, dict: null };
@@ -53,27 +54,9 @@ export function createApp({ K, data, kit, people, store, themes, draw, art, soun
   app.progress = () => loadProgress(store.now().current);
   app.help = () => ((app.me() || {}).help === "less" ? "less" : "more");
 
-  const lineFor = (meaning) => (meaning.word ? app.say.word(meaning.word, meaning.cell || null) : app.say.line(meaning));
-  const confirmed = (id) => {
-    const e = app.say.entry(id);
-    return !!e && e.status === "confirmed";
-  };
-  app.real = (meaning) => {
-    if (!meaning || !app.say) return null;
-    let line = null;
-    try {
-      line = lineFor(meaning);
-    } catch (e) {
-      return null; // (a meaning the engine does not know is a missing line, never a stopped page)
-    }
-    const named = [meaning.word, meaning.x].filter(Boolean);
-    const whole = line.ok && !line.pieces.some((p) => p.kind === "e" || p.gap || p.guess);
-    return whole && line.tokens.every((t) => !t.word || confirmed(t.word)) && named.every(confirmed) ? line : null;
-  };
-  app.heard = (line) => {
-    const said = line.plan.filter((c) => c.lang !== "e");
-    return said.length > 0 && said.every((c) => c.source === "family-ok" || c.source === "family-unchecked");
-  };
+  // which of the engine's answers the shell shows: the rules are js/shell/doors.js, the same for every screen and test
+  app.real = (meaning) => realLine(app.say, meaning);
+  app.heard = heardLine;
 
   /** A line and its English as a label: the Kutchi over its small English; with no line, the English as a missing line. */
   app.label = (line, english = "", { row = false } = {}) => {
@@ -83,19 +66,11 @@ export function createApp({ K, data, kit, people, store, themes, draw, art, soun
   };
   app.meaning = (meaning, english = "", o = {}) => app.label(app.real(meaning), english, o);
   /**
-   * A word a game has taught this player, as that game shows it: the engine's own form, by the same door. Only for the
-   * words in a player's own game record (the evening book, my card): the dictionary and the translator keep to confirmed
-   * entries alone.
+   * A word standing by itself, as the engine gives it: a word a game has taught this player, as that game shows it (the
+   * evening book, my card, and the dictionary's entries for the words a built game teaches). The translator never uses
+   * this door for a word the family has not confirmed.
    */
-  app.taught = (id) => {
-    if (!app.say) return null;
-    try {
-      const line = app.say.word(id);
-      return line.ok && !line.pieces.some((p) => p.kind === "e" || p.gap) ? line : null;
-    } catch (e) {
-      return null;
-    }
-  };
+  app.taught = (id) => shownWord(app.say, id);
   const entryOf = (id) => {
     const entry = data.lines.lines[id];
     if (!entry) throw new Error(`the shell has no line "${id}" (data/shell/lines.json)`);

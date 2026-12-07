@@ -25,6 +25,7 @@
     "icon.sound": { "box": [24, 24], "kind": "icon" },
     "icon.sound-off": { "box": [24, 24], "kind": "icon" },
     "icon.ask": { "box": [24, 24], "kind": "icon", "what": "ask Nani" },
+    "icon.near": { "box": [24, 24], "kind": "icon", "what": "nearly: the nearest lines, close to what was asked and not the same" },
     "icon.words": { "box": [24, 24], "kind": "icon" },
     "icon.style": { "box": [24, 24], "kind": "icon", "what": "a palette: the look" },
     "icon.soon": { "box": [24, 24], "kind": "icon", "what": "a seedling: still to come" },
@@ -58,6 +59,7 @@
     "gate.figures": { "box": [120, 120], "kind": "thing", "what": "a tall figure and a small one" },
     "mark.mum": { "box": [24, 24], "kind": "thing", "what": "the solid mark: Mum's own words" },
     "mark.built": { "box": [24, 24], "kind": "thing", "what": "the ringed mark: built from Mum's words" },
+    "mark.part": { "box": [24, 24], "kind": "thing", "what": "the half mark: part of it only, the words the family has given" },
 
     "start.door": { "box": [520, 360], "kind": "scene", "fit": "cover", "takes": "paint: the door's colour (a palette name) once bought; plant, kite, bicycle: owned", "what": "Nani's front door, closed, morning sun, a pot plant" },
 

@@ -2,17 +2,18 @@
  * A name for this player: a grown-ups' card, in English. The name is typed, shown on the book's cover and under the
  * player's face, and never spoken or sent anywhere. "Not now" and "Save" are the same size: nothing nudges. One more
  * row holds the help level (hints: more or fewer), which stands in for asking an age. Shown once after the first
- * book; afterwards it is reached from the grown-ups' corner.
+ * book; afterwards it is reached from the grown-ups' corner, for any player (params.player), without changing who is
+ * playing.
  */
 import { acts, button, esc } from "../ui.js";
-import { named } from "../store.rules.js";
+import { change, named, playerOf } from "../store.rules.js";
 
 export function name({ el, life, params }, app) {
   const { K } = app;
-  const me = app.me();
+  const me = params.player ? playerOf(app.store.now(), params.player) : app.me();
   if (!me) return app.router.start("start");
   const next = params.next || null;
-  let help = app.help();
+  let help = me.help === "less" ? "less" : "more";
   el.classList.add("grown");
   el.innerHTML = `${app.bar({ back: !next, title: "A name for this player" })}
     <div class="sh-body sh-name">
@@ -34,7 +35,7 @@ export function name({ el, life, params }, app) {
       el.querySelectorAll("[data-act=help]").forEach((b) => b.classList.toggle("grown", b.dataset.arg === help));
     },
     save() {
-      app.store.me((p) => ({ ...named(p, field.value, K), help }));
+      app.store.set((s) => change(s, me.id, (p) => ({ ...named(p, field.value, K), help })));
       on();
     },
   });

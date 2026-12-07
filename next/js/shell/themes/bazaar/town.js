@@ -9,6 +9,9 @@ import { PLACES, bicycle } from "./buildings.js";
 /** How much bigger a place is drawn in its 200 box than its px at the phone's size; the map's arrangement reads it too. */
 export const PLACE_SCALE = 1.55;
 
+/** How far the kitchen, the house's own side wing, is tucked behind the house's wall (in a place's own units); the map's arrangement reads it too. */
+export const WING = 7.5;
+
 /** The colours a bought door may take, by the shell's palette names; anything else is the door's own green. */
 const DOOR = { indigo: C.indigo, terracotta: C.red, roof: C.red, red: C.red, marigold: C.marigold, gold: C.marigold, green: C.green };
 
@@ -20,9 +23,13 @@ export function place(id, o = {}) {
   const p = PLACES[id];
   const opts = { door: DOOR[o.paint], kite: o.kite, bicycle: o.bicycle };
   const inner = sticker({ body: p.body, detail: (f) => p.detail(f, opts), pale: !!o.pale, shadow: o.pale ? C.deep : C.ink });
-  // the place's own tap box, unseen: the map takes taps on this and not on the whole square
-  const hit = `<rect class="bz-hit" x="${-p.box[0] / 2}" y="${-p.box[1]}" width="${p.box[0]}" height="${p.box[1]}" fill="none"/>`;
-  return at(100, 100 + (p.box[1] * PLACE_SCALE) / 2, hit + inner, { rot: p.rot, k: PLACE_SCALE });
+  // the place's own tap box, unseen: the map takes taps on this and not on the whole square. It stands square however
+  // the sticker is turned (a turned box reaches a little into its neighbour's), and the kitchen's stops at the wall of
+  // the house it is tucked behind, so no two places' boxes share any ground
+  const tuck = id === "kitchen" ? WING + 1 : 0;
+  const hit = `<rect class="bz-hit" x="${-p.box[0] / 2 + tuck}" y="${-p.box[1]}" width="${p.box[0] - tuck}" height="${p.box[1]}" fill="none"/>`;
+  const y = 100 + (p.box[1] * PLACE_SCALE) / 2;
+  return at(100, y, hit, { k: PLACE_SCALE }) + at(100, y, inner, { rot: p.rot, k: PLACE_SCALE });
 }
 
 export const places = Object.fromEntries(Object.keys(PLACES).map((id) => [`place.${id}`, (o) => place(id, o)]));

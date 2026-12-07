@@ -205,6 +205,7 @@
   [data-theme="limewash"] .lw-back.lw-tall { display: block; }
   [data-theme="limewash"] .lw-room { --lw: min(100cqh / 290, 100cqw / 800); --lw-floor: 22.3cqh; }
   [data-theme="limewash"] .lw-room .lw-thing.lw-map { --sink: -150; }
+  [data-theme="limewash"] .lw-room .lw-shelf { --at: 80; }
   [data-theme="limewash"] .lw-town { --lw-top: 25%; }
 }
 
@@ -220,9 +221,11 @@
 [data-theme="limewash"] .lw-mirror .lw-thing-pic { right: auto; width: calc(96 * var(--lw)); }
 [data-theme="limewash"] .lw-figure { position: absolute; left: calc(108 * var(--lw)); bottom: calc(-7 * var(--lw)); height: calc(158 * var(--lw)); pointer-events: none; }
 [data-theme="limewash"] .lw-figure > * { height: 100%; }
-[data-theme="limewash"] .lw-thing.lw-map { --at: 68; --tw: 120; --th: 90; --sink: -98; }
-[data-theme="limewash"] .lw-shelf { --at: 81.5; --tw: 110; --th: 150; }
-[data-theme="limewash"] .lw-thing.lw-words { --at: 92.5; --tw: 90; --th: 110; }
+/* (the framed map, the shelf and the word book stand clear of each other on every shape of screen: between two
+   centres there is always more room than the two halves take, however the room is scaled) */
+[data-theme="limewash"] .lw-thing.lw-map { --at: 67; --tw: 120; --th: 90; --sink: -98; }
+[data-theme="limewash"] .lw-shelf { --at: 81; --tw: 110; --th: 150; }
+[data-theme="limewash"] .lw-thing.lw-words { --at: 93; --tw: 90; --th: 110; }
 /* a thing's words, where the family's Kutchi names it: a small cream plate at its foot */
 [data-theme="limewash"] .lw-label { position: absolute; left: 50%; top: calc(100% + 1 * var(--lw)); transform: translateX(-50%); padding: 0 .7em; border-radius: 999px; background: var(--sh-card); box-shadow: var(--sh-shadow-s); font-size: var(--t-s); line-height: 1.25; white-space: nowrap; pointer-events: none; }
 [data-theme="limewash"] .lw-label .e { display: none; }

@@ -19,9 +19,10 @@
     "version": 1
   },
   "players": {
-    "_about": "most: how many players one device keeps. nameMost: the longest typed name (shown, never spoken, never sent anywhere). idStart: the start of a shell player's id (never 'new-': the game's New player clears those).",
+    "_about": "most: how many players one device keeps. nameMost: the longest typed name, in whole characters (shown, never spoken, never sent anywhere). nameLong: a name of more characters than this is set smaller under its face. idStart: the start of a shell player's id (never 'new-': the game's New player clears those).",
     "most": 5,
     "nameMost": 12,
+    "nameLong": 8,
     "idStart": "p"
   },
   "pages": {

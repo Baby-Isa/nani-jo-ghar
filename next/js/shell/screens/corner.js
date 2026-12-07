@@ -49,10 +49,7 @@ export function corner({ el, life, params }, app) {
     back: () => app.router.start(app.me() ? "home" : "start"),
     choose: (id) => (app.store.set((s) => choose(s, id)), app.tellGame(app.me()), show()),
     new: () => app.router.start("kind"),
-    rename(id) {
-      app.store.set((s) => choose(s, id));
-      app.go("name", {});
-    },
+    rename: (id) => app.go("name", { player: id }),
     gender(arg) {
       const [id, gender] = split(arg);
       app.store.set((s) => change(s, id, (p) => ({ ...p, gender })));

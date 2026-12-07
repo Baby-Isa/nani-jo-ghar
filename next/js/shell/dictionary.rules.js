@@ -14,15 +14,18 @@
  *   indexOf({ lexicon, clips, audio, wordArt, book, taught? }) -> index
  *       lexicon, clips, audio: the shipped language data; wordArt: the kit's word pictures; book: data/shell/dictionary.json;
  *       taught: the words the built games teach, by any of their names (from the games' own settings)
- *       index.words: [{ id, pos, english, glosses, plural, topic, art, sentences, recorded, voice, taught }]
+ *       index.words: [{ id, pos, english, glosses, plural, cells, topic, art, sentences, recorded, voice, taught }]
+ *           cells: the names of the word's own forms (never the forms themselves), for a word shown in one of them
  *           taught: true for a word that is here because a game teaches it, not because it is confirmed
  *           english: the meaning, tidied; glosses: each of its meanings by itself; plural: its English for more than
- *           one; topic: its word book, or null;
+ *           one; book: the word book it belongs to; topic: that word book if it has enough words to be shown, or null;
  *           art: its picture's id on the game's art list, or null; sentences: the confirmed phrases that use it,
  *           shortest first (the screen shows the first the engine builds whole);
  *           recorded: a checked family recording says it; voice: whose ("mum" before any other)
  *       index.byId: Map      index.topics: { [topic]: [ids] } for the topics with enough words to show
  *       index.counts: { words, confirmed, taught, picture, sentence, recorded, mum, inTopics }
+ *   only(index, keep) -> index      the same index with only the words keep(word) says yes to (a word with nothing to
+ *       show is left out), its topics and counts made again
  *   idOf(index, name) -> a word's id by any of its names (the game's own names for words too), or null
  *   keyOf(text) -> its sound key: lower case, marks removed, doubled vowels made single, one space between words
  *   search(index, query, kutchi, K) -> { hits, near }      kutchi: Map id -> the engine's text; K: shell.json search
@@ -70,8 +73,8 @@ export function indexOf({ lexicon, clips, audio, wordArt = {}, book, taught = []
   for (const p of entries.filter((e) => e.pos === "Phrase" && e.status === "confirmed" && Array.isArray(e.parts)).sort((a, b) => a.parts.length - b.parts.length))
     for (const lex of new Set(p.parts.map((part) => part.lex).filter((lex) => sure.has(lex)))) (sentences.get(lex) || sentences.set(lex, []).get(lex)).push(p.id);
 
-  const topicOf = new Map();
-  for (const [topic, list] of Object.entries(book.topics)) for (const n of list) if (mine.has(names.get(n)) && !topicOf.has(names.get(n))) topicOf.set(names.get(n), topic);
+  const topicOf = new Map(); // id -> [its word book, its place in that book's list]
+  for (const [topic, list] of Object.entries(book.topics)) list.forEach((n, at) => mine.has(names.get(n)) && !topicOf.has(names.get(n)) && topicOf.set(names.get(n), [topic, at]));
   const art = new Map(Object.entries(book.pictures || {}).map(([n, ref]) => [names.get(n), ref]));
   for (const [n, w] of Object.entries(wordArt)) if (w && w.art && names.has(n)) art.set(names.get(n), w.art);
 
@@ -84,7 +87,9 @@ export function indexOf({ lexicon, clips, audio, wordArt = {}, book, taught = []
       english,
       glosses: english.split(/\s*[,;/]\s*/).filter(Boolean),
       plural: tidy(e.glossPl),
-      topic: topicOf.get(e.id) || null,
+      cells: Object.keys(e.forms || {}),
+      book: (topicOf.get(e.id) || [null])[0],
+      at: (topicOf.get(e.id) || [null, 0])[1],
       art: art.get(e.id) || null,
       sentences: sentences.get(e.id) || [],
       recorded: !!who,
@@ -92,23 +97,39 @@ export function indexOf({ lexicon, clips, audio, wordArt = {}, book, taught = []
       taught: !sure.has(e.id),
     };
   });
-  const byId = new Map(words.map((w) => [w.id, w]));
+  return made(words, names, book);
+}
+
+/** An index over these words: by id, by topic (only the topics with enough words to show), and the counts. */
+function made(words, names, book) {
   const topics = {};
   for (const topic of Object.keys(book.topics)) {
-    const ids = [...topicOf].filter(([, t]) => t === topic).map(([id]) => id);
+    const ids = words.filter((w) => w.book === topic).sort((a, b) => a.at - b.at).map((w) => w.id);
     if (ids.length >= book.least) topics[topic] = ids;
   }
-  // (a word whose topic is too small to show is found by search and A to Z alone)
-  for (const w of words) if (w.topic && !topics[w.topic]) w.topic = null;
-  const count = (fn) => words.filter(fn).length;
+  // (a word whose word book is too small to show is found by search and A to Z alone)
+  const listed = words.map((w) => ({ ...w, topic: topics[w.book] ? w.book : null }));
+  const count = (fn) => listed.filter(fn).length;
   return {
-    words,
-    byId,
+    words: listed,
+    byId: new Map(listed.map((w) => [w.id, w])),
     names,
     topics,
-    counts: { words: words.length, confirmed: confirmed.length, taught: words.length - confirmed.length, picture: count((w) => w.art), sentence: count((w) => w.sentences.length), recorded: count((w) => w.recorded), mum: count((w) => w.voice === "mum"), inTopics: count((w) => w.topic) },
+    book,
+    counts: {
+      words: listed.length,
+      confirmed: count((w) => !w.taught),
+      taught: count((w) => w.taught),
+      picture: count((w) => w.art),
+      sentence: count((w) => w.sentences.length),
+      recorded: count((w) => w.recorded),
+      mum: count((w) => w.voice === "mum"),
+      inTopics: count((w) => w.topic),
+    },
   };
 }
+
+export const only = (index, keep) => made(index.words.filter(keep), index.names, index.book);
 
 export const idOf = (index, name) => {
   const id = index.names.get(name);

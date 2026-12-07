@@ -19,8 +19,9 @@
  *   fill(pattern, filled) -> the pattern's meaning with its gaps filled (an unfilled gap's part left out)
  *   nearest(text, table, K) -> phrase ids      the real phrases sharing most words with what was typed, closest first
  *   suggest(text, table, K) -> phrase ids      as you type: phrases that have every word typed so far
- *   reverse(text, kutchi, keyOf, K) -> { id } | { near: ids }  Kutchi in: kutchi is Map id -> the engine's text (phrases
- *       and words); an exact match by sound key, else the nearest few, never offered as the answer
+ *   reverse(text, kutchi, keyOf, K) -> { id, near: ids } | { near: ids }  Kutchi in: kutchi is Map id -> the engine's
+ *       text (phrases and words); an exact match by sound key (of two spelled all but the same, the one spelled as
+ *       typed; the other beside it in near), else the nearest few, never offered as the answer
  */
 export const englishKey = (text) =>
   String(text || "")
@@ -126,8 +127,15 @@ export function reverse(text, kutchi, keyOf, K) {
   const q = keyOf(text);
   if (!q) return { near: [] };
   const all = [...kutchi].map(([id, t]) => [id, keyOf(t)]).filter(([, k]) => k);
-  const exact = all.find(([, k]) => k === q);
-  if (exact) return { id: exact[0] };
+  // two words can differ by no more than a long vowel, which the key forgives: the one spelled as typed is the answer,
+  // and the others spelled alike are offered beside it, never shown in its place
+  const same = all.filter(([, k]) => k === q);
+  if (same.length) {
+    // (letter for letter first, then with capitals and marks set aside)
+    const bare = (t) => String(t || "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const mine = same.find(([id]) => bare(kutchi.get(id)) === bare(text)) || same.find(([id]) => bare(kutchi.get(id)).toLowerCase() === bare(text).toLowerCase()) || same[0];
+    return { id: mine[0], near: same.filter((s) => s !== mine).map(([id]) => id) };
+  }
   const starts = all.filter(([, k]) => k.startsWith(q) || q.startsWith(k) || k.includes(q)).sort((a, b) => Math.abs(a[1].length - q.length) - Math.abs(b[1].length - q.length));
   return { near: starts.slice(0, K.near).map(([id]) => id) };
 }

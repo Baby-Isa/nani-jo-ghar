@@ -40,6 +40,20 @@
     "purse": { "en": "pocket money", "kutchi": null, "where": "the purse" },
     "today": { "en": "today", "kutchi": null, "where": "home: the door" },
     "not-in-book": { "en": "Not in Nani's word book yet", "kutchi": null, "where": "the dictionary: nothing found" },
-    "not-taught": { "en": "Nani hasn't taught the app this one yet", "kutchi": null, "where": "the translator: nothing real matches" }
+    "not-taught": { "en": "Nani hasn't taught the app this one yet", "kutchi": null, "where": "the translator: nothing real matches" },
+    "topics": { "en": "Topics", "kutchi": null, "where": "the dictionary: the word books, by their pictures" },
+    "a-z": { "en": "A to Z", "kutchi": null, "where": "the dictionary: every word in the order of its letters" },
+    "met": { "en": "Met", "kutchi": null, "where": "the dictionary: the words this player has met in the games" },
+    "kept": { "en": "Kept", "kutchi": null, "where": "the dictionary: the words this player has kept with the heart" },
+    "met-empty": { "en": "Words met in the games show here", "kutchi": null, "where": "the dictionary: no word met yet" },
+    "kept-empty": { "en": "Tap the heart on a word to keep it here", "kutchi": null, "where": "the dictionary: no word kept yet" },
+    "try": { "en": "Try", "kutchi": null, "where": "the translator: things to say that the family has given" },
+    "nearest": { "en": "Nearest", "kutchi": null, "where": "the translator: the nearest real lines, never the answer" },
+    "ask-nani": { "en": "Ask Nani", "kutchi": null, "where": "the translator: keep this line to ask Nani" },
+    "kept-for-nani": { "en": "Kept for Nani", "kutchi": null, "where": "the translator: the line has been kept to ask her" },
+    "copied": { "en": "Copied", "kutchi": null, "where": "the translator: the line has been copied" },
+    "own-words": { "en": "The family's own words", "kutchi": null, "where": "the translator, beside the solid mark" },
+    "built-words": { "en": "Built from the family's words", "kutchi": null, "where": "the translator, beside the ringed mark" },
+    "part-words": { "en": "Part of it: the words the family has given", "kutchi": null, "where": "the translator, beside the half mark" }
   }
 }

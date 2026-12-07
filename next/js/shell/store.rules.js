@@ -16,7 +16,9 @@
  *   removePlayer(store, id) -> store          the current player moves to the first left, or none
  *   choose(store, id) -> store
  *   change(store, id, fn) -> store            fn(player) -> player
- *   named(player, name, K) -> player          trimmed and cut to the longest name; empty is no name
+ *   named(player, name, K) -> player          trimmed and cut to the longest name, by whole characters (a letter with
+ *                                             its marks, an emoji made of several joined, is never cut in two); marks
+ *                                             that turn the writing round are taken out; empty is no name
  *   startedAgain(player) -> player            the same player from day 1: who they are and how they look are kept, nothing else
  *   mark(player, flag) -> player              something shown once more: seen[flag] counts up
  *   times(player, flag) -> number
@@ -30,7 +32,18 @@ const STEPS = {};
 
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const list = (v) => (Array.isArray(v) ? v : []);
-const text = (v, most) => (typeof v === "string" ? v : "").replace(/\s+/g, " ").trim().slice(0, most);
+// marks that turn the direction of the writing after them (so a name could show as other than it was typed), and the
+// unseen controls: never part of anything typed that the shell keeps
+const TURNS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+const CONTROLS = /[\u0000-\u001f\u007f-\u009f]/g;
+/** A text's whole characters, as a reader counts them (by code point where the browser cannot say). */
+const characters = (s) => (typeof Intl !== "undefined" && Intl.Segmenter ? Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(s), (x) => x.segment) : Array.from(s));
+const text = (v, most) =>
+  characters((typeof v === "string" ? v : "").replace(TURNS, "").replace(CONTROLS, " ").replace(/\s+/g, " ").trim())
+    .slice(0, most)
+    .join("")
+    .replace(/\u200d+$/, "") // (cut by code point, a joined emoji can end on its joiner)
+    .trim();
 
 export const emptyStore = (K) => ({ v: K.store.version, device: { style: null, sound: true, asks: [] }, current: null, players: [] });
 

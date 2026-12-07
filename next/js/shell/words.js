@@ -6,14 +6,14 @@
  *
  *   const dict = await createWords({ app, json })
  *   dict.index, dict.table        the dictionary's index; the confirmed phrases by their English
- *   dict.kutchi                   Map: a dictionary word's id -> the engine's text
- *   dict.line(id) -> a line | null   a dictionary word as it is shown: a confirmed word whole from confirmed entries; a
- *                                 word that is here because a game teaches it, as that game shows it (the second door)
+ *   dict.kutchi                   Map: a dictionary word's id -> the engine's text for it, as shown
+ *   dict.line(id) -> a line | null   a dictionary word as it is shown, standing alone (js/shell/doors.js wordAlone)
  *   dict.phrases                  Map: a confirmed phrase's id -> the engine's text (only where it builds whole)
  *   metWords(app) -> Set of the dictionary's words this player has met in a game
  *   taughtWords(app) -> every word a game has taught this player, by the game's own names, newest met first
  */
-import { indexOf } from "./dictionary.rules.js";
+import { indexOf, only } from "./dictionary.rules.js";
+import { wordAlone } from "./doors.js";
 import { tableOf } from "./translator.rules.js";
 
 export async function createWords({ app, json }) {
@@ -22,18 +22,19 @@ export async function createWords({ app, json }) {
   const built = [...new Set(app.data.places.places.flatMap((p) => (p.games || []).filter((g) => g.built).map((g) => g.id)))];
   const games = await Promise.all(built.map((id) => json(`data/games/${id}.json`)));
   const taught = games.flatMap((g) => ((g.teaches && g.teaches.words) || []).map((w) => w.id).concat(Object.values(g.words || {}).flat()));
-  const index = indexOf({ lexicon, clips, audio, wordArt: app.kit.wordArt, book: app.data.dictionary, taught });
-  const kutchi = new Map(index.words.map((w) => [w.id, app.say.entry(w.id).kutchi]));
+  const all = indexOf({ lexicon, clips, audio, wordArt: app.kit.wordArt, book: app.data.dictionary, taught });
+  // each word as it is shown standing alone (js/shell/doors.js wordAlone); a word with nothing to show is left out, so
+  // every word the dictionary lists, finds or sorts has a line, and what a search matches is the very text shown
+  const lines = new Map(all.words.map((w) => [w.id, wordAlone(app.say, w, app.data.dictionary.alone)]));
+  const index = only(all, (w) => !!lines.get(w.id));
+  const kutchi = new Map(index.words.map((w) => [w.id, lines.get(w.id).text]));
   const phrases = new Map();
   const table = tableOf(lexicon).filter((p) => {
     const line = app.real({ fn: "Say", x: p.id });
     if (line) phrases.set(p.id, line.text);
     return !!line;
   });
-  const line = (id) => {
-    const w = index.byId.get(id);
-    return !w ? null : w.taught ? app.taught(id) : app.real({ word: id });
-  };
+  const line = (id) => (index.byId.has(id) ? lines.get(id) : null);
   return { index, table, kutchi, phrases, line };
 }
 

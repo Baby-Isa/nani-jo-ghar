@@ -56,8 +56,14 @@ export function home(m, tools) {
   return s + "</div>";
 }
 
+/**
+ * Where this look sets a place down, where the shared list's spot would put its tap box on a neighbour's: the library
+ * stands a little further left, clear of the house (its lane and its trees are drawn from the same spot, so they follow).
+ */
+const MOVED = { library: { x: 0.305 } };
+
 export function map(m, tools) {
-  const places = m.places || [];
+  const places = (m.places || []).map((p) => (MOVED[p.id] ? { ...p, ...MOVED[p.id] } : p));
   const at = Object.fromEntries(places.map((p) => [p.id, p]));
   let s = `<div class="lw-town">`;
   s += townOnce({ places, road: m.road || undefined });

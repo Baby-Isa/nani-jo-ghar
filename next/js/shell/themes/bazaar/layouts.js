@@ -14,7 +14,7 @@
  * Both give markup only; the shell wires every control (tools.thing, tools.place).
  */
 import { C, inked, circ, path, line, through, dots, tree, tallTree, cloud, sun, pic, rect } from "./parts.js";
-import { PLACE_SCALE } from "./town.js";
+import { PLACE_SCALE, WING } from "./town.js";
 import { blockLight } from "./home.js";
 import { PLACES } from "./buildings.js";
 
@@ -65,7 +65,7 @@ function sky() {
  */
 export function map(m, tools) {
   const house = m.places.find((p) => p.id === "house");
-  const joined = (PLACES.house.box[0] / 2 - 7.5 + PLACES.kitchen.box[0] / 2) * PLACE_SCALE / 200;
+  const joined = (PLACES.house.box[0] / 2 - WING + PLACES.kitchen.box[0] / 2) * PLACE_SCALE / 200;
   const drop = ((PLACES.house.box[1] - PLACES.kitchen.box[1]) / 2) * PLACE_SCALE / 200;
   const extras = (m.extras || []).map((e) => `<span class="bz-extra" data-extra="${tools.esc(e.id)}">${e.picture}</span>`).join("");
 
