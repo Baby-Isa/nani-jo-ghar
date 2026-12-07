@@ -3,7 +3,8 @@
  * screen's "go", what is reachable yet, and each place's state. The views (and each theme's own arrangement) only draw
  * what these say.
  *
- *   homeState(player, days) -> { light, day, next, main, shelf, purse }
+ *   homeState(player, days) -> { light, day, next, last, main, shelf, purse }
+ *       last: the last day finished, { id, n, place }, or null (so "today is done" can be shown)
  *       light: "morning" | "afternoon" | "evening"
  *       day: today's day, if one can be played: { id, n, sky, place, waiting, stages: [{ kind, done, now }] }
  *            waiting: nothing of it is done yet; else null, and next is the day still to come (shown pale), or null
@@ -29,8 +30,11 @@ export function homeState(player, days) {
         stages: now.stages.map((s, i) => ({ kind: s.stage, done: i < now.at, now: i === now.at })),
       }
     : null;
+  const book = player.books[player.books.length - 1];
+  const done = book && days.find((d) => d.id === book.day);
+  const last = done ? { id: done.id, n: done.n, place: done.place } : null;
   const main = day ? "door" : paid && !player.owned.length ? "purse" : "map";
-  return { light: lightOf(player, days), day, next: now.day ? null : now.next, main, shelf: player.books.length > 0, purse: paid };
+  return { light: lightOf(player, days), day, next: now.day ? null : now.next, last, main, shelf: player.books.length > 0, purse: paid };
 }
 
 export function mapState(player, places, days) {

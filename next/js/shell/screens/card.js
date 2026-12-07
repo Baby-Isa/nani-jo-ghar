@@ -22,7 +22,7 @@ export function card({ el, life }, app) {
       <div class="sh-mycard-me">${app.figure(me.look)}${button({ act: "edit", icon: app.icon("icon.pencil"), cls: "round sh-mycard-edit", say: "Change how you look" })}</div>
       <div class="sh-mycard-rows">
         <div class="sh-strip sh-stamps">${places.map((p) => `<span class="sh-stamp${p.open ? "" : " faint"}" role="img" aria-label="${esc(p.en)}"><span class="sh-pic">${draw(`place.${p.id}`)}</span></span>`).join("")}</div>
-        <div class="sh-strip sh-mycard-low">${me.books.map((b) => `<button class="sh-spine" data-act="read" data-arg="${esc(b.day)}" aria-label="A day's book"><span class="sh-pic">${draw("book.cover", { n: b.n || 1, style })}</span><span class="sh-book-face">${app.face(me.look)}</span></button>`).join("")}${words.map((id) => wordCard(app, voice, id, { taught: true })).join("")}</div>
+        <div class="sh-strip sh-mycard-low">${me.books.map((b) => `<button class="sh-spine" data-act="read" data-arg="${esc(b.day)}" aria-label="A day's book"><span class="sh-pic">${draw("book.cover", { n: b.n || 1, style, picture: (data.days.days.find((d) => d.id === b.day) || {}).place || null })}</span><span class="sh-book-face">${app.face(me.look)}</span></button>`).join("")}${words.map((id) => wordCard(app, voice, id, { taught: true })).join("")}</div>
       </div>
     </div>`;
   acts(el, life, {

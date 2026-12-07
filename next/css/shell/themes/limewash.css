@@ -68,6 +68,12 @@
   --sh-ease-pop: cubic-bezier(.3, 1.4, .5, 1); /* something landing with a small overshoot */
   --sh-screen-in: sh-in-rise;                  /* the keyframes a screen arrives by (sh-in-rise, sh-in-fade, or a theme's own) */
   --sh-sheet-in: sh-in-pop;
+  --sh-door-sky: var(--sh-art-sky);            /* the ground behind the morning door on a sunny day (above its picture, on a taller screen) */
+  --sh-door-sky-dull: var(--sh-art-stone);     /* and on a cloudy or rainy one */
+  --sh-door-leaf-x: 33.05%;                    /* where the door's swinging leaf (the picture door.leaf) sits on the door's picture: */
+  --sh-door-leaf-y: 11.03%;                    /* its left and top edges, its width and its height, as shares of that picture */
+  --sh-door-leaf-w: 20.21%;
+  --sh-door-leaf-h: 44.14%;
   --sh-ms-glow: 1300ms;                        /* one breath of the idle glow */
   --sh-ms-hand: 1100ms;                        /* one nod of the pointing hand */
 
@@ -160,8 +166,7 @@
 /* a painted picture from the game sits in a round cream frame, as the game's own faces do */
 [data-theme="limewash"] .sh-photo:not(.whole) { box-shadow: 0 0 0 3px #fff7ea, 0 0 0 4px #e9dcc6, 0 4px 8px -2px rgba(75, 51, 23, .28); }
 
-/* ---- the start: the door's wall is the page's own wall; the picture never runs under the wordmark ---- */
-[data-theme="limewash"] .sh-start-pic { overflow: hidden; }
+/* ---- the start: the door's wall is the page's own wall; on a taller screen the picture's edge melts into it ---- */
 @media (max-aspect-ratio: 2/1) {
   [data-theme="limewash"] .sh-start-pic { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
 }
@@ -226,7 +231,7 @@
 [data-theme="limewash"] .lw-dots { position: absolute; left: 50%; top: calc(-6 * var(--lw)); transform: translateX(-50%); display: flex; align-items: center; padding: calc(2 * var(--lw)) calc(7 * var(--lw)); border-radius: 999px; background: var(--sh-card); box-shadow: var(--sh-shadow-s); pointer-events: none; }
 [data-theme="limewash"] .lw-door .sh-bell { left: 50%; top: calc(-40 * var(--lw)); width: calc(26 * var(--lw)); margin-left: calc(-13 * var(--lw)); }
 [data-theme="limewash"] .lw-who { position: absolute; right: calc(-16 * var(--lw)); top: calc(34 * var(--lw)); width: calc(48 * var(--lw)); height: calc(48 * var(--lw)); pointer-events: none; }
-[data-theme="limewash"] .lw-thing .lw-who > .sh-photo, [data-theme="limewash"] .lw-place .lw-badge > .sh-photo { position: static; width: 100%; height: 100%; max-width: none; }
+[data-theme="limewash"] :is(.lw-who, .lw-badge) > .sh-photo { position: static; width: 100%; height: 100%; max-width: none; }
 /* at evening the room's things stand in lamp light with the wall (the lamp and the string of lights are the light) */
 [data-theme="limewash"] .lw-room[data-light="evening"] :is(.lw-thing-pic, .lw-figure, .lw-own:not(.lw-own-lamp, .lw-own-lights)) { filter: brightness(.93) saturate(.94); }
 /* what the player has bought for the room */
@@ -241,6 +246,19 @@
 [data-theme="limewash"] .lw-own-shawl { --at: 69; --tw: 70; --th: 36; }
 [data-theme="limewash"] .lw-own-shawl > svg:not(.lw-stand) { position: absolute; left: 6%; bottom: 76%; width: 88%; height: auto; aspect-ratio: 70 / 50; }
 [data-theme="limewash"] .lw-own-lights { --at: 50; --tw: 300; --th: 40; --sink: -204; }
+
+/* the town's ground, sent once (js/shell/themes/limewash/town.js townOnce): the stretched land, the bay anchored to
+   the beach, the sky's band with a sun and clouds on a taller screen, and each tree at its own size */
+[data-theme="limewash"] .lw-land { position: absolute; left: 0; width: 100%; top: calc(var(--lw-top) - .06 * (100% - var(--lw-top))); height: calc(1.06 * (100% - var(--lw-top))); }
+[data-theme="limewash"] .lw-bay { position: absolute; left: 0; width: 23.625cqw; aspect-ratio: 210 / 600; top: calc(var(--lw-top) + (100% - var(--lw-top)) * var(--by) - 47.25cqw); }
+[data-theme="limewash"] .lw-sky { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--lw-top) * .8 + 3%); }
+[data-theme="limewash"] .lw-sky-band { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+[data-theme="limewash"] .lw-high { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--s) * 1cqw); translate: -50% -50%; display: none; }
+[data-theme="limewash"] .lw-kinds { position: absolute; }
+[data-theme="limewash"] .lw-tree { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--lw-top) + (100% - var(--lw-top)) * var(--y)); width: calc(var(--s) * 1cqw); aspect-ratio: 30 / 34; translate: -43.3% -85.3%; overflow: visible; pointer-events: none; }
+[data-theme="limewash"] :is(.lw-t1, .lw-t2) { display: none; }
+@media (max-aspect-ratio: 2499/1000) { [data-theme="limewash"] :is(.lw-t1, .lw-high) { display: block; } }
+@media (max-aspect-ratio: 1499/1000) { [data-theme="limewash"] .lw-t2 { display: block; } }
 
 /* the town: each place at its own shares of the picture, its tap box never smaller than a child's finger needs */
 [data-theme="limewash"] .lw-spot { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--lw-top) + (100% - var(--lw-top)) * var(--y)); width: max(96px, calc(var(--w) * 100%)); height: max(72px, calc(var(--h) * (100% - var(--lw-top)))); transform: translate(-50%, -50%); }
@@ -260,11 +278,10 @@
 @media (prefers-reduced-motion: reduce) { [data-theme="limewash"] :is(.lw-bell, .lw-place.fresh .lw-place-pic) { animation: none !important; } }
 :root.sh-still[data-theme="limewash"] :is(.lw-bell, .lw-place.fresh .lw-place-pic) { animation: none !important; }
 
-/* ---- the morning door: the shell's own leaf, which swings open as she comes, cut to this look's arch; and the sky
-   above the picture on a tall screen is this look's sky for the day ---- */
-[data-theme="limewash"] .sh-door-leaf { left: 35.37%; top: 9.66%; width: 16.63%; height: 43.6%; border-radius: 50% 50% 0 0 / 62.4% 62.4% 0 0; background: #9ca78a; box-shadow: inset 0 0 0 2px #84906f; }
-[data-theme="limewash"] .sh-screen[data-screen="door"][data-sky="cloudy"] .sh-door { background: #d5dad6; }
-[data-theme="limewash"] .sh-screen[data-screen="door"][data-sky="rainy"] .sh-door { background: #aebdc4; }
+/* ---- the morning door: where the leaf that swings open sits on this look's doorway (the top half of its door, to
+   the ledge she leans on), and the sky above the picture on a tall screen, which is this look's sky for the day ---- */
+[data-theme="limewash"] { --sh-door-sky: #c6dee2; --sh-door-sky-dull: #d5dad6; --sh-door-leaf-x: 35.37%; --sh-door-leaf-y: 9.66%; --sh-door-leaf-w: 16.63%; --sh-door-leaf-h: 43.25%; }
+[data-theme="limewash"] .sh-screen[data-screen="door"][data-sky="rainy"] { --sh-door-sky-dull: #aebdc4; }
 
 /* ---- every plain screen stands in front of the same wall: the page's cream with the morning's two panes of light ---- */
 [data-theme="limewash"] .sh-screen:not(.grown):not(.under) { background: linear-gradient(118deg, rgba(255, 252, 238, .55) 0 16%, transparent 16% 18.4%, rgba(255, 252, 238, .55) 18.4% 34%, transparent 34%) var(--sh-page); }

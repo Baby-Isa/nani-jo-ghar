@@ -7,7 +7,8 @@
  * another shape has oval trees: the places keep their shares of the width, the town sits lower when the screen is
  * tall, and the extra height is sky and far sea.
  *
- *   ground({ w, h, top, places, road, tag }) -> markup in w by h units
+ *   townOnce({ places, road }) -> page markup: the ground sent once, for a screen of any shape (the map's arrangement)
+ *   ground({ w, h, top, places, road, tag }) -> markup in w by h units (one picture, for the art list's map.ground)
  *       top: the share of the height given to sky above the town (0 on a wide phone)
  *       places, road: as the shell's data gives them (shares of the town); tag: a name for this picture's own paints
  *   spot(place, w, h, top) -> [x, y] in the picture's units           the middle of a place
@@ -77,10 +78,12 @@ function field(x, y, w, d, K, u, a = K.crop, b = K.leaf) {
   return s;
 }
 
-export function ground({ w = 950, h = 290, top = 0, places = PLACES, road = ROAD, tag = "wide" } = {}) {
-  const K = palette(false);
+/**
+ * Where everything is for a town of one shape, in that shape's own units: the shore, the road and its lanes, the
+ * fields, and taken(x, y, r): whether a tree of that size at that spot would stand in something's way.
+ */
+function plan({ w, h, top, places, road }) {
   const u = w * UNIT;
-  const id = `limewash-town-${tag}`;
   const hz = (top * 0.8 + 0.03) * h; // the far edge of the land
   const at = (x, y) => [x * w, (top + (1 - top) * y) * h];
   const where = Object.fromEntries(places.map((p) => [p.id, spot(p, w, h, top)]));
@@ -131,6 +134,13 @@ export function ground({ w = 950, h = 290, top = 0, places = PLACES, road = ROAD
     for (const [fx, fy, fw, fd] of fields) if (x > fx - r && x < fx + fw + fd * DX + r && y > fy - fd * DY - 2 * u && y < fy + r * 3) return true;
     return y < hz + 16 * u;
   };
+  return { u, hz, at, where, local, bx, by, shore, dune, wave, main, lanes, laneD, fields, taken };
+}
+
+export function ground({ w = 950, h = 290, top = 0, places = PLACES, road = ROAD, tag = "wide" } = {}) {
+  const K = palette(false);
+  const id = `limewash-town-${tag}`;
+  const { u, hz, where, local, bx, by, shore, dune, wave, main, lanes, laneD, fields, taken } = plan({ w, h, top, places, road });
   const rnd = chance(top > 0.2 ? 41 : top > 0 ? 23 : 7);
   const green = [];
   const [cw, ch] = top > 0 ? [66 * u, 50 * u] : [58 * u, 40 * u]; // (a taller picture is planted more thinly: lighter to send, calmer to look at)
@@ -192,6 +202,88 @@ export function ground({ w = 950, h = 290, top = 0, places = PLACES, road = ROAD
   // the morning sun across it all
   s += rect(0, 0, w, h, `url(#${id}-sun)`);
   return s;
+}
+
+/** The three shapes a screen may be: a wide phone, a laptop, an open folding phone (the style sheet shows which). */
+const SHAPES = [{ w: 950, h: 290, top: 0 }, { w: 1280, h: 665, top: 0.14 }, { w: 880, h: 740, top: 0.25 }];
+const band = (d, colour, vw) => `<path class="ln" d="${d}" fill="none" stroke="${colour}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width:${vw}vw"/>`;
+const set = (cls, x, y, size, box, inner) => `<svg class="${cls}" style="--x:${n(x * 1000) / 1000};--y:${n(y * 1000) / 1000};--s:${n(size * 100) / 100}" viewBox="${box}" aria-hidden="true" focusable="false">${inner}</svg>`;
+
+/**
+ * The town's ground, sent once for every shape of screen (page markup, not one picture). What can stretch with the
+ * screen is one stretched picture: the meadow, the fields, the road and its lanes (their widths held to the screen's
+ * width, so a stretched road is never fat one way and thin the other). What cannot is set on it at its own size:
+ * the bay, anchored to the beach; the sky's sun, clouds and sail; every tree, each a small picture of one of five
+ * kinds. A tree is planted for the tallest screen and shown on a shorter one only where nothing is in its way there
+ * (lw-t0: every screen; lw-t1: a laptop and taller; lw-t2: a tall screen only). The sizes are the style sheet's.
+ */
+export function townOnce({ places = PLACES, road = ROAD } = {}) {
+  const K = palette(false);
+  const plans = SHAPES.map((g) => plan({ ...g, places, road }));
+  const beach = places.find((p) => p.id === "beach") || { x: 0.08, y: 0.7 };
+  // ---- the stretched ground: a thousand units each way for the town, and a little more above it for the far meadow ----
+  let land = `<defs><linearGradient id="limewash-land" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${K.grass.l}"/><stop offset="1" stop-color="${K.grass.b}"/></linearGradient><radialGradient id="limewash-land-sun" cx="0.12" cy="0.02" r="0.75"><stop offset="0" stop-color="#FFF8E4" stop-opacity="0.6"/><stop offset="1" stop-color="#FFF8E4" stop-opacity="0"/></radialGradient></defs>`;
+  land += rect(0, -60, 1000, 1060, "url(#limewash-land)");
+  const patches = chance(11);
+  for (let i = 0; i < 9; i++) land += ell(patches() * 1000, patches() * 1000, 80 + patches() * 100, 50 + patches() * 60, i % 3 ? K.meadow.l : K.grass.l, op(i % 3 ? 0.4 : 0.7));
+  const farm = places.find((p) => p.id === "farm");
+  if (farm) land += field(farm.x * 1000 - 75, farm.y * 1000 - 205, 170, 150, K, 3.6);
+  land += field(790, 985, 260, 150, K, 3.6);
+  const main = steps(road.map(([x, y]) => [x * 1000, y * 1000]).concat([[(road[road.length - 1][0] + 0.1) * 1000, (road[road.length - 1][1] - 0.03) * 1000]]), 10);
+  const lanes = places.filter((p) => FOOT[p.id]).map((p) => {
+    const [cx, , k] = SEAT[p.id];
+    const fx = (p.x + ((cx - 100) / 200) * SIDE + ((FOOT[p.id][0] * k) / 1.5) * UNIT) * 1000;
+    const tx = fx + (LEAN[p.id] || 0) * 1000;
+    const ty = along(main, tx);
+    return `M${n(fx)} ${n(p.y * 1000)} Q${n(fx + (tx - fx) * 0.15)} ${n(p.y * 1000 + (ty - p.y * 1000) * 0.5)} ${n(tx)} ${n(ty)}`;
+  });
+  land += lanes.map((d) => band(d, K.roadEdge.b, 0.95)).join("") + band(trace(main), K.roadEdge.b, 1.63) + lanes.map((d) => band(d, K.road.b, 0.7)).join("") + band(trace(main), K.road.b, 1.3);
+  land += rect(0, -60, 1000, 1060, "url(#limewash-land-sun)");
+  let s = `<svg class="lw-land" viewBox="0 -60 1000 1060" preserveAspectRatio="none" aria-hidden="true" focusable="false">${land}</svg>`;
+
+  // ---- the bay, in the places' own small units about the beach's middle: the sea down the left edge and round the sand ----
+  const [bx, far, near] = [beach.x / UNIT, -420, 180];
+  const shore = steps([[44, far], [40, -300], [30, -170], [19.6, -70], [bx - 34, -8], [bx - 16, 22], [bx, 42], [bx + 22, 66], [bx + 54, 120], [bx + 80, near]], 6);
+  const dune = steps([[53, far], [50, -300], [42, -170], [38, -92], [bx + 4, -46], [bx + 46, -27], [bx + 62, 6], [bx + 68, 36], [bx + 80, 66], [bx + 108, 120], [bx + 134, near]], 6);
+  const shut = ` L-10 ${near} L-10 ${far}z`;
+  const off = (list, d) => list.map(([x, y]) => [x - d, y + d * 0.25]);
+  let bay = path(trace(dune) + shut, K.sand.b) + path(trace(off(dune, 9)) + shut, K.sand.l) + path(trace(shore) + shut, K.sea.b) + path(trace(off(shore, 13)) + shut, K.seaDeep.b, op(0.55));
+  bay += curve(trace(shore), K.foam.b, 2.2) + curve(trace(off(shore, 7)), K.foam.b, 1, op(0.45)) + palm(bx + 52, 26, 8, K) + palm(bx - 4, -34, 7, K);
+  s += `<svg class="lw-bay" style="--by:${beach.y}" viewBox="0 ${far} 210 ${near - far}" aria-hidden="true" focusable="false">${bay}</svg>`;
+
+  // ---- the sky: a stretched band (the far sea, the hills along its foot), and on a taller screen a sun, clouds, a sail ----
+  let sky = `<defs><linearGradient id="limewash-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${K.sky.b}"/><stop offset="1" stop-color="${K.page.l}"/></linearGradient></defs>` + rect(0, 0, 1000, 100, "url(#limewash-sky)") + rect(0, 86, 1000, 14, K.sea.l) + rect(0, 92, 1000, 8, K.sea.b, 0, op(0.6));
+  const hills = (hi, colour, shift) => {
+    let d = "M-20 104";
+    for (let i = 0; i <= 8; i++) d += ` Q${n(((i + 0.5 + shift) / 8) * 1100 - 20)} ${n(100 - hi * (0.55 + 0.45 * Math.sin(i * 2.3 + shift * 9)))} ${n(((i + 1 + shift) / 8) * 1100 - 20)} 104`;
+    return path(d + " V106 H-20z", colour);
+  };
+  sky += hills(26, K.hill.l, 0.3) + hills(15, K.hill.b, 0);
+  const cloud = ell(0, 0, 30, 8, K.white.l, op(0.9)) + circ(-9, -6, 9, K.white.l, op(0.9)) + circ(7, -9, 12, K.white.l, op(0.9));
+  s += `<div class="lw-sky"><svg class="lw-sky-band" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">${sky}</svg>`;
+  s += set("lw-high", 0.16, 0.36, 6, "-27 -27 54 54", circ(0, 0, 26, "#FFF6DC", op(0.35)) + circ(0, 0, 15, "#FFF6DC", op(0.9))) + set("lw-high", 0.4, 0.44, 10, "-32 -22 64 32", cloud) + set("lw-high", 0.78, 0.3, 7.4, "-32 -22 64 32", cloud) + set("lw-high", 0.93, 0.62, 5.4, "-32 -22 64 32", cloud);
+  s += set("lw-high", 0.25, 0.9, 1.3, "-5 -11 12 13", poly([[0, 0], [5, 0], [0, -10]], K.white.b) + rect(-4, 0, 11, 2, K.walnut.b, 1)) + "</div>";
+
+  // ---- the trees: five kinds drawn once, each tree a small picture that uses one ----
+  const kinds = [tree(0, 0, 10, K, K.leafDeep), tree(0, 0, 10, K, K.leaf), tree(0, 0, 10, K, K.olive), cypress(0, 0, 6.2, K), bush(0, 0, 6, K) + bush(6.6, 1.8, 4.2, K, K.leafDeep)];
+  s += `<svg class="lw-kinds" width="0" height="0" aria-hidden="true" focusable="false"><defs>${kinds.map((k, i) => `<g id="limewash-tree-${i}">${k}</g>`).join("")}</defs></svg>`;
+  const [wide, mid, tall] = plans;
+  const T = SHAPES[2];
+  const rnd = chance(41);
+  const green = [];
+  const [cw, ch] = [62 * tall.u, 46 * tall.u];
+  for (let gy = tall.hz; gy < T.h + ch; gy += ch)
+    for (let gx = 0; gx < T.w; gx += cw) {
+      const [x, y, r, kind] = [gx + rnd() * cw, gy + rnd() * ch, (6.4 + rnd() * 3.4) * tall.u, rnd()];
+      if (y > T.h + 4 * tall.u || tall.taken(x, y, r) || rnd() < 0.2) continue;
+      // (the same spot on each shorter screen, as shares of the town: is anything in its way there?)
+      const [xs, ys] = [x / T.w, (y / T.h - T.top) / (1 - T.top)];
+      const free = (pl, g) => !pl.taken(xs * g.w, (g.top + (1 - g.top) * ys) * g.h, (r / T.w) * g.w);
+      const tier = !free(mid, SHAPES[1]) ? 2 : !free(wide, SHAPES[0]) ? 1 : 0;
+      green.push([ys, set(`lw-tree lw-t${tier}`, xs, ys, (300 * r) / T.w, "-13 -29 30 34", `<use href="#limewash-tree-${kind < 0.12 ? 3 : kind < 0.3 ? 4 : kind < 0.52 ? 0 : kind < 0.82 ? 1 : 2}"/>`)]);
+    }
+  green.sort((a, b) => a[0] - b[0]);
+  return s + green.map((g) => g[1]).join("");
 }
 
 /** The town very small, for the framed map on the wall at home: the same shore, road and places as plain marks. */

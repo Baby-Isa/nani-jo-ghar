@@ -15,7 +15,7 @@ export function entry({ el, life, params }, app) {
   const { draw, data } = app;
   const { index } = app.dict;
   const w = index.byId.get(params.id);
-  const line = w && app.real({ word: w.id });
+  const line = w && app.dict.line(w.id);
   if (!line) return app.back();
   const me = app.me();
   const voice = speakers(app);
@@ -25,7 +25,8 @@ export function entry({ el, life, params }, app) {
   const picture = app.photo(w.art, "whole") || (w.topic && draw.has(`topic.${w.topic}`) ? app.icon(`topic.${w.topic}`, "faint") : "");
   const person = Object.values(app.people).find((p) => p.voice === w.voice);
   const whose = app.heard(line) && person ? app.photo(person.face, "sh-badge") : "";
-  const friends = goesWith(index, w.id);
+  // (a word that is here because a game teaches it shows only what the game shows: no sentence, no neighbours)
+  const friends = w.taught ? [] : goesWith(index, w.id);
   const topic = w.topic && data.wordbooks.wordBooks.find((t) => t.id === w.topic);
   const met = me && metWords(app).has(w.id);
 

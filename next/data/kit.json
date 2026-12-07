@@ -1,7 +1,7 @@
 {
  "_about": "The shared kit's numbers, the same in every mode.",
  "home": {
-  "_about": "The game's way home (Zafar, 7 Dec: an app shell around the game that launches it and is come back to): address, the page every game goes back to, whether or not it was opened from there, as the end screen's \"All games\" is pressed or the cog's home. It is told only back (the game), level, player (the player's id) and ended: round (a round was finished first) or left (the child left part-way, through the cog). What was played is already in the player's record: a finished round's progress as it ended; a round left part-way keeps its words only, by the same rules, and nothing a finished round alone earns, no badges or best time (Zafar, 7 Dec; js/main.js leave).",
+  "_about": "The game's way home (Zafar, 7 Dec: an app shell around the game that launches it and is come back to): address, the page every game goes back to, whether or not it was opened from there, as the end screen's \"All games\" is pressed or the cog's home. It is told only back (the game), level, player (the player's id) and ended: round (a round was finished first) or left (the child left part-way, through the cog). A finished round's progress is already in the player's record; a round left part-way keeps nothing of that round, and is started again when the child comes back to it (Zafar, 7 Dec: \"Just don't save any progress\"; js/main.js leave).",
   "address": "app.html"
  },
  "levels": {

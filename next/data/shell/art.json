@@ -88,10 +88,11 @@
     "place.school": { "box": [200, 200], "kind": "place", "what": "a long single-storey building, a row of windows, a plain flagpole with a plain pennant" },
     "place.beach": { "box": [200, 200], "kind": "place", "what": "a curve of sand, a small boat, a sun umbrella" },
     "map.kite": { "box": [60, 80], "kind": "thing" },
-    "map.bicycle": { "box": [70, 50], "kind": "thing", "takes": "colour: the player's colourway's main colour" },
+    "map.bicycle": { "box": [70, 50], "kind": "thing", "takes": "colour: the main colour of the player's colourway, as a colour (a hex), never a paint's name" },
 
     "level.chai": { "box": [150, 100], "kind": "thing", "takes": "n: the level, 1 to 4", "what": "how much that level holds: one cup; two cups; a tray; a full tray with spices" },
     "door.scene": { "box": [950, 290], "kind": "scene", "fit": "cover", "takes": "sky: sunny | rainy | cloudy; open: 0 to 1; paint", "what": "Nani's doorway on the day's sky" },
+    "door.leaf": { "box": [192, 128], "kind": "thing", "fit": "stretch", "takes": "paint", "what": "the door's leaf that swings open, by itself, shut; the page sets it over the doorway (the theme's --sh-door-leaf-x, -y, -w, -h) and opens it" },
     "door.thought": { "box": [170, 130], "kind": "thing", "what": "a thought bubble, empty: the place's picture is set inside it" },
 
     "book.open": { "box": [760, 230], "kind": "thing", "fit": "stretch", "what": "an open book, two blank pages" },

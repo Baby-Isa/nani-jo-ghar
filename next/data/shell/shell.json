@@ -32,14 +32,13 @@
     "coverHoldMs": 60
   },
   "photos": {
-    "_about": "The game's own painted pictures the shell shows, by their ids on the game's art list (data/art/registry.json), unchanged and inside a frame: nani (her face, for her box), naniDoor (Nani leaning on her half door: the game's own picture of her at the counter), kitchen (the kitchen, on its place sheet and in the door's thought), who (the face badge of who is at a place). A picture the list does not have, or a store build refuses, is simply not shown.",
+    "_about": "The game's own painted pictures the shell shows, by their ids on the game's art list (data/art/registry.json), unchanged and inside a frame: nani (her face, for her box), naniDoor (Nani leaning on her half door: the game's own picture of her at the counter), kitchen (the kitchen, on its place sheet and in the door's thought), who (the face badge of who is at a place). A picture the list does not have, or a store build refuses, is simply not shown; so is one whose file will not load. The doctor is left out of who on purpose: the game's art list names his face (char.doctor.face), but its file is not in this repository, so the clinic shows no badge until it is.",
     "nani": "char.nani.face",
     "naniDoor": "char.nani.happy",
     "kitchen": "scene.kitchen-tall",
     "who": {
       "nani": "char.nani.face",
-      "nana": "char.nana.face",
-      "doctor": "char.doctor.face"
+      "nana": "char.nana.face"
     }
   },
   "story": {
@@ -121,7 +120,7 @@
     ]
   },
   "timing": {
-    "_about": "First time and later (js/shell/timing.rules.js), by help level (a player's hints: more or less). glowMs: with no touch for this long the screen's next thing glows; handMs: this long after the glow a drawn hand taps it (null: never); storyGlowMs: the glow's wait inside a story scene (the door, the book). afterLineMs: a glow never starts sooner than this after a line ends. hintShows: a screen's hint stops for good after it has shown this many times, or after hintWins taps made before any glow. arrival: a scene on arrival plays in full the first fullTimes, in half the next halfTimes, then as a short sting. toastMs: a small notice stays this long; paleCardMs: the card a place not yet open shows. coinMs: one coin's hop into the purse; coinGapMs: between coins; coinsMost: at most this many coins are drawn however much is paid. doorOpenMs: the door opening. wordWaitMs: a screen waits at most this long for a word it says before going on. lineGapMs: the pause between two of Nani's lines; lineShowMs: a line with no recording stays this long before the next. welcomeMs: Nani at her door on a new device, before the screen moves on by itself. purseSceneMs: the first pocket money's own scene. waveMs: the figure's small wave in the mirror. pageIdleMs: with more hints, a book's page turns by itself after this long.",
+    "_about": "First time and later (js/shell/timing.rules.js), by help level (a player's hints: more or less). glowMs: with no touch for this long the screen's next thing glows; handMs: this long after the glow a drawn hand taps it (null: never); storyGlowMs: the glow's wait inside a story scene (the door, the book). afterLineMs: a glow never starts sooner than this after a line ends. hintShows: a screen's hint stops for good after it has shown this many times, or after hintWins taps made before any glow. arrival: a scene on arrival plays in full the first fullTimes, in half the next halfTimes, then as a short sting. toastMs: a small notice stays this long; paleCardMs: the card a place not yet open shows. coinMs: one coin's hop into the purse; coinGapMs: between coins; coinsMost: at most this many coins are drawn however much is paid. doorOpenMs: the door opening. wordWaitMs: a screen waits at most this long for a word it says before going on. lineGapMs: the pause between two of Nani's lines; lineShowMs: a line with no recording stays this long before the next. welcomeMs: Nani at her door on a new device, before the screen moves on by itself. startWaitMs: a returning single player skips the start and goes straight home if the words are in within this long. purseSceneMs: the first pocket money's own scene. waveMs: the figure's small wave in the mirror. pageIdleMs: with more hints, a book's page turns by itself after this long.",
     "more": {
       "glowMs": 7000,
       "handMs": 14000,
@@ -149,6 +148,7 @@
     "lineGapMs": 500,
     "lineShowMs": 2200,
     "welcomeMs": 3500,
+    "startWaitMs": 1200,
     "waveMs": 400,
     "purseSceneMs": 3000,
     "pageIdleMs": 8000

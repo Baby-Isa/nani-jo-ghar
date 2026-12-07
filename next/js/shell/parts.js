@@ -41,9 +41,11 @@ export function naniBox(app, voice, lineId) {
 }
 
 export function wordCard(app, voice, id, { act = "", taught = false } = {}) {
-  const line = taught ? app.taught(id) : app.real({ word: id });
+  // (a word a game has just taught is shown as that game shows it; a dictionary word through the dictionary's own door)
+  const known = app.say.entry(id);
+  const entry = (known && app.dict.index.byId.get(known.id)) || null;
+  const line = taught ? app.taught(id) : entry ? app.dict.line(entry.id) : null;
   if (!line) return "";
-  const entry = app.dict.index.byId.get(app.say.entry(id).id) || null;
   const ref = (app.kit.wordArt[id] || {}).art || (entry && entry.art) || null;
   const photo = ref ? app.photo(ref, "whole") : "";
   const well = photo || (entry && entry.topic && app.draw.has(`topic.${entry.topic}`) ? app.icon(`topic.${entry.topic}`) : "");

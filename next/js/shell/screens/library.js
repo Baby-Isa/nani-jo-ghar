@@ -17,7 +17,7 @@ export function library({ el, life, params }, app) {
   const days = data.days.days;
   const spines = me.books.map((b) => {
     const day = days.find((d) => d.id === b.day);
-    return `<button class="sh-spine" data-act="read" data-arg="${esc(b.day)}" aria-label="Day ${day ? day.n : ""}"><span class="sh-pic">${draw("book.cover", { n: day ? day.n : 1, style })}</span><span class="sh-book-face">${app.face(me.look)}</span></button>`;
+    return `<button class="sh-spine" data-act="read" data-arg="${esc(b.day)}" aria-label="Day ${day ? day.n : ""}"><span class="sh-pic">${draw("book.cover", { n: day ? day.n : 1, style, picture: day ? day.place : null })}</span><span class="sh-book-face">${app.face(me.look)}</span></button>`;
   });
   const books = data.wordbooks.wordBooks.filter((t) => app.dict.index.topics[t.id]).map((t, n) => {
     const thin = !app.dict.index.topics[t.id].some((id) => met.has(id));

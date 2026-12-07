@@ -1,9 +1,20 @@
 /*
- * Ajrakh Night: a starter. The spec's token block (Part 7.2) mapped onto the contract's variables, so the look switch
- * works from the first minute; the theme's builder takes it from here (the contract: js/shell/themes.js; every variable:
- * css/shell/themes/limewash.css). Every rule in this file starts [data-theme="ajrakh"].
+ * Ajrakh Night: the older, cooler look. The roof terrace after dinner: indigo block-print cloth, a lamp, one marigold
+ * light; dark, quieter, exact. Hairlines and no shadows: a raised thing is a lighter surface. The world is indigo cloth
+ * printed in pale lines; whatever is in full colour (the player's figure, the family's painted faces, things to buy)
+ * sits on paper cream inside a frame, and the Kutchi card stays the game's own cream card.
+ * Every rule in this file starts [data-theme="ajrakh"]; its pictures and arrangements are js/shell/themes/ajrakh.js.
+ *
+ * Contrast, as the WCAG 2 ratio worked out from the values below (not measured on a phone):
+ *   paper #f6f1e7 on night #161c3d 14.7, on the sunk surface #1e2650 12.9, on indigo #262f63 11.2, on the line #3a4580 8.2
+ *   mist #a9b2d6 (second text) on night 7.9, on the sunk surface 6.9, on indigo 6.0
+ *   marigold #f2b441 on night 9.0, on indigo 6.8; night on marigold (the main control) 9.0
+ *   madder #f58a6e on night 6.9, on indigo 5.2; sage #b9cdb0 on night 9.8, on indigo 7.4
+ *   night on mist (the grown-ups' buttons) 7.9; on the cream card: its own ink #2a2522 13.6, the maroon word #7d2234 8.7
+ *   never used for words: the hairline #3a4580 on night (1.8) and the pale place's line #5665a8 on night (3.0, drawings only)
  */
 [data-theme="ajrakh"] {
+  /* ---- the page and its surfaces ---- */
   --sh-page: #161c3d;
   --sh-page-2: #1e2650;
   --sh-card: #262f63;
@@ -11,27 +22,298 @@
   --sh-edge: #3a4580;
   --sh-ink: #f6f1e7;
   --sh-ink-soft: #a9b2d6;
-  --sh-dim: rgba(8, 11, 30, .6);
+  --sh-kutchi: #f6f1e7;                         /* a Kutchi word set straight on the dark page; on the cream card it is the game's maroon */
+  --sh-dim: rgba(8, 11, 30, .74);
+
+  /* ---- the colours that mean something ---- */
   --sh-go: #f2b441;
   --sh-go-ink: #161c3d;
   --sh-go-edge: #f2b441;
   --sh-go-shadow: none;
   --sh-pick: #f58a6e;
-  --sh-pick-soft: #1e2650;
+  --sh-pick-soft: #303b7a;
+  --sh-coin: #f2b441;
+  --sh-coin-edge: #c98a1e;
+  --sh-pale: .5;
+  --sh-pale-wash: saturate(.4);
   --sh-grown: #a9b2d6;
   --sh-grown-ink: #161c3d;
+
+  /* ---- type ---- */
   --sh-font-ui: "Inter", "Nunito Sans", system-ui, sans-serif;
   --sh-font-title: "Space Grotesk", "Nunito Sans", system-ui, sans-serif;
-  --sh-r-s: 10px;
+  --sh-w-ui: 500;
+  --sh-w-strong: 700;
+  --sh-w-title: 600;
+  --sh-title-track: -.015em;
+
+  /* ---- shape: 14 px corners, one hairline, no shadows ---- */
+  --sh-r-s: 9px;
   --sh-r-m: 14px;
   --sh-r-l: 14px;
   --sh-line: 1px;
+  --sh-line-strong: 2px;
   --sh-shadow-s: none;
   --sh-shadow-m: none;
   --sh-shadow-l: none;
   --sh-btn-shadow: none;
+  --sh-press: scale(.96);
+
+  /* ---- motion: quick and exact, nothing bounces ---- */
+  --sh-ms-fast: 110ms;
   --sh-ms: 180ms;
   --sh-ease: cubic-bezier(.2, .8, .2, 1);
   --sh-ease-pop: cubic-bezier(.2, .8, .2, 1);
-  --sh-screen-in: sh-in-fade;
+  --sh-screen-in: sh-ajrakh-in;
+  --sh-door-sky: #161c3d;                       /* the night behind the morning door, sunny or not: the weather is in the roundel */
+  --sh-door-sky-dull: #161c3d;
+  --sh-sheet-in: sh-ajrakh-in;
+
+  /* ---- the palette of the base drawings this look keeps: small things, printed on paper cream (an indigo line round each shape) ---- */
+  --sh-art-line: #262f63;
+  --sh-art-line-w: 1.5;
+  --sh-art-sky: #262f63;
+  --sh-art-sky-2: #303b7a;
+  --sh-art-land: #1e2650;
+  --sh-art-land-2: #2a3468;
+  --sh-art-grass: #b9cdb0;
+  --sh-art-leaf: #6fa07c;
+  --sh-art-water: #6f86c9;
+  --sh-art-sand: #e8d9b5;
+  --sh-art-road: #3a4580;
+  --sh-art-wall: #f6f1e7;
+  --sh-art-wall-2: #e4dccb;
+  --sh-art-roof: #f58a6e;
+  --sh-art-wood: #b9794c;
+  --sh-art-wood-2: #6e4a30;
+  --sh-art-red: #e2684c;
+  --sh-art-maroon: #7d2234;
+  --sh-art-gold: #f2b441;
+  --sh-art-brass: #e0a43a;
+  --sh-art-indigo: #3a4580;
+  --sh-art-blue: #8fa3d8;
+  --sh-art-white: #f6f1e7;
+  --sh-art-stone: #a9b2d6;
+  --sh-art-dark: #161c3d;
+  --sh-art-shade: rgba(22, 28, 61, .16);
+  --sh-art-light: rgba(255, 252, 244, .5);
+
+  /* ---- this look's own names (used below and by its pictures' classes) ---- */
+  --aj-night: #161c3d;
+  --aj-well: #1e2650;
+  --aj-indigo: #262f63;
+  --aj-line: #3a4580;
+  --aj-mid: #5665a8;
+  --aj-mist: #a9b2d6;
+  --aj-paper: #f6f1e7;
+  --aj-gold: #f2b441;
+  --aj-madder: #f58a6e;
+  --aj-sage: #b9cdb0;
+  /* the star repeat: an eight-point star in a grid of small circles, as a faint print on the page */
+  --aj-print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23222b59' stroke-width='1'%3E%3Cpath d='M28 18L30 23.2L35.1 20.9L32.8 26L38 28L32.8 30L35.1 35.1L30 32.800L28 38L26 32.800L20.9 35.1L23.2 30L18 28L23.2 26L20.9 20.9L26 23.2z'/%3E%3C/g%3E%3Cg fill='%23222b59'%3E%3Ccircle cx='0' cy='0' r='1.600'/%3E%3Ccircle cx='56' cy='0' r='1.600'/%3E%3Ccircle cx='0' cy='56' r='1.600'/%3E%3Ccircle cx='56' cy='56' r='1.600'/%3E%3Ccircle cx='28' cy='0' r='1'/%3E%3Ccircle cx='0' cy='28' r='1'/%3E%3Ccircle cx='28' cy='56' r='1'/%3E%3Ccircle cx='56' cy='28' r='1'/%3E%3C/g%3E%3C/svg%3E");
 }
+@keyframes sh-ajrakh-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes sh-ajrakh-flood { from { fill: #161c3d; } }
+@keyframes sh-ajrakh-light { from { opacity: 0; } }
+@keyframes sh-ajrakh-steam { 0%, 100% { transform: translateY(0); opacity: .8; } 50% { transform: translateY(-2px); opacity: .45; } }
+
+/* ---- the cloth: every screen is the same indigo ground with the star repeat printed faintly on it ---- */
+[data-theme="ajrakh"] .sh-screen { background-color: var(--aj-night); background-image: var(--aj-print); background-size: 56px 56px; }
+[data-theme="ajrakh"] .sh-screen.grown { background-image: none; background-color: var(--aj-well); }
+
+/* ---- controls: hairlines, a lighter surface for what is raised, marigold for the one go ---- */
+[data-theme="ajrakh"] .sh-head { color: var(--aj-paper); }
+[data-theme="ajrakh"] .sh-btn { background: var(--aj-indigo); border-color: var(--aj-line); letter-spacing: .005em; }
+[data-theme="ajrakh"] .sh-btn.round { background: var(--aj-well); border-color: var(--aj-mid); }
+[data-theme="ajrakh"] .sh-btn.main { background: var(--aj-gold); border-color: var(--aj-gold); color: var(--aj-night); box-shadow: 0 0 0 4px rgba(242, 180, 65, .16); }
+[data-theme="ajrakh"] .sh-btn.bare { background: none; border-color: transparent; box-shadow: none; }
+[data-theme="ajrakh"] .sh-btn.grown { background: var(--aj-mist); border-color: var(--aj-mist); color: var(--aj-night); }
+[data-theme="ajrakh"] .sh-grown-btn { color: var(--aj-mid); }
+[data-theme="ajrakh"] svg.sh-k-icon .ln { stroke-width: 1.7px !important; }
+[data-theme="ajrakh"] .sh-btn.main svg.sh-k-icon .ln { stroke-width: 2.2px !important; }
+[data-theme="ajrakh"] .sh-chip { background: var(--aj-well); border-color: var(--aj-mid); font-family: var(--sh-font-title); font-weight: 600; }
+[data-theme="ajrakh"] .sh-tile.on { border-color: var(--aj-madder); box-shadow: 0 0 0 var(--sh-line-strong) var(--aj-madder); }
+[data-theme="ajrakh"] .sh-toast { background: var(--aj-indigo); border-color: var(--aj-mist); }
+[data-theme="ajrakh"] .sh-sheet > .sh-card { border-color: var(--aj-mid); }
+[data-theme="ajrakh"] .sh-field { background: var(--aj-night); border-color: var(--aj-mid); }
+[data-theme="ajrakh"] .sh-field:focus { border-color: var(--aj-gold); }
+[data-theme="ajrakh"] :is(.sh-btn, .sh-tile, .sh-thing, .sh-place, .sh-chip):focus-visible { outline: 2px solid var(--aj-gold); outline-offset: 3px; }
+[data-theme="ajrakh"] .sh-hand { color: var(--aj-paper); filter: drop-shadow(0 0 1px var(--aj-night)) drop-shadow(0 0 1px var(--aj-night)); }
+[data-theme="ajrakh"] .turn-card { background-color: var(--aj-night); background-image: var(--aj-print); }
+
+/* ---- what is in full colour sits on paper cream: the figure in an arch, a face or a painted face in a round ---- */
+[data-theme="ajrakh"] .sh-figure:not(.sh-face) { background: var(--aj-paper); border-radius: 999px 999px var(--sh-r-s) var(--sh-r-s); box-shadow: 0 0 0 1.5px var(--aj-mist); }
+[data-theme="ajrakh"] .sh-figure:not(.sh-face) > svg { transform: scale(.86); transform-origin: 50% 97%; }
+[data-theme="ajrakh"] .sh-figure.sh-face { background: var(--aj-paper); box-shadow: 0 0 0 1.5px var(--aj-mist); }
+[data-theme="ajrakh"] .sh-photo { background: var(--aj-paper); box-shadow: 0 0 0 2px var(--aj-paper), 0 0 0 3px var(--aj-line); }
+[data-theme="ajrakh"] .sh-photo.whole { background: none; box-shadow: none; }
+
+/* ---- a place not yet open, wherever its picture is shown: its outline only, no fill and no light ---- */
+[data-theme="ajrakh"] :is(.shut, .sh-pale, .pale, .faint) .ajf { fill: var(--aj-night); }
+[data-theme="ajrakh"] :is(.shut, .sh-pale, .pale, .faint) .ajs { stroke: var(--aj-mid); }
+[data-theme="ajrakh"] :is(.shut, .sh-pale, .pale, .faint) .ajx { opacity: 0; }
+[data-theme="ajrakh"] :is(.sh-pale, .sh-tile.pale > .sh-pic):has(.aj-place) { opacity: 1; filter: none; }
+[data-theme="ajrakh"] svg.aj-pic { display: block; width: 100%; height: 100%; }
+
+/*
+ * ---- the map: the town as a printed cloth seen from above, six print-blocks by three ----
+ * The blocks are sized from the room the screen gives: as wide as fits six across, never wider than 1.4 times their
+ * height nor taller than 1.16 times their width. On a short phone the cloth fills the screen between the way back and
+ * the purse; on a taller screen the town keeps to the lower part and the night sky takes the rest.
+ */
+[data-theme="ajrakh"] .aj-cloth { position: absolute; inset: 0; container-type: size; background: var(--aj-night); }
+[data-theme="ajrakh"] .aj-weave {
+  position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding-bottom: var(--safe-b);
+  --gut: clamp(9px, 1.5cqw, 18px);
+  --il: var(--safe-l);
+  --ir: var(--safe-r);
+  --rowmax: calc((66cqh - 2 * var(--gut)) / 3);
+  --colmax: calc((100cqw - var(--il) - var(--ir) - 5 * var(--gut)) / 6);
+  --col: min(var(--colmax), calc(var(--rowmax) * 1.4));
+  --row: min(var(--rowmax), calc(var(--col) * 1.12));
+}
+[data-theme="ajrakh"] .aj-sky { position: relative; min-height: 0; }
+[data-theme="ajrakh"] .aj-sky svg { position: absolute; left: var(--safe-l); top: calc(var(--tap) * .9); width: calc(100% - var(--safe-l) - var(--safe-r)); height: calc(100% - var(--tap) * .9 - var(--g)); }
+[data-theme="ajrakh"] .aj-field { display: grid; justify-content: center; align-content: center; padding: 0 var(--ir) 0 var(--il); }
+[data-theme="ajrakh"] .aj-grid {
+  position: relative; display: grid; grid-template-columns: repeat(6, var(--col)); grid-template-rows: repeat(3, var(--row)); gap: var(--gut);
+  /* the lattice of streets: a quiet dotted line along every gutter */
+  background-image: radial-gradient(circle at center, var(--aj-line) 1.3px, transparent 1.8px), radial-gradient(circle at center, var(--aj-line) 1.3px, transparent 1.8px);
+  background-size: 8px calc(var(--row) + var(--gut)), calc(var(--col) + var(--gut)) 8px;
+  background-position: 0 calc(var(--row) / 2), calc(var(--col) / 2) 0;
+}
+/* the road: the gutter under the middle row, in brighter dots, running off both edges of the cloth */
+[data-theme="ajrakh"] .aj-grid::before { content: ""; position: absolute; left: -50cqw; right: -50cqw; top: calc(2 * var(--row) + 1.5 * var(--gut) - 2.5px); height: 5px; background: radial-gradient(circle at center, var(--aj-mist) 1.6px, transparent 2.1px) 0 0 / 9px 5px repeat-x; opacity: .7; }
+[data-theme="ajrakh"] .aj-cell { position: relative; display: block; min-width: 0; min-height: 0; }
+[data-theme="ajrakh"] .aj-block { position: relative; display: block; box-sizing: border-box; width: 100%; height: 100%; border: 1.5px solid var(--aj-mist); border-radius: calc(var(--col) * .085); background: var(--aj-indigo); overflow: hidden; }
+[data-theme="ajrakh"] .aj-block.shut { background: var(--aj-night); border-color: var(--aj-mid); }
+[data-theme="ajrakh"] .aj-block.aj-blank { background: var(--aj-night); border: 1px solid var(--aj-line); }
+[data-theme="ajrakh"] .aj-block > svg { position: absolute; inset: 0; }
+[data-theme="ajrakh"] .aj-block .aj-extra { position: absolute; inset: 16% 20%; }
+[data-theme="ajrakh"] .aj-block .aj-extra > svg { position: absolute; inset: 0; }
+[data-theme="ajrakh"] .aj-block .sh-badge { right: 5%; top: 6%; width: max(24px, 24%); max-width: 40px; box-shadow: 0 0 0 1.5px var(--aj-paper); }
+[data-theme="ajrakh"] .aj-block .sh-bell { left: 6%; top: 2%; }
+[data-theme="ajrakh"] .sh-place.fresh .ajf { animation: sh-ajrakh-flood 2.5s var(--sh-ease) both; }
+[data-theme="ajrakh"] .sh-place.fresh .ajx { animation: sh-ajrakh-light 2.5s var(--sh-ease) both; }
+[data-theme="ajrakh"] .aj-side { display: none; position: absolute; pointer-events: none; }
+@container (min-aspect-ratio: 22/10) {
+  [data-theme="ajrakh"] .aj-weave {
+    grid-template-rows: minmax(0, 1fr); padding-bottom: 0;
+    --il: calc(var(--safe-l) + var(--tap) + var(--g));
+    --ir: calc(var(--safe-r) + var(--tap) * 2.2);
+    --rowmax: calc((100cqh - var(--safe-b) - var(--g) - 2 * var(--gut)) / 3);
+  }
+  [data-theme="ajrakh"] .aj-sky { display: none; }
+  [data-theme="ajrakh"] .aj-side { display: block; }
+  [data-theme="ajrakh"] .aj-side-sea { left: 0; bottom: 0; width: calc(var(--il) - var(--g)); height: calc(100cqh - var(--tap) - var(--g) * 3); }
+  [data-theme="ajrakh"] .aj-side-moon { right: calc(var(--safe-r) * .5); top: calc(var(--tap) + var(--g) * 2); width: calc(var(--ir) - var(--safe-r)); aspect-ratio: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="ajrakh"] .sh-place.fresh :is(.ajf, .ajx) { animation: none; }
+}
+[data-theme="ajrakh"].sh-still .sh-place.fresh :is(.ajf, .ajx) { animation: none; }
+
+/*
+ * ---- home: a rail, today as three linked tiles, the house at night with the figure in its lit doorway ----
+ * The house stands at the lower right at a size the screen's height decides; today's tiles take the room that is
+ * left: beside the house on a short phone and a laptop, above it on a screen nearer square.
+ */
+[data-theme="ajrakh"] .aj-home { position: absolute; inset: 0; container-type: size; }
+[data-theme="ajrakh"] .aj-lay {
+  position: absolute; inset: 0;
+  --rail: max(64px, 10 * var(--u));
+  --left: calc(var(--safe-l) + var(--rail) + var(--g) * 2);
+  --house-h: min(100cqh, max(290px, 62cqh));
+  --house-w: calc(var(--house-h) * 360 / 290);
+  --link: clamp(18px, 3.2cqw, 44px);
+  --top: calc(var(--safe-t) + var(--tap) + var(--g) * 2);
+  --foot: calc(var(--safe-b) + var(--g) * 3 + 12px);
+  --room-w: calc(100cqw - var(--left) - var(--house-w) - var(--g));
+  --room-h: calc(100cqh - var(--top) - var(--foot) - var(--t) * 1.6);
+  --tile: min(calc((var(--room-w) - 2 * var(--link)) / 3), var(--room-h), 230px);
+}
+[data-theme="ajrakh"] .aj-rail { position: absolute; left: var(--safe-l); top: calc(var(--safe-t) + var(--g) + max(56px, 10 * var(--u))); bottom: var(--safe-b); width: var(--rail); display: flex; flex-direction: column; justify-content: center; gap: calc(var(--g) * .3); }
+[data-theme="ajrakh"] .aj-rail::after { content: ""; position: absolute; left: calc(100% + var(--g)); top: -100cqh; bottom: -100cqh; width: 1px; background: var(--aj-line); }
+[data-theme="ajrakh"] .aj-rail-item { flex: 1 1 0; min-height: 48px; max-height: 84px; display: grid; place-items: center; border-radius: var(--sh-r-m); color: var(--aj-mist); }
+[data-theme="ajrakh"] .aj-rail-item .sh-pic { width: clamp(26px, 9.500cqh, 36px); height: clamp(26px, 9.500cqh, 36px); }
+[data-theme="ajrakh"] .aj-rail-item[data-main] { color: var(--aj-gold); background: var(--aj-well); box-shadow: inset 0 0 0 1.5px var(--aj-gold); }
+[data-theme="ajrakh"] .aj-house { position: absolute; right: 0; bottom: 0; height: var(--house-h); aspect-ratio: 360 / 290; pointer-events: none; }
+[data-theme="ajrakh"] .aj-house > svg { position: absolute; inset: 0; }
+[data-theme="ajrakh"] .aj-me { position: absolute; left: 66.944%; top: 48.276%; width: 16.111%; height: 45.517%; }
+[data-theme="ajrakh"] .aj-me .sh-figure { width: 100%; height: 100%; aspect-ratio: auto; box-shadow: 0 0 0 1.5px var(--aj-mist), 0 0 0 calc(var(--house-h) * .028) rgba(242, 180, 65, .13); }
+[data-theme="ajrakh"] .aj-today { position: absolute; left: var(--left); top: var(--top); width: var(--room-w); bottom: var(--foot); display: grid; align-content: center; justify-items: center; gap: calc(var(--g) * .8); }
+[data-theme="ajrakh"] .aj-trio { display: flex; align-items: center; }
+[data-theme="ajrakh"] .aj-step { position: relative; display: block; flex: none; box-sizing: border-box; width: var(--tile); height: var(--tile); border: 1.5px solid var(--aj-mist); border-radius: var(--sh-r-m); background: var(--aj-indigo); }
+[data-theme="ajrakh"] .aj-step > svg { position: absolute; inset: 0; border-radius: calc(var(--sh-r-m) - 2px); }
+[data-theme="ajrakh"] .aj-step.later { background: var(--aj-night); border-color: var(--aj-mid); }
+[data-theme="ajrakh"] .aj-step.now { border: 2px solid var(--aj-gold); box-shadow: 0 0 0 5px rgba(242, 180, 65, .16); }
+[data-theme="ajrakh"] .aj-step.done { border-color: var(--aj-sage); }
+[data-theme="ajrakh"] .aj-tick { position: absolute; right: -7px; top: -7px; width: clamp(20px, 7cqh, 28px); aspect-ratio: 1; border-radius: 50%; background: var(--aj-sage); color: var(--aj-night); }
+[data-theme="ajrakh"] .aj-link { flex: none; width: var(--link); height: 5px; background: radial-gradient(circle at center, var(--aj-mid) 1.6px, transparent 2.1px) 50% 0 / 8px 5px repeat-x; }
+[data-theme="ajrakh"] .aj-link.lit { background-image: radial-gradient(circle at center, var(--aj-sage) 1.6px, transparent 2.1px); }
+[data-theme="ajrakh"] .aj-nani { position: absolute; left: -8px; top: -8px; width: clamp(30px, 26%, 54px); aspect-ratio: 1; }
+[data-theme="ajrakh"] .aj-nani .sh-photo { width: 100%; height: 100%; }
+[data-theme="ajrakh"] .aj-step .sh-bell { right: 8%; left: auto; top: -6%; }
+[data-theme="ajrakh"] .aj-dots .sh-dots { color: var(--aj-mist); }
+[data-theme="ajrakh"] .aj-band { position: absolute; left: var(--left); right: calc(var(--house-w) + var(--g)); bottom: calc(var(--safe-b) + var(--g)); height: 12px; border-top: 1px solid var(--aj-line); border-bottom: 1px solid var(--aj-line); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M12 2l5 4-5 4-5-4z' fill='none' stroke='%233a4580'/%3E%3Ccircle cx='0' cy='6' r='1.300' fill='%233a4580'/%3E%3Ccircle cx='24' cy='6' r='1.300' fill='%233a4580'/%3E%3C/svg%3E") 0 50% / 24px 12px repeat-x; }
+@container (max-aspect-ratio: 3/2) {
+  /* nearer square: today's tiles across the top, the house under them */
+  [data-theme="ajrakh"] .aj-lay {
+    --room-w: calc(100cqw - var(--left) - var(--safe-r));
+    --room-h: calc(100cqh - var(--house-h) - var(--top) - var(--t) * 1.6 - var(--g));
+  }
+  [data-theme="ajrakh"] .aj-today { bottom: auto; height: calc(100cqh - var(--house-h) - var(--top)); }
+}
+
+/* ---- the mirror and the stall: a piece of clothing by itself is in full colour, so it gets its own cream ground ---- */
+[data-theme="ajrakh"] .sh-mirror-frame { background: none; border: 1.5px solid var(--aj-gold); padding: calc(var(--g) * .7); }
+[data-theme="ajrakh"] .sh-tile > .sh-pic:has(> svg[data-art="figure.piece"]) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='88' height='88' rx='14' fill='%23f6f1e7'/%3E%3C/svg%3E") center / contain no-repeat; }
+[data-theme="ajrakh"] .sh-swatch { box-shadow: 0 0 0 1.5px var(--aj-paper), 0 0 0 2.5px var(--aj-line); }
+[data-theme="ajrakh"] .sh-none { border-color: var(--aj-mid); }
+[data-theme="ajrakh"] .sh-tab.on { background: var(--aj-indigo); border-color: var(--aj-madder); box-shadow: 0 0 0 var(--sh-line-strong) var(--aj-madder); color: var(--aj-paper); }
+[data-theme="ajrakh"] .sh-price { font-family: var(--sh-font-title); }
+
+/* ---- a word not yet met: an empty frame on the cloth, not a greyed card ---- */
+[data-theme="ajrakh"] .sh-wcard.unmet { opacity: 1; background: none; border: 1px solid var(--aj-line); box-shadow: none; }
+[data-theme="ajrakh"] .sh-wcard.unmet .well { background: none; }
+[data-theme="ajrakh"] .sh-wcard.unmet .well .sh-pic { opacity: .22; filter: grayscale(1); }
+[data-theme="ajrakh"] .sh-stamp { background: var(--aj-well); border-color: var(--aj-mid); }
+[data-theme="ajrakh"] .sh-stamp.faint { background: none; border-color: var(--aj-line); }
+[data-theme="ajrakh"] .sh-stamp.faint .sh-pic { opacity: .55; filter: none; }
+
+/* ---- the first pocket money: Nani's painting in a cream arch, as every painted picture sits on cream ---- */
+[data-theme="ajrakh"] .sh-coins-nani { box-sizing: border-box; border-radius: 999px 999px 0 0; background: var(--aj-paper); box-shadow: 0 0 0 1.5px var(--aj-mist), 0 0 0 7px rgba(242, 180, 65, .13); overflow: hidden; }
+/* the ledge she leans on there: this look's terrace wall with its band of print, not a wooden counter */
+[data-theme="ajrakh"] .sh-coins-ledge { background: var(--aj-well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M12 2l5 4-5 4-5-4z' fill='none' stroke='%233a4580'/%3E%3Ccircle cx='0' cy='6' r='1.300' fill='%233a4580'/%3E%3Ccircle cx='24' cy='6' r='1.300' fill='%233a4580'/%3E%3C/svg%3E") 0 50% / 24px 12px repeat-x; box-shadow: inset 0 1.5px 0 var(--aj-mist); position: relative; }
+[data-theme="ajrakh"] .aj-block:not(.shut):not(.aj-blank)::after { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(169, 178, 214, .3); border-radius: calc(var(--col) * .085 - 4px); pointer-events: none; }
+
+/*
+ * ---- the figure in a picture: its cream arch hides what is behind it, so where a page sets the figure over a
+ * picture (a book's page, the stall) the arch is kept no wider than a share of that picture, whatever its shape ----
+ */
+[data-theme="ajrakh"] .sh-book-pic, [data-theme="ajrakh"] .sh-shop-side { container-type: size; }
+[data-theme="ajrakh"] .sh-book-me { height: min(80cqh, 62cqw); }
+[data-theme="ajrakh"] .sh-shop-me { height: min(82cqh, 96cqw); }
+/* on the cream card the words' ink is the card's own, so a bare control on it is too */
+[data-theme="ajrakh"] .sh-word .sh-btn.bare { color: #2a2522; }
+
+/* ---- motion: the things of a row arrive one after another, 30 ms apart, and nothing bounces ---- */
+[data-theme="ajrakh"] :is(.sh-strip, .sh-shop-shelf, .sh-alikes-row, .sh-players) > * { animation: sh-ajrakh-in var(--sh-ms) var(--sh-ease) backwards; }
+[data-theme="ajrakh"] :is(.sh-strip, .sh-shop-shelf, .sh-alikes-row, .sh-players) > :nth-child(2) { animation-delay: 30ms; }
+[data-theme="ajrakh"] :is(.sh-strip, .sh-shop-shelf, .sh-alikes-row, .sh-players) > :nth-child(3) { animation-delay: 60ms; }
+[data-theme="ajrakh"] :is(.sh-strip, .sh-shop-shelf, .sh-alikes-row, .sh-players) > :nth-child(4) { animation-delay: 90ms; }
+[data-theme="ajrakh"] :is(.sh-strip, .sh-shop-shelf, .sh-alikes-row, .sh-players) > :nth-child(5) { animation-delay: 120ms; }
+[data-theme="ajrakh"] :is(.sh-strip, .sh-shop-shelf, .sh-alikes-row, .sh-players) > :nth-child(6) { animation-delay: 150ms; }
+[data-theme="ajrakh"] :is(.sh-strip, .sh-shop-shelf, .sh-alikes-row, .sh-players) > :nth-child(n + 7) { animation-delay: 180ms; }
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="ajrakh"] :is(.sh-strip, .sh-shop-shelf, .sh-alikes-row, .sh-players) > * { animation: none; }
+}
+[data-theme="ajrakh"].sh-still :is(.sh-strip, .sh-shop-shelf, .sh-alikes-row, .sh-players) > * { animation: none; }
+
+/* ---- the rail's icons each sit in a small raised square, so a young player sees they can be pressed ---- */
+[data-theme="ajrakh"] .aj-rail-item .sh-pic { box-sizing: content-box; padding: clamp(6px, 2.400cqh, 11px); border-radius: var(--sh-r-s); background: var(--aj-well); border: 1px solid var(--aj-line); }
+[data-theme="ajrakh"] .aj-rail-item[data-main] { background: none; box-shadow: none; }
+[data-theme="ajrakh"] .aj-rail-item[data-main] .sh-pic { border-color: var(--aj-gold); box-shadow: 0 0 0 4px rgba(242, 180, 65, .16); }
+/* ---- the start: a band of print under the name ---- */
+[data-theme="ajrakh"] .sh-wordmark { color: var(--aj-paper); }
+[data-theme="ajrakh"] .sh-wordmark::after { content: ""; display: block; width: 68%; height: 12px; margin: .22em auto 0; border-top: 1px solid var(--aj-line); border-bottom: 1px solid var(--aj-line); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M12 2l5 4-5 4-5-4z' fill='none' stroke='%235665a8'/%3E%3Ccircle cx='0' cy='6' r='1.300' fill='%23f2b441'/%3E%3Ccircle cx='24' cy='6' r='1.300' fill='%23f2b441'/%3E%3C/svg%3E") 50% 50% / 24px 12px repeat-x; }

@@ -103,21 +103,26 @@ export function flatRoof(x, y, w, d, c, rim = 3) {
 }
 
 /**
- * A building with a pitched roof whose ridge runs along the front: the wall, the gable end in shade, the near
- * slope in the roof's base colour with a lit ridge, and the eave's shade on the wall.
+ * A building with a hipped roof, its ridge along the front: the near slope in the roof's base colour, the left hip
+ * lit, the right hip in shade, a lit ridge, and the eave's shade on the wall. (A slope drawn as one leaning sheet
+ * reads as a slab; three faces read as a roof.)
  */
 export function ridged(x, y, w, h, d, rise, wall, roof, over = 3) {
   const [ax, ay] = [d * DX, d * DY];
   const top = y - h;
   const ridgeY = top - ay / 2 - rise;
+  const inset = Math.min(w * 0.22, rise * 1.15);
+  const [rl, rr] = [[x + inset + ax / 2, ridgeY], [x + w - inset + ax / 2, ridgeY]];
+  const eave = top + 1.5;
   return (
-    poly([[x + w, y], [x + w + ax, y - ay], [x + w + ax, top - ay], [x + w + ax / 2, ridgeY], [x + w, top]], wall.s) +
+    poly([[x + w, y], [x + w + ax, y - ay], [x + w + ax, top - ay], [x + w, top]], wall.s) +
     rect(x, top, w, h, wall.b) +
-    rect(x, top, w, 2.2, wall.s) +
-    poly([[x - over, top + 1.5], [x + w + over, top + 1.5], [x + w + over + ax / 2, ridgeY], [x - over + ax / 2, ridgeY]], roof.b) +
-    poly([[x + w + over, top + 1.5], [x + w + over + ax / 2, ridgeY], [x + w + ax / 2 + over + 2.4, ridgeY + 2], [x + w + over + 2.4, top + 3]], roof.s) +
-    poly([[x - over + ax / 2, ridgeY], [x + w + over + ax / 2, ridgeY], [x + w + over + ax / 2 - 1, ridgeY + 2.4], [x - over + ax / 2 - 1, ridgeY + 2.4]], roof.l) +
-    rect(x - over, top + 0.6, w + over * 2, 1.6, roof.s)
+    rect(x, top, w, 2.4, wall.s) +
+    poly([[x - over, eave], rl, [x - over + ax, eave - ay]], roof.l) +
+    poly([[x + w + over, eave], [x + w + over + ax, eave - ay], rr], roof.s) +
+    poly([[x - over, eave], [x + w + over, eave], rr, rl], roof.b) +
+    poly([rl, rr, [rr[0] - 0.8, ridgeY + 2.2], [rl[0] + 0.8, ridgeY + 2.2]], roof.l) +
+    rect(x - over, top + 0.4, w + over * 2, 1.8, roof.s)
   );
 }
 

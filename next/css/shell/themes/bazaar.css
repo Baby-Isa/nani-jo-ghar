@@ -1,35 +1,258 @@
 /*
- * Bazaar Poster: a starter. The spec's token block (Part 7.3) mapped onto the contract's variables, so the look switch
- * works from the first minute; the theme's builder takes it from here (the contract: js/shell/themes.js; every variable:
- * css/shell/themes/limewash.css). Every rule in this file starts [data-theme="bazaar"].
+ * Bazaar Poster: market day, printed. The boldest of the shell's three looks: blocks of marigold, red and indigo,
+ * paper-cut pictures, one ink line of one weight round everything and one hard shadow set down and to the right.
+ * Its motion is the game's: things glide, nothing snaps or stamps; a sticker arriving may overshoot by a hair.
+ * The Kutchi card (.sh-word), the kit's round maroon speaker and the game's painted pictures are never restyled.
+ *
+ * Every rule in this file starts [data-theme="bazaar"] (all three looks' sheets are on the page at once).
+ * The variables are the contract's (css/shell/themes/limewash.css lists every one and what it is for); the look's
+ * own are named --bz-*.
+ *
+ * Contrast (WCAG 2 ratios, worked out from these hexes):
+ *   ink #1e1410 on marigold #f4b62e 10.0; on cream #fff4df 16.6; on rose #f28fa0 7.9; on pale marigold #ffdf8e 13.9
+ *   soft ink #4a3a2e on marigold 6.0; on cream 9.9
+ *   cream on red #c2301c 5.2 (the main control: bold, 17 px and up); cream on indigo #22306e 11.2; cream on green #1f6b45 5.9
+ *   the Kutchi maroon #7d2234 on cream 9.0 (it is only ever set on cream)
+ * Two pairs never carry words or icons: red on marigold (3.1) and ink on red (3.2). Ink on indigo and ink on
+ * green fail too, so anything set on those blocks is cream or sits on a cream sticker.
  */
 [data-theme="bazaar"] {
+  /* ---- the look's own palette: six colours and ink ---- */
+  --bz-marigold: #f4b62e;
+  --bz-deep: #de9a12;          /* the ground's own shade: dots, a pale sticker's shadow */
+  --bz-cream: #fff4df;
+  --bz-ink: #1e1410;
+  --bz-red: #c2301c;
+  --bz-indigo: #22306e;
+  --bz-green: #1f6b45;
+  --bz-rose: #f28fa0;
+  --bz-cut: 4px;               /* the hard shadow's step */
+  /* a print's halftone on an indigo block: dots of indigo's own shade, never under words */
+  --bz-halftone: radial-gradient(circle, #34448f 0 2px, transparent 2.6px) 0 0 / 18px 18px;
+
+  /* ---- the page and its surfaces ---- */
   --sh-page: #f4b62e;
-  --sh-page-2: #22306e;
+  --sh-page-2: #e9a51f;
   --sh-card: #fff4df;
-  --sh-card-2: #fff4df;
+  --sh-card-2: #fffaf0;
   --sh-edge: #1e1410;
   --sh-ink: #1e1410;
   --sh-ink-soft: #4a3a2e;
+  --sh-dim: rgba(30, 20, 16, .6);
+
+  /* ---- the colours that mean something ---- */
   --sh-go: #c2301c;
   --sh-go-ink: #fff4df;
   --sh-go-edge: #1e1410;
-  --sh-go-shadow: 6px 6px 0 #1e1410;
   --sh-pick: #22306e;
-  --sh-pick-soft: #fff4df;
+  --sh-pick-soft: #ffdf8e;
+  --sh-coin: #f4b62e;
+  --sh-coin-edge: #1e1410;
+  --sh-glow: #fffbea;          /* the game's gold glow would be lost on marigold: here it is the paper's own white */
+  --sh-pale: .62;
+  --sh-pale-wash: grayscale(1);
+  --sh-grown: #22306e;
+  --sh-grown-ink: #fff4df;
+  --sh-door-sky: #fff4df;      /* above the morning door's picture: cream on a sunny day */
+  --sh-door-sky-dull: #f28fa0; /* rose on a cloudy one (a rainy one is indigo: the door's own rule below) */
+
+  /* ---- type ---- */
+  --sh-font-ui: "Nunito Sans", system-ui, sans-serif;
   --sh-font-title: "Anybody", "Nunito Sans", system-ui, sans-serif;
+  --sh-w-ui: 700;
+  --sh-w-strong: 900;
   --sh-w-title: 900;
+  --sh-title-case: uppercase;
+  --sh-title-track: .01em;
+
+  /* ---- shape: square blocks, one ink line, one hard shadow ---- */
   --sh-r-s: 6px;
   --sh-r-m: 6px;
-  --sh-r-l: 6px;
+  --sh-r-l: 6px 40px 6px 6px;  /* a sheet is a sticker: one large corner */
   --sh-r-btn: 40px;
   --sh-line: 3px;
+  --sh-line-strong: 4px;
   --sh-shadow-s: 3px 3px 0 #1e1410;
-  --sh-shadow-m: 6px 6px 0 #1e1410;
-  --sh-shadow-l: 6px 6px 0 #1e1410;
+  --sh-shadow-m: 4px 4px 0 #1e1410;
+  --sh-shadow-l: 7px 7px 0 #1e1410;
   --sh-btn-shadow: 3px 3px 0 #1e1410;
-  --sh-ms: 200ms;
+  --sh-go-shadow: 5px 5px 0 #1e1410;
+  --sh-press: translate(2px, 2px);
+
+  /* ---- motion: the game's glide; a hair of overshoot on a sticker arriving, nowhere else ---- */
+  --sh-ms: 220ms;
   --sh-ease-pop: cubic-bezier(.2, .9, .3, 1.04);
+  --sh-screen-in: sh-bazaar-in;
+  --sh-sheet-in: sh-bazaar-sticker;
+
+  /* ---- the palette for the base drawings this look has not redrawn ---- */
   --sh-art-line: #1e1410;
   --sh-art-line-w: 3;
+  --sh-art-sky: #fff4df;
+  --sh-art-sky-2: #f28fa0;
+  --sh-art-land: #f4b62e;
+  --sh-art-land-2: #de9a12;
+  --sh-art-grass: #1f6b45;
+  --sh-art-leaf: #1f6b45;
+  --sh-art-water: #22306e;
+  --sh-art-sand: #fff4df;
+  --sh-art-road: #22306e;
+  --sh-art-wall: #fff4df;
+  --sh-art-wall-2: #f28fa0;
+  --sh-art-roof: #c2301c;
+  --sh-art-wood: #22306e;
+  --sh-art-wood-2: #1e1410;
+  --sh-art-red: #c2301c;
+  --sh-art-maroon: #7d2234;
+  --sh-art-gold: #f4b62e;
+  --sh-art-brass: #de9a12;
+  --sh-art-indigo: #22306e;
+  --sh-art-blue: #22306e;
+  --sh-art-white: #fff4df;
+  --sh-art-stone: #e9d9b8;
+  --sh-art-dark: #1e1410;
+  --sh-art-shade: rgba(30, 20, 16, .2);
+  --sh-art-light: rgba(255, 244, 223, .45);
 }
+
+/* a screen slides in a little from the right, like a poster laid over the last; a sheet settles like a sticker */
+@keyframes sh-bazaar-in { from { opacity: 0; transform: translateX(1.6%); } to { opacity: 1; transform: none; } }
+@keyframes sh-bazaar-sticker { from { opacity: 0; transform: scale(.96) rotate(-1.2deg); } to { opacity: 1; transform: none; } }
+@keyframes sh-bazaar-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
+
+/* ---- the shared parts ---- */
+[data-theme="bazaar"] .sh-btn { transition: transform var(--sh-ms-fast) var(--sh-ease), box-shadow var(--sh-ms-fast) var(--sh-ease); }
+[data-theme="bazaar"] .sh-btn:active { box-shadow: 1px 1px 0 var(--bz-ink); }
+[data-theme="bazaar"] .sh-btn.bare, [data-theme="bazaar"] .sh-btn.bare:active { box-shadow: none; }
+[data-theme="bazaar"] .sh-btn.grown { border-color: var(--bz-ink); }
+[data-theme="bazaar"] .sh-tile:active { box-shadow: 1px 1px 0 var(--bz-ink); }
+[data-theme="bazaar"] .sh-tile.on { border-color: var(--bz-ink); box-shadow: 0 0 0 var(--sh-line-strong) var(--sh-pick), calc(var(--sh-line-strong) + 3px) calc(var(--sh-line-strong) + 3px) 0 var(--bz-ink); }
+[data-theme="bazaar"] .sh-tab.on { border-color: var(--bz-ink); }
+[data-theme="bazaar"] .sh-head { font-variation-settings: "wdth" 112; text-shadow: .07em .07em 0 var(--bz-rose); }
+/* the idle glow is the paper's white on marigold and indigo; on anything cream it is marigold, or it would not be seen */
+[data-theme="bazaar"] :is(.sh-card, .sh-sheet, .sh-screen.grown, .bz-go, .sh-book-open) { --sh-glow: #f4b62e; }
+/* a heading that is a word of the family's (or its English as a missing line) keeps the word's own look */
+[data-theme="bazaar"] .sh-head .sh-label { text-transform: none; text-shadow: none; letter-spacing: 0; font-variation-settings: normal; }
+[data-theme="bazaar"] .sh-toast { border-radius: 40px; }
+/* the first pocket money: the purse on a sunburst */
+[data-theme="bazaar"] .sh-coins { background: repeating-conic-gradient(from 0deg at 50% 58%, var(--bz-deep) 0 9deg, transparent 9deg 18deg); }
+[data-theme="bazaar"] svg.sh-k-icon .ln { stroke-width: 2.7px !important; }
+/* a painted picture from the game keeps its own look inside an ink edge (on home and the map it is a photo pinned to the poster) */
+[data-theme="bazaar"] .sh-photo { box-shadow: 0 0 0 var(--sh-line) var(--bz-ink); background: var(--bz-cream); }
+[data-theme="bazaar"] .sh-photo.whole { box-shadow: none; background: none; }
+[data-theme="bazaar"] .sh-figure.sh-face { box-shadow: 0 0 0 var(--sh-line) var(--bz-ink); background: var(--bz-rose); }
+[data-theme="bazaar"] .sh-me { box-shadow: 3px 3px 0 var(--bz-ink); }
+[data-theme="bazaar"] .sh-field { border-width: var(--sh-line); }
+[data-theme="bazaar"] .sh-screen.grown .sh-bar { border-bottom-width: var(--sh-line); border-bottom-color: var(--bz-ink); background: var(--bz-rose); }
+[data-theme="bazaar"] .sh-mirror-frame { border-radius: 6px; border: var(--sh-line) solid var(--bz-ink); background: var(--bz-rose); box-shadow: var(--sh-shadow-m); }
+[data-theme="bazaar"] .sh-stamp { border-color: var(--bz-ink); }
+[data-theme="bazaar"] .turn-card { background: var(--bz-marigold); }
+[data-theme="bazaar"] .turn-disc { background: var(--bz-cream); border: var(--sh-line) solid var(--bz-ink); box-shadow: 6px 6px 0 var(--bz-ink); }
+
+/* ---- the start: the door on its sunburst, the name as a sticker on an indigo block ---- */
+[data-theme="bazaar"] .sh-start-side { background: var(--bz-indigo) var(--bz-halftone); border-left: var(--sh-line) solid var(--bz-ink); }
+[data-theme="bazaar"] .sh-btn.sh-start-play { box-shadow: 7px 7px 0 var(--bz-ink); }
+[data-theme="bazaar"] .sh-btn.sh-start-play:active { box-shadow: 2px 2px 0 var(--bz-ink); transform: translate(4px, 4px); }
+[data-theme="bazaar"] .sh-wordmark { padding: .16em .42em .2em; background: var(--bz-cream); border: var(--sh-line) solid var(--bz-ink); border-radius: 6px 40px 6px 6px; box-shadow: 6px 6px 0 var(--bz-ink); rotate: -2deg; font-size: clamp(28px, 4.4vw, 80px); font-variation-settings: "wdth" 96; text-shadow: .045em .045em 0 var(--bz-rose); }
+[data-theme="bazaar"] .sh-screen[data-screen="start"] .sh-grown-btn { color: var(--bz-cream); }
+
+/* ---- the morning door: above the picture the sky goes on in the picture's own colour for that day ---- */
+[data-theme="bazaar"] .sh-screen[data-screen="door"][data-sky="rainy"] .sh-door { background: var(--bz-indigo); }
+
+/* ---- the map: a paper-cut town on a marigold ground (the arrangement: js/shell/themes/bazaar/layouts.js) ---- */
+[data-theme="bazaar"] .bz-map { position: absolute; inset: 0; overflow: hidden; background: var(--bz-marigold); }
+[data-theme="bazaar"] .bz-pic { display: block; width: 100%; height: 100%; overflow: visible; }
+[data-theme="bazaar"] .bz-sky { display: none; position: absolute; left: 0; right: 0; top: 0; height: 34%; }
+/* --bz-s: one sticker's box. Wide of it, the picture's width decides; on a short phone, its height */
+[data-theme="bazaar"] .bz-town { position: absolute; inset: 0; container-type: size; --bz-s: min(16.5cqw, 43cqh); }
+[data-theme="bazaar"] .bz-road { position: absolute; inset: 0; pointer-events: none; }
+[data-theme="bazaar"] .bz-road-edge { stroke: var(--bz-ink); stroke-width: calc(var(--bz-s) * .19); stroke-linecap: round; }
+[data-theme="bazaar"] .bz-road-top { stroke: var(--bz-indigo); stroke-width: calc(var(--bz-s) * .19 - 6px); stroke-linecap: round; }
+[data-theme="bazaar"] .bz-road-mid { stroke: var(--bz-cream); stroke-width: 2.5px; stroke-dasharray: 9 11; }
+[data-theme="bazaar"] .bz-sea { position: absolute; left: 0; bottom: 0; width: calc(var(--bz-s) * 1.3); aspect-ratio: 1; pointer-events: none; }
+[data-theme="bazaar"] .bz-field { position: absolute; right: 0; bottom: 0; width: calc(var(--bz-s) * 1.5); aspect-ratio: 160 / 70; pointer-events: none; }
+[data-theme="bazaar"] .bz-deco { position: absolute; left: calc(var(--x) * 1cqw); top: calc(var(--y) * 1cqh); width: calc(var(--w) * var(--bz-s)); translate: -50% -100%; pointer-events: none; }
+[data-theme="bazaar"] .bz-deco .bz-pic { height: auto; }
+[data-theme="bazaar"] .bz-spot { position: absolute; left: clamp(var(--bz-s) * .5, var(--px) * 1cqw + var(--dx, 0) * var(--bz-s), 100cqw - var(--bz-s) * .5); top: calc(var(--py) * 1cqh + var(--dy, 0) * var(--bz-s)); width: var(--bz-s); height: var(--bz-s); translate: -50% -50%; pointer-events: none; }
+/* a place is tapped on its own box (the drawing's unseen "bz-hit"), not on the whole square it is drawn in, so a neighbour's corner never takes its tap */
+[data-theme="bazaar"] .bz-place { position: relative; display: block; width: 100%; height: 100%; pointer-events: none; }
+[data-theme="bazaar"] .bz-place .bz-hit { pointer-events: all; }
+[data-theme="bazaar"] .bz-place:active { transform: none; }
+[data-theme="bazaar"] .bz-place:active .bz-sticker { transform: var(--sh-press); }
+[data-theme="bazaar"] .bz-sticker { position: absolute; inset: 0; transition: transform var(--sh-ms-fast) var(--sh-ease); }
+[data-theme="bazaar"] .bz-place .sh-badge { right: 4%; top: auto; bottom: 6%; width: 22%; max-width: none; border-radius: 4px; rotate: 4deg; box-shadow: 0 0 0 2px var(--bz-cream), 0 0 0 4.5px var(--bz-ink), 5px 5px 0 2px var(--bz-ink); }
+[data-theme="bazaar"] .bz-place .sh-bell { left: 4%; top: -4%; width: 22%; }
+[data-theme="bazaar"] .bz-extra { position: absolute; pointer-events: none; }
+[data-theme="bazaar"] .bz-extra[data-extra="kite"] { left: 72%; top: -36%; width: 30%; aspect-ratio: 60 / 80; animation: sh-bazaar-drift 4.6s ease-in-out infinite; }
+[data-theme="bazaar"] .bz-extra[data-extra="bicycle"] { left: 4%; bottom: -9%; width: 30%; aspect-ratio: 70 / 50; }
+/* a tall screen: the town keeps to the lower two thirds, under a cut-paper sky; the sea is wider */
+@media (max-aspect-ratio: 3 / 2) {
+  [data-theme="bazaar"] .bz-sky { display: block; }
+  [data-theme="bazaar"] .bz-town { top: 34%; --bz-s: min(17cqw, 44cqh); }
+  [data-theme="bazaar"] .bz-sea { width: calc(var(--bz-s) * 1.5); }
+}
+
+/* ---- home: the poster's three blocks (the arrangement: js/shell/themes/bazaar/layouts.js) ---- */
+[data-theme="bazaar"] .bz-home { position: absolute; inset: 0; display: grid; grid-template-columns: 37fr 26fr 37fr; grid-template-areas: "me go more"; background: var(--bz-ink); gap: var(--sh-line); }
+[data-theme="bazaar"] .bz-block { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+/* the player's block takes the light of the day: marigold with the sun coming up, the sun high, or rose with a moon */
+[data-theme="bazaar"] .bz-me { grid-area: me; background: repeating-conic-gradient(from 0deg at 36% 93%, var(--bz-deep) 0 8deg, transparent 8deg 16deg) var(--bz-marigold); }
+[data-theme="bazaar"] .bz-home[data-light="afternoon"] .bz-me { background: repeating-conic-gradient(from 0deg at 13% 46%, var(--bz-deep) 0 8deg, transparent 8deg 16deg) var(--bz-marigold); }
+[data-theme="bazaar"] .bz-home[data-light="evening"] .bz-me { background: radial-gradient(circle, var(--bz-cream) 0 2.5px, transparent 3px) 12px 8px / 62px 54px var(--bz-rose); }
+[data-theme="bazaar"] .bz-sun { position: absolute; left: 36%; bottom: 7%; width: min(64cqw, 78cqh); aspect-ratio: 2; translate: -50% 0; box-sizing: border-box; border: var(--sh-line) solid var(--bz-ink); border-bottom: 0; border-radius: 999px 999px 0 0; background: var(--bz-red); }
+[data-theme="bazaar"] .bz-home[data-light="afternoon"] .bz-sun { left: 13%; bottom: auto; top: 46%; width: min(22cqw, 26cqh); aspect-ratio: 1; translate: -50% -50%; border-bottom: var(--sh-line) solid var(--bz-ink); border-radius: 50%; }
+[data-theme="bazaar"] .bz-home[data-light="evening"] .bz-sun { display: none; }
+[data-theme="bazaar"] .bz-moon, [data-theme="bazaar"] .bz-hills { display: none; position: absolute; }
+[data-theme="bazaar"] .bz-home[data-light="evening"] .bz-moon { display: block; left: 7%; top: 36%; width: min(17cqw, 20cqh); aspect-ratio: 1; rotate: -12deg; }
+[data-theme="bazaar"] .bz-home[data-light="evening"] .bz-hills { display: block; left: 0; right: 0; bottom: 7%; height: 24%; }
+[data-theme="bazaar"] .bz-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 7%; box-sizing: border-box; background: var(--bz-indigo); border-top: var(--sh-line) solid var(--bz-ink); }
+[data-theme="bazaar"] .bz-figure { position: absolute; left: 36%; bottom: 5%; height: 86%; translate: -50% 0; pointer-events: none; }
+[data-theme="bazaar"] .bz-me { container-type: size; }
+[data-theme="bazaar"] .sh-screen[data-screen="home"] .sh-grown-btn { color: var(--bz-cream); }
+[data-theme="bazaar"] .bz-nani { position: absolute; right: 9%; top: calc(var(--tap) * .45 + 6%); width: min(27%, 40cqh); aspect-ratio: 1; rotate: 3deg; }
+[data-theme="bazaar"] .bz-nani .sh-photo { width: 100%; height: 100%; border-radius: 4px; box-shadow: 0 0 0 5px var(--bz-cream), 0 0 0 8px var(--bz-ink), 9px 9px 0 5px var(--bz-ink); }
+[data-theme="bazaar"] .bz-nani::after { content: ""; position: absolute; left: 50%; top: -9%; width: 13%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: var(--bz-red); border: 2.5px solid var(--bz-ink); }
+/* what pocket money has put in the room: each thing in its own place, the small ones on a ledge under the photo */
+[data-theme="bazaar"] .bz-own { position: absolute; pointer-events: none; }
+[data-theme="bazaar"] .bz-own[data-own="lights"] { left: 20%; top: 1.5%; width: 78%; }
+[data-theme="bazaar"] .bz-own[data-own="rug"] { left: 36%; bottom: 1%; width: 58%; translate: -50% 0; }
+[data-theme="bazaar"] .bz-own[data-own="lamp"] { left: 3%; bottom: 7%; height: 40%; }
+[data-theme="bazaar"] .bz-own[data-own="plant"] { right: 3%; bottom: 7%; height: 30%; }
+[data-theme="bazaar"] .bz-own[data-own="cushions"] { right: 17%; bottom: 7%; height: 15%; }
+[data-theme="bazaar"] .bz-ledge { position: absolute; left: 58%; right: 5%; bottom: 41%; height: 19%; display: flex; align-items: flex-end; justify-content: space-around; pointer-events: none; }
+[data-theme="bazaar"] .bz-ledge::after { content: ""; position: absolute; left: -5%; right: -5%; top: 100%; height: 5px; background: var(--bz-cream); border: var(--sh-line) solid var(--bz-ink); border-radius: 3px; box-shadow: 3px 3px 0 var(--bz-ink); }
+[data-theme="bazaar"] .bz-ledge > .bz-own { position: static; flex: 0 1 auto; min-width: 0; height: 62%; }
+[data-theme="bazaar"] .bz-ledge > .bz-own[data-own="flowers"] { height: 100%; }
+/* the door: a red ticket, the one go */
+[data-theme="bazaar"] .bz-go { grid-area: go; background: var(--bz-cream); display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: calc(var(--g) * .5); padding: calc(var(--g) * 1.2) var(--g) max(var(--safe-b), var(--g)); }
+[data-theme="bazaar"] .bz-door-box { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; container-type: size; }
+[data-theme="bazaar"] .bz-door { height: min(100cqh, 128cqw); aspect-ratio: 150 / 200; rotate: -1.5deg; }
+[data-theme="bazaar"] .bz-door > svg { overflow: visible; }
+/* no day waits: tomorrow's ticket, faded */
+[data-theme="bazaar"] .bz-door.sh-pale-door > svg { opacity: .6; }
+[data-theme="bazaar"] .bz-door .sh-bell { left: 74%; top: -3%; width: 20%; }
+[data-theme="bazaar"] .bz-door-foot { display: flex; align-items: center; gap: var(--g); min-height: calc(var(--t) * 1.1); }
+[data-theme="bazaar"] .bz-door-foot .sh-dots { color: var(--bz-ink); }
+/* the other places to go: stickers on the indigo block, each on its own cream back so its word stays on cream */
+[data-theme="bazaar"] .bz-more { grid-area: more; background: var(--bz-indigo) var(--bz-halftone); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: calc(var(--g) * 1.5); padding: calc(var(--tap) + var(--g) * 1.6) calc(var(--safe-r) + 4px) calc(max(var(--safe-b), var(--g)) + 4px) calc(var(--g) * 1.5); }
+[data-theme="bazaar"] .bz-stick { box-sizing: border-box; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; min-width: 64px; min-height: 64px; padding: calc(var(--g) * .5); background: var(--bz-cream); border: var(--sh-line) solid var(--bz-ink); border-radius: 6px; box-shadow: var(--bz-cut) var(--bz-cut) 0 var(--bz-ink); transition: transform var(--sh-ms-fast) var(--sh-ease), box-shadow var(--sh-ms-fast) var(--sh-ease); }
+[data-theme="bazaar"] .bz-stick:active { box-shadow: 1px 1px 0 var(--bz-ink); }
+[data-theme="bazaar"] .bz-stick:nth-child(4n + 1) { rotate: -2deg; }
+[data-theme="bazaar"] .bz-stick:nth-child(4n + 2) { rotate: 2.5deg; }
+[data-theme="bazaar"] .bz-stick:nth-child(4n + 3) { rotate: 2deg; }
+[data-theme="bazaar"] .bz-stick:nth-child(4n + 4) { rotate: -2.5deg; }
+[data-theme="bazaar"] .bz-stick > .sh-pic { height: 100%; aspect-ratio: 1; max-width: 100%; }
+[data-theme="bazaar"] .bz-stick .sh-label { font-size: var(--t-s); line-height: 1.05; }
+[data-theme="bazaar"] .bz-stick .sh-label .e { font-size: calc(var(--t-s) * .88); }
+/* a tall screen: the player and the ticket above, the stickers in one row on an indigo band beneath */
+@media (max-aspect-ratio: 3 / 2) {
+  [data-theme="bazaar"] .bz-home { grid-template-columns: 56fr 44fr; grid-template-rows: 64fr 36fr; grid-template-areas: "me go" "more more"; }
+  [data-theme="bazaar"] .bz-go { padding-top: calc(var(--tap) + var(--g) * 2); }
+  [data-theme="bazaar"] .sh-screen[data-screen="home"] .sh-grown-btn { color: var(--bz-ink); }
+  [data-theme="bazaar"] .bz-more { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: calc(var(--g) * 2.5) calc(var(--safe-r) + 6px) calc(max(var(--safe-b), var(--g)) + 10px) var(--safe-l); gap: calc(var(--g) * 2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="bazaar"] .bz-extra[data-extra="kite"] { animation: none; }
+}
+[data-theme="bazaar"].sh-still .bz-extra[data-extra="kite"] { animation: none; }

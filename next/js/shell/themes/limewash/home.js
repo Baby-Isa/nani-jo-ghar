@@ -7,7 +7,7 @@
  *   room({ w, h, light, tag, k }) -> the room's wall and floor for a room of any shape (k: how much its bands are grown)
  *   the rest are pictures in the boxes the shell's art list gives them
  */
-import { n, palette, mix, poly, rect, circ, ell, path, line, curve, op, pot, boxed, seat } from "./parts.js";
+import { n, palette, mix, poly, rect, circ, ell, path, line, curve, op, pot, boxed, seat, star } from "./parts.js";
 import { tiny } from "./town.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v == null ? a : v));
@@ -141,7 +141,7 @@ export const scenes = {
     if (o.bicycle) s += seat(bicycle(K.maroon.b, K), 352, 250, 1.5);
     else s += ell(364, 322, 16, 3.4, "#4B3317", op(0.14)) + seat(pot(0, 0, 9, K, K.maroon), 362, 320);
     if (o.kite) s += seat(kite(K), 22, 216, 1.25);
-    return boxed(520, 360, s);
+    return s;
   },
 
   /** The morning door: the house from the street on the day's sky, the door open on the hall where she stands. */
@@ -164,7 +164,7 @@ export const scenes = {
     s += seat(streetWindow(0, 0, 40, 62, K), 520, 62, 1) + lantern(318, 104, 1.1, K);
     s += stableDoor(336, 250, 158, 222, paint, K, { open, tag: "scene-door" });
     s += seat(bigPot(0, 0, 0.82, K), 290, 250) + seat(pot(0, 0, 8, K, K.marigold), 540, 250);
-    return boxed(950, 290, s);
+    return s;
   },
 
   /** The door at home, from inside the room: the day's sky and the garden through it, the leaf swung back as the day opens. */
@@ -179,6 +179,18 @@ export const scenes = {
     out += rect(0, h * 0.6, w, h * 0.4, eve ? "#8A8496" : K.lime.b) + rect(0, h * 0.59, w, 3.4, eve ? "#A39DAC" : K.lime.l) + ell(88, h * 0.6, 20, 8, eve ? "#3D4A52" : K.leafDeep.b) + ell(18, h * 0.61, 14, 6, eve ? "#3D4A52" : K.leaf.b);
     let s = ell(75, 197, 70, 4.6, "#4B3317", op(0.12)) + stableDoor(19, 196, w, h, paint, K, { open, through: out, tag: `home-door-${eve ? "eve" : o.sky || "sunny"}` });
     return s;
+  },
+
+  /**
+   * The top of the front door by itself, shut: the leaf the page sets over the morning door's open top and swings
+   * back as she comes. It is the same two panelled leaves under the same arch, stretched to the page's box
+   * (where it sits on the door's picture is the style sheet's: --sh-door-leaf-x and its three fellows).
+   */
+  "door.leaf"(o = {}) {
+    const K = palette();
+    const c = K[o.paint] || K.sage;
+    const panel = (px) => rect(px, 44, 50, 70, c.s, 22) + rect(px + 1.8, 46, 48.2, 68, c.l, 21) + rect(px + 1.8, 46, 46, 65.6, c.b, 20);
+    return path("M0 128 V80.6 A96 80.6 0 0 1 192 80.6 V128z", c.b) + panel(22) + panel(120) + rect(95, 0, 2, 128, c.d);
   },
 
   /** The mirror: tall, on its own feet, arched like the door, a brass edge inside the walnut. */
@@ -297,6 +309,14 @@ export function room({ w = 950, h = 290, light = "morning", tag = "wide", k = 1,
     s += rect(wx - 16 * k, wy + wh + 4 * k, ww + 32 * k, 8 * k, eve ? "#E9DCC0" : K.white.b, 2 * k) + rect(wx - 16 * k, wy + wh + 12 * k, ww + 32 * k, 4 * k, eve ? "#A8926F" : K.wall.s, 2 * k);
     s += seat(pot(0, 0, 9 * k, K, K.maroon), wx + ww * 0.2, wy + wh + 4 * k);
   }
+  if (outlook && rail > 440 * k) {
+    // a very tall wall (an open folding phone, a tablet): three brass plates hung in a rising line, and a lamp on its cord
+    const brass = eve ? { l: "#D9B466", b: "#B88A2E", s: "#8F6A1E" } : K.brass;
+    for (const [px, py, pr] of [[0.6, 0.3, 24], [0.675, 0.2, 31], [0.76, 0.27, 21]]) s += circ(w * px + 2 * k, rail * py + 3 * k, pr * k, "#4B3317", op(0.12)) + circ(w * px, rail * py, pr * k, brass.b) + circ(w * px, rail * py, pr * k * 0.8, brass.l) + circ(w * px, rail * py, pr * k * 0.56, brass.b) + star(w * px, rail * py, pr * k * 0.4, brass.s);
+    const [lx, ly] = [w * 0.9, rail * 0.3];
+    s += rect(lx - 0.8 * k, 16 * k, 1.6 * k, ly - 16 * k, K.walnutDark.b) + (eve ? circ(lx, ly + 16 * k, 70 * k, "#FFE9B0", op(0.22)) + circ(lx, ly + 16 * k, 40 * k, "#FFE9B0", op(0.3)) : "");
+    s += path(`M${n(lx - 24 * k)} ${n(ly + 22 * k)} q${n(4 * k)} ${n(-26 * k)} ${n(24 * k)} ${n(-26 * k)} q${n(20 * k)} 0 ${n(24 * k)} ${n(26 * k)}z`, brass.b) + path(`M${n(lx)} ${n(ly - 4 * k)} q${n(20 * k)} 0 ${n(24 * k)} ${n(26 * k)} h${n(-24 * k)}z`, brass.s) + rect(lx - 26 * k, ly + 20 * k, 52 * k, 4 * k, brass.l, 2 * k) + circ(lx, ly + 27 * k, 5 * k, eve ? "#FFF3CF" : K.card.b);
+  }
   // the panelling: a pale rail, sage boards, a deeper skirting
   const sage = eve ? { l: mix(K.sage.l, "#6B5E55", 0.25), b: mix(K.sage.b, "#4B3317", 0.22), s: mix(K.sage.s, "#4B3317", 0.25) } : K.sage;
   s += rect(0, rail, w, floor - rail, sage.b) + rect(0, rail, w, 6 * k, eve ? "#E9DCC0" : K.white.b) + rect(0, rail + 6 * k, w, 2.4 * k, sage.s);
@@ -317,6 +337,6 @@ export function room({ w = 950, h = 290, light = "morning", tag = "wide", k = 1,
   }
   if (!eve) s += poly([[w * 0.02, floor], [w * 0.02 + 250 * k, floor], [w * 0.02 + 250 * k - 30 * k, h], [w * 0.02 - 30 * k, h]], "#FFF6DC", op(0.16));
   if (eve) s += rect(0, 0, w, h, "#2B3350", 0, op(0.1));
-  return boxed(w, h, s);
+  return s;
 }
 

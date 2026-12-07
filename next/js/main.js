@@ -70,15 +70,13 @@ async function start() {
   };
 
   let last = null; // the round before's lifetime, ended as the next starts
-  let running = null; // the round now and its runner
   /**
    * Home (data/kit.json home.address): the round's lifetime ends first, so nothing it started runs on, says or sounds (its
    * scenes' voices stop with it, its sounds' loops with the bag's), and the page goes, telling home which game came back,
    * at which level, for which player, and how it ended: "round" (a round was finished first, and kept as it ended) or
-   * "left" (part-way: its words so far are kept, and nothing a finished round alone earns; Zafar, 7 Dec).
+   * "left" (part-way: nothing of that round is kept, and it starts again when the child comes back; Zafar, 7 Dec).
    */
   function leave(ended) {
-    if (ended === "left" && running && !running.round.lab && running.run.tree().phase !== "ended") saveRound(progress, running.run.sofar(), kit.ladder, { left: true });
     if (last) last.end();
     const back = new URLSearchParams({ back: id, level: String(level), player: progress.id, ended });
     location.assign(`${kit.home.address}?${back}`);
@@ -109,7 +107,6 @@ async function start() {
         else if (ended.choice === "leave") leave("round");
       },
     });
-    running = { run, round };
     globalThis.njg = { run, stage, say, scenes, frame }; // for the checks, which play the page as a child would and read where it is
     // (behind the turn card the stage is held, so no time passes and nothing boils over)
     roundLife.onTick((ms) => !stage.held() && run.send({ type: "time", ms }));

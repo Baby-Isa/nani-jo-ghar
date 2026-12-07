@@ -17,7 +17,8 @@
  *        .sh-card, .sh-tile (.on, .pale), .sh-chip, .sh-sheet, .sh-toast, .sh-label (.k Kutchi, .e English, .gap a
  *        missing line), .sh-glow, .sh-hand, .sh-figure. It may bring its own @keyframes (named sh-<id>-...) and name
  *        them in --sh-screen-in and --sh-sheet-in. Every theme's file is on the page at once, so a rule that does not
- *        start [data-theme="<id>"] would leak into the others: never write one.
+ *        start [data-theme="<id>"] would leak into the others: never write one. Every theme's sheet comes after the
+ *        shell's own, so a theme's rule wins a tie with it.
  *        Never restyled: the Kutchi card (.sh-word: cream, the word face, the maroon word, the kit's round speaker)
  *        and the game's painted art. Fonts: only the faces in the repository's fonts folder; nothing is fetched from another site.
  *
@@ -27,7 +28,8 @@
  *            a theme can never change a picture's size or shape on the page); o is what the shell hands that id (the
  *            list's "takes"); tools.base(o) is the base drawing's own markup, to draw over or under; tools.ink(name)
  *            gives a palette colour as a paint. An id left out is the base drawing, recoloured by the theme's
- *            --sh-art-* palette.
+ *            --sh-art-* palette. The outline variables reach only the base drawings' own shapes: a theme's own
+ *            strokes are its own.
  *        character: { shade, blush, line, lineColour, around, shadow }    how the player's figure is rendered
  *            (js/shell/art/figure.js says what each does); its shapes and pieces are data and never a theme's.
  *        layouts: { home(model, tools) => markup, map(model, tools) => markup }    the theme's own arrangement of the

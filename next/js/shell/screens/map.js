@@ -11,6 +11,7 @@ import { dots, coinsInto } from "../parts.js";
 import { mapState } from "../home.rules.js";
 import { mark, times } from "../store.rules.js";
 import { playable } from "../unlocks.rules.js";
+import { colours, whole } from "../character.rules.js";
 
 /** The default arrangement: each place set down at its own spot on the town's ground. */
 function town(m, tools) {
@@ -35,10 +36,12 @@ export function map({ el, life, params }, app) {
   }));
   const model = {
     ground: draw("map.ground"),
+    // the colour the player has painted Nani's front door, so an arrangement that redraws a place can use it
+    paint: me.paint || null,
     places,
     road: data.places.map.road,
     sea: data.places.map.sea,
-    extras: [owns("kite") && { id: "kite", picture: draw("map.kite") }, owns("bicycle") && { id: "bicycle", picture: draw("map.bicycle", { colour: me.paint }) }].filter(Boolean),
+    extras: [owns("kite") && { id: "kite", picture: draw("map.kite") }, owns("bicycle") && { id: "bicycle", picture: draw("map.bicycle", { colour: colours(whole(me.look, data.wardrobe), "top", data.wardrobe, data.figure).main }) }].filter(Boolean),
   };
   const byId = new Map(places.map((p) => [p.id, p]));
   const tools = {

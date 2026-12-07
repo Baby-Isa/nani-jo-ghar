@@ -76,6 +76,9 @@ export const scenes = {
     );
   },
 
+  // (the leaf that swings open, by itself: the page sets it over the doorway and opens it)
+  "door.leaf": (o = {}) => leaf(0, 0, 192, 128, o.paint || "grass"),
+
   "page.door": () => sky(0, 0, 360, 210, "sunny") + rect(0, 168, 360, 42, "land") + rect(90, 20, 180, 160, "wall") + rect(128, 46, 104, 134, "white", 5) + rect(136, 54, 88, 126, "wood-2") + rect(136, 54, 18, 126, "grass") + potPlant(108, 140, 0.6) + rect(80, 176, 200, 8, "wall-2", 2),
   "page.chai-things": () => rect(0, 0, 360, 210, "wall") + sun("M0 0H170L60 150H0Z") + rect(0, 60, 360, 8, "wood") + rect(0, 150, 360, 60, "white") + soft(rect(0, 150, 360, 6, "shade")) + rect(30, 28, 22, 32, "grass", 3) + rect(60, 22, 26, 38, "roof", 3) + rect(96, 30, 20, 30, "gold", 3) + rect(260, 26, 24, 34, "indigo", 3) + rect(294, 32, 20, 28, "white", 3) + path("M236 150V118H300V150Z", "stone") + rect(298, 122, 22, 6, "wood", 2) + line("M254 108q-5-7 0-14M276 108q-5-7 0-14", "white", 4),
   "page.serve": () => rect(0, 0, 360, 210, "wall") + sun("M0 0H190L70 170H0Z") + rect(0, 154, 360, 56, "white") + soft(rect(0, 154, 360, 6, "shade")) + oval(180, 164, 96, 14, "brass") + soft(oval(180, 161, 84, 9, "light")) + [128, 168, 208].map((x) => path(`M${x} 112H${x + 26}L${x + 22} 158H${x + 4}Z`, "white") + path(`M${x + 2} 124H${x + 24}L${x + 22} 158H${x + 4}Z`, "roof")).join("") + line("M141 100q-5-7 0-14M181 100q-5-7 0-14M221 100q-5-7 0-14", "white", 4),

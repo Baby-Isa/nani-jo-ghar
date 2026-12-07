@@ -16,7 +16,7 @@ export function name({ el, life, params }, app) {
   el.classList.add("grown");
   el.innerHTML = `${app.bar({ back: !next, title: "A name for this player" })}
     <div class="sh-body sh-name">
-      <div class="sh-name-book"><span class="sh-pic">${app.draw("book.cover", { n: 1 })}</span><span class="sh-book-face">${app.face(me.look)}</span></div>
+      <div class="sh-name-book"><span class="sh-pic">${app.draw("book.cover", { n: 1, picture: app.data.days.days[0].place })}</span><span class="sh-book-face">${app.face(me.look)}</span></div>
       <div class="sh-name-form">
         <label class="sh-soft" for="sh-name-field">A grown-up types it. ${K.players.nameMost} letters at most. It stays on this device.</label>
         <input id="sh-name-field" class="sh-field" type="text" maxlength="${K.players.nameMost}" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(me.name)}">

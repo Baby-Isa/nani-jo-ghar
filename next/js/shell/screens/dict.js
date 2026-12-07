@@ -24,7 +24,7 @@ export function dict({ el, life, params }, app) {
   const thumb = (w) => app.photo(w.art, "whole") || (w.topic && draw.has(`topic.${w.topic}`) ? app.icon(`topic.${w.topic}`, "faint") : "");
   const row = (id) => {
     const w = index.byId.get(id);
-    const line = app.real({ word: id });
+    const line = app.dict.line(id);
     if (!line) return "";
     return `<div class="sh-word sh-row" data-act="open" data-arg="${esc(id)}"><span class="sh-row-pic">${thumb(w)}</span>${app.label(line, w.english)}${voice.button(line, "small")}</div>`;
   };

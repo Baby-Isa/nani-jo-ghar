@@ -36,8 +36,6 @@
  *   run.start() -> events, run.send(move) -> events: what the move made, and what a scene opened by it (inside that call,
  *       as with no pictures to wait for, the robot's way) opens with; a scene that opens later is told only to its view
  *   run.tree() -> { round, at, scene, state, phase }   run.settled()
- *   run.sofar() -> the round as it stands if it were left now: the scene now's own leave (its rules', pure) applied to it,
- *       nothing changed (a round left part-way: what it has touched so far, its words to keep)
  */
 import { chanceFrom } from "./round.js";
 
@@ -213,9 +211,5 @@ export function createRunner({ scenes, round, views = true, load = null, life = 
     send,
     tree: () => tree,
     settled: () => moving,
-    sofar() {
-      const r = tree.phase !== "idle" && tree.phase !== "leaving" && tree.phase !== "ended" ? scenes[tree.at].rules : null;
-      return r && typeof r.leave === "function" ? { ...r.leave(tree.round, tree.state) } : tree.round;
-    },
   };
 }

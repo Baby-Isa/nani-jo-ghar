@@ -3,21 +3,26 @@
  * It is derived, read-only, from the language data that ships (the lexicon, the clips' index and the recordings' list):
  * nothing is copied into the shell's own data but which word belongs to which word book and which has a picture.
  *
- * Only a word whose entry is confirmed and has Kutchi is in the dictionary: a draft, and every entry still to record,
- * is left out, and joins by itself the day it is confirmed. This file reads ids, English and what is recorded; it never
+ * Two kinds of word are in the dictionary. A word whose entry is confirmed and has Kutchi, with everything the family
+ * has given for it. And a word a built game teaches (Zafar's lead, 7 Dec: a word the evening book has just shown must not
+ * be "not in the word book"): the game already shows that word to the child, so it is here as the game shows it, with
+ * only what the game itself shows (the word, its picture, its recording) and no sentence. Every other draft, and every
+ * entry still to record, is left out, and joins by itself the day it is confirmed. This file reads ids, English and what is recorded; it never
  * reads a word's Kutchi out of the lexicon onto a screen. The Kutchi a screen shows, and the Kutchi a search matches,
  * is the engine's own form, asked for through the one language door and handed in here as text by id.
  *
- *   indexOf({ lexicon, clips, audio, wordArt, book }) -> index
- *       lexicon, clips, audio: the shipped language data; wordArt: the kit's word pictures; book: data/shell/dictionary.json
- *       index.words: [{ id, pos, english, glosses, plural, topic, art, sentences, recorded, voice }]
+ *   indexOf({ lexicon, clips, audio, wordArt, book, taught? }) -> index
+ *       lexicon, clips, audio: the shipped language data; wordArt: the kit's word pictures; book: data/shell/dictionary.json;
+ *       taught: the words the built games teach, by any of their names (from the games' own settings)
+ *       index.words: [{ id, pos, english, glosses, plural, topic, art, sentences, recorded, voice, taught }]
+ *           taught: true for a word that is here because a game teaches it, not because it is confirmed
  *           english: the meaning, tidied; glosses: each of its meanings by itself; plural: its English for more than
  *           one; topic: its word book, or null;
  *           art: its picture's id on the game's art list, or null; sentences: the confirmed phrases that use it,
  *           shortest first (the screen shows the first the engine builds whole);
  *           recorded: a checked family recording says it; voice: whose ("mum" before any other)
  *       index.byId: Map      index.topics: { [topic]: [ids] } for the topics with enough words to show
- *       index.counts: { words, picture, sentence, recorded, mum, inTopics }
+ *       index.counts: { words, confirmed, taught, picture, sentence, recorded, mum, inTopics }
  *   idOf(index, name) -> a word's id by any of its names (the game's own names for words too), or null
  *   keyOf(text) -> its sound key: lower case, marks removed, doubled vowels made single, one space between words
  *   search(index, query, kutchi, K) -> { hits, near }      kutchi: Map id -> the engine's text; K: shell.json search
@@ -40,12 +45,16 @@ export function keyOf(text) {
     .trim();
 }
 
-export function indexOf({ lexicon, clips, audio, wordArt = {}, book }) {
+export function indexOf({ lexicon, clips, audio, wordArt = {}, book, taught = [] }) {
   const entries = lexicon.entries;
   const names = new Map(); // any name of an entry -> its id
   for (const e of entries) for (const n of [e.id].concat(e.aliases || [])) if (!names.has(n)) names.set(n, e.id);
-  const confirmed = entries.filter((e) => e.pos !== "Phrase" && e.status === "confirmed" && e.lemma);
-  const mine = new Set(confirmed.map((e) => e.id));
+  const games = new Set(taught.map((n) => names.get(n)));
+  const isConfirmed = (e) => e.status === "confirmed";
+  const listed = entries.filter((e) => e.pos !== "Phrase" && e.lemma && (isConfirmed(e) || games.has(e.id)));
+  const confirmed = listed.filter(isConfirmed);
+  const mine = new Set(listed.map((e) => e.id));
+  const sure = new Set(confirmed.map((e) => e.id));
 
   // what a checked family recording says: by the clips' index, and by a recording whose words are the word itself
   const takes = new Map(audio.filter((a) => a && a.file && OK.has(a.checked)).map((a) => [a.id, a]));
@@ -54,19 +63,19 @@ export function indexOf({ lexicon, clips, audio, wordArt = {}, book }) {
   for (const c of clips.clips || []) if (c.lex && takes.has(c.clip)) heard(c.lex, takes.get(c.clip).speaker);
   const byText = new Map();
   for (const a of takes.values()) byText.set(keyOf(a.kutchi), (byText.get(keyOf(a.kutchi)) || []).concat(a.speaker));
-  for (const e of confirmed) for (const who of byText.get(keyOf(e.lemma)) || []) heard(e.id, who);
+  for (const e of listed) for (const who of byText.get(keyOf(e.lemma)) || []) heard(e.id, who);
 
   // the confirmed phrases that use the word, the shortest first
   const sentences = new Map();
   for (const p of entries.filter((e) => e.pos === "Phrase" && e.status === "confirmed" && Array.isArray(e.parts)).sort((a, b) => a.parts.length - b.parts.length))
-    for (const lex of new Set(p.parts.map((part) => part.lex).filter((lex) => mine.has(lex)))) (sentences.get(lex) || sentences.set(lex, []).get(lex)).push(p.id);
+    for (const lex of new Set(p.parts.map((part) => part.lex).filter((lex) => sure.has(lex)))) (sentences.get(lex) || sentences.set(lex, []).get(lex)).push(p.id);
 
   const topicOf = new Map();
   for (const [topic, list] of Object.entries(book.topics)) for (const n of list) if (mine.has(names.get(n)) && !topicOf.has(names.get(n))) topicOf.set(names.get(n), topic);
   const art = new Map(Object.entries(book.pictures || {}).map(([n, ref]) => [names.get(n), ref]));
   for (const [n, w] of Object.entries(wordArt)) if (w && w.art && names.has(n)) art.set(names.get(n), w.art);
 
-  const words = confirmed.map((e) => {
+  const words = listed.map((e) => {
     const english = tidy(e.gloss);
     const who = voices.get(e.id);
     return {
@@ -80,6 +89,7 @@ export function indexOf({ lexicon, clips, audio, wordArt = {}, book }) {
       sentences: sentences.get(e.id) || [],
       recorded: !!who,
       voice: who ? (who.has("mum") ? "mum" : [...who][0]) : null,
+      taught: !sure.has(e.id),
     };
   });
   const byId = new Map(words.map((w) => [w.id, w]));
@@ -96,7 +106,7 @@ export function indexOf({ lexicon, clips, audio, wordArt = {}, book }) {
     byId,
     names,
     topics,
-    counts: { words: words.length, picture: count((w) => w.art), sentence: count((w) => w.sentences.length), recorded: count((w) => w.recorded), mum: count((w) => w.voice === "mum"), inTopics: count((w) => w.topic) },
+    counts: { words: words.length, confirmed: confirmed.length, taught: words.length - confirmed.length, picture: count((w) => w.art), sentence: count((w) => w.sentences.length), recorded: count((w) => w.recorded), mum: count((w) => w.voice === "mum"), inTopics: count((w) => w.topic) },
   };
 }
 

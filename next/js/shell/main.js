@@ -85,6 +85,8 @@ async function start() {
   // upright, a phone shows only the turn card: the voice waits behind it
   frame.onResize(() => voice && voice.hold(frame.upright()));
   listen(page, document, "contextmenu", (ev) => ev.preventDefault());
+  // one of the game's painted pictures that will not load (its file is not here) goes, frame and all: never a broken image
+  listen(page, host, "error", (ev) => ev.target.closest && ev.target.closest(".sh-photo") && ev.target.closest(".sh-photo").remove(), true);
 
   await fonts(kit.frame);
   const back = readBack(location.search);
@@ -94,6 +96,13 @@ async function start() {
     history.replaceState(null, "", location.pathname);
     await app.ready;
     return comeBack(app, back);
+  }
+  // a returning single player goes straight home: the first tap there lets sound play just as the start's tap would
+  // (the kit's sounds and the voice player both wake on any tap, and home says nothing before one). Only when the
+  // words are in soon enough: otherwise the start shows, and its button waits for them
+  if (store.now().players.length === 1) {
+    const soon = await Promise.race([app.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), K.timing.startWaitMs))]);
+    if (soon) return router.start("home");
   }
   router.start("start");
 }

@@ -15,8 +15,9 @@ export function sheet({ el, life }, app) {
   const tile = (id) => `<figure class="sh-sheet-tile ${draw.box(id)[0] > 400 ? "wide" : ""}"><span class="sh-pic" style="aspect-ratio:${draw.box(id).join("/")}">${draw(id, given[id] || {})}</span><figcaption>${esc(id)}</figcaption></figure>`;
   const ids = draw.ids().filter((id) => draw.has(id));
   el.classList.add("grown");
-  el.innerHTML = `${app.bar({ title: "Every picture, in this look", right: app.themes.list.map((t) => button({ act: "look", arg: t.id, label: esc(t.name), cls: t.id === app.themes.now() ? "grown" : "" })).join("") })}
+  el.innerHTML = `${app.bar({ title: "Every picture" })}
     <div class="sh-body sh-scroll sh-sheet-page">
+      <div class="sh-sheet-looks">${app.themes.list.map((t) => button({ act: "look", arg: t.id, label: esc(t.name), cls: t.id === app.themes.now() ? "grown" : "" })).join("")}</div>
       <h2>The figure, in the twelve ready-made looks, then the three builds</h2>
       <div class="sh-sheet-row figures">${looks.map((look) => app.figure(look)).join("")}${["small", "mid", "tall"].map((b) => app.figure({ ...looks[3], build: b, extra: "A01" })).join("")}${app.face(looks[1])}${app.face(looks[9])}</div>
       <h2>Every piece and every hair</h2>

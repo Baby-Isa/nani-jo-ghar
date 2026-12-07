@@ -47,7 +47,8 @@ function wordFor(text, index, kinds, drop) {
   const words = text.split(" ").filter((w, i, all) => !(drop.includes(w) && all.length > 1));
   const key = words.join(" ");
   if (!key) return null;
-  const hit = index.words.find((w) => (!kinds || kinds.includes(w.pos)) && (w.glosses.some((g) => englishKey(g) === key) || englishKey(w.plural) === key));
+  // (confirmed words alone: a word that is in the dictionary only because a game teaches it is never built into a line)
+  const hit = index.words.find((w) => !w.taught && (!kinds || kinds.includes(w.pos)) && (w.glosses.some((g) => englishKey(g) === key) || englishKey(w.plural) === key));
   return hit ? hit.id : null;
 }
 

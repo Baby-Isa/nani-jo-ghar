@@ -33,7 +33,7 @@ export function door({ el, life, params }, app) {
       <div class="sh-door-stage">
         <div class="sh-door-pic">${app.draw("door.scene", { sky: day ? day.sky : "sunny", open: 1, paint: me && me.paint })}</div>
         <div class="sh-door-nani">${app.photo(K.photos.naniDoor, "whole")}</div>
-        <div class="sh-door-leaf"></div>
+        <div class="sh-door-leaf sh-pic">${app.draw("door.leaf", { paint: me && me.paint })}</div>
         ${me ? `<div class="sh-door-me">${app.figure(me.look)}</div>` : ""}
         ${day ? `<div class="sh-door-thought" hidden>${app.draw("door.thought")}<div class="sh-door-place">${thought}</div></div>` : ""}
       </div>

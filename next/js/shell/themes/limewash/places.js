@@ -48,7 +48,8 @@ export const places = {
     const [x, y, w, h, d] = [-42, 50, 76, 80, 34];
     const top = y - h;
     const up = (dd) => top - dd * DY; // a spot on the roof, dd back from the front
-    let s = shadow(x + w / 2 + 14, y + 1.5, w * 0.7, 8, K);
+    // (o.yard: on the town's picture, the paved yard it shares with its kitchen, this wide)
+    let s = (o.yard ? plane(x - 6, y + 12, o.yard, 0, 34, K.road.l, op(0.9)) : "") + shadow(x + w / 2 + 14, y + 1.5, w * 0.7, 8, K);
     s += block(x, y, w, h, d, W) + flatRoof(x, top, w, d, W);
     // the stair's hut and the washing line on the roof
     s += block(x + 7 + 15 * DX, up(15), 17, 11, 12, W) + rect(x + 12 + 15 * DX, up(15) - 8, 5, 8, K.walnut.b, 0.6);

@@ -5,6 +5,7 @@
  * on the shelf by colour before anything else.
  */
 import { n, palette, mix, poly, rect, circ, ell, path, line, curve, op, star, seat, boxed, awning } from "./parts.js";
+import { placeIn } from "./places.js";
 import { DAY, scenes, bigPot, kite } from "./home.js";
 import { tea, tray, jar, wisp, under, coin } from "./things.js";
 
@@ -42,15 +43,16 @@ function finish(style, x, y, w, h, c, K) {
 }
 
 export const books = {
-  /** A day book's cover: the day's colour, a cream window edged in brass (the page sets the player's own face in it), the day's number as dots. */
+  /** A day book's cover: the day's colour; a cream window edged in brass (the page sets the player's own face in it); the day's number as dots; the place the day went to, small, in a round of its own. */
   "book.cover"(o = {}) {
     const K = palette();
     const c = DAY(o.n || 1, K);
+    const where = ["house", "kitchen", "stall", "library", "clinic", "bazaar", "farm", "school"].includes(o.picture) ? o.picture : null;
     return (
       rect(5, 6, 112, 152, "#4B3317", 7, op(0.16)) + rect(2, 2, 112, 152, c.b, 6) + finish(o.style, 16, 2, 98, 152, c, K) + rect(2, 2, 13, 152, c.s, 5) + rect(14, 2, 1.6, 152, c.l) + rect(110, 2, 4, 152, c.s, 2, op(0.6)) +
       // the window: a brass edge, cream inside
       path("M26 86 V44 a39 34 0 0 1 78 0 V86z", K.brass.b) + path("M28.4 83.6 V44 a36.6 31.6 0 0 1 73.2 0 V83.6z", K.card.b) +
-      rect(26, 96, 78, 1.6, c.l) + dots(65, 114, o.n || 1, 3.4, K) + rect(26, 136, 78, 1.6, c.l)
+      dots(65, 95, o.n || 1, 3, K, 9) + (where ? circ(65, 127, 23.4, K.brass.b) + circ(65, 127, 21.6, K.sagePale.b) + seat(placeIn(200, where, { map: true }), 44.4, where === "house" ? 105 : 104, 0.206) : rect(26, 112, 78, 1.6, c.l) + rect(26, 136, 78, 1.6, c.l))
     );
   },
 
@@ -104,7 +106,7 @@ export const books = {
     s += wisp(104, 92, 0.9) + wisp(118, 88, 0.9) + rect(92, 96, 40, 25, K.steel.b, 5) + rect(114, 96, 18, 25, K.steel.s, 5) + rect(106, 96, 12, 25, K.steel.b) + rect(95, 99, 3, 17, "#FFFFFF", 1.5, op(0.6)) + rect(90, 93.6, 44, 4.6, K.steel.d, 2.3) + rect(132, 98, 22, 5, K.walnut.b, 2.5);
     s += poly([[218, 128], [218, 96], [227, 86], [240, 86], [240, 128]], K.white.b) + poly([[240, 86], [246, 94], [246, 128], [240, 128]], K.stone.b) + poly([[218, 96], [227, 86], [240, 86], [240, 96]], "#9CC3DA") + poly([[240, 86], [246, 94], [240, 96]], "#7DA9C4") + rect(228, 82.6, 8, 4, K.white.l, 1.6);
     s += under(288, 129, 16, 2.4, 0.12) + tea(288, 128, 1.15, K);
-    return boxed(360, 210, s);
+    return s;
   },
 
   /** The third page: the tray of tea, carried over. */
@@ -115,7 +117,7 @@ export const books = {
     s += rect(0, 110, 360, 100, K.marble.b) + rect(0, 110, 360, 5, K.white.l) + curve("M20 150 q60 -14 130 4 M200 190 q60 -12 150 2 M250 132 q40 -6 90 4", K.stone.b, 1, op(0.6));
     s += under(182, 176, 118, 9, 0.16) + seat(tray(0, 0, 150, K), 60, 164, 1.6);
     s += [118, 180, 242].map((x) => wisp(x, 86, 1.3) + tea(x, 164, 2.3, K)).join("");
-    return boxed(360, 210, s);
+    return s;
   },
 
   /** The corner stall seen close, for the shop: its awning, its shelves of things, its keeper behind the counter. */
@@ -139,6 +141,6 @@ export const books = {
     // the posts and the awning across the top
     s += rect(26, 60, 9, 230, K.walnut.b) + rect(31, 60, 4, 230, K.walnut.s) + rect(265, 60, 9, 230, K.walnut.b) + rect(270, 60, 4, 230, K.walnut.s);
     s += seat(awning(0, 0, 100, 16, 9, [K.maroon, K.card], K, 8), 6, 70, 2.9) + rect(0, 74, 300, 8, "#4B3317", 0, op(0.1));
-    return boxed(300, 290, s);
+    return s;
   },
 };

@@ -9,7 +9,7 @@
  * looks wrong. The sizes and places of everything are in css/shell/themes/limewash.css.
  */
 import { room } from "./home.js";
-import { ground, UNIT } from "./town.js";
+import { townOnce, UNIT } from "./town.js";
 
 /** The three shapes: the picture's own width and height; top = the share of a town's height given to sky; k = how much a room's bands are grown; deep = how much of its floor is seen. */
 const SHAPES = { wide: { w: 950, h: 290, top: 0, k: 1, deep: 40 }, mid: { w: 1280, h: 665, top: 0.14, k: 1.5, deep: 52 }, tall: { w: 880, h: 740, top: 0.25, k: 1.1, deep: 150 } };
@@ -48,8 +48,10 @@ export function home(m, tools) {
   };
   // the mirror and the player's own figure beside it are one thing to tap: both mean "what I wear"
   s += thing("mirror", `<span class="lw-figure">${m.figure || ""}</span>`);
-  // (the story's bell comes with the door's own picture while a day is open; the style sheet hangs it over the lintel)
-  s += thing("door", (m.dots ? `<span class="lw-dots">${m.dots}</span>` : "") + (m.nani ? `<span class="lw-who">${m.nani}</span>` : ""));
+  // The story's bell hangs over the door's lintel while a day is open. With no day waiting the door is NOT drawn
+  // pale here (the model says pale, the button carries sh-pale-door): the door is the room's one big handsome thing,
+  // a ghost of it in the middle of the wall looked wrong, and the missing bell and dots already say nothing waits.
+  s += thing("door", (m.bell || "") + (m.dots ? `<span class="lw-dots">${m.dots}</span>` : "") + (m.nani ? `<span class="lw-who">${m.nani}</span>` : ""));
   s += thing("map", "") + thing("shelf", "") + thing("words", "");
   return s + "</div>";
 }
@@ -58,14 +60,15 @@ export function map(m, tools) {
   const places = m.places || [];
   const at = Object.fromEntries(places.map((p) => [p.id, p]));
   let s = `<div class="lw-town">`;
-  for (const shape of Object.keys(SHAPES)) s += back(shape, ground({ w: SHAPES[shape].w, h: SHAPES[shape].h, top: SHAPES[shape].top, places, road: m.road || undefined, tag: shape }));
+  s += townOnce({ places, road: m.road || undefined });
   // the kitchen's porch reaches back to the house, however far apart the two are set
   const link = at.house && at.kitchen ? Math.max(0, (at.kitchen.x - at.house.x) / UNIT - 75) : 0;
   for (const p of places.slice().sort((a, b) => a.y - b.y)) {
-    // an open place is the picture the shell hands over (it carries the player's own door colour). A place not yet
-    // open is drawn again in its own pale paints (never a padlock), and the kitchen with its porch at the right length.
-    const again = tools.draw && (!p.open || p.id === "kitchen");
-    const picture = again ? tools.draw(`place.${p.id}`, { map: true, pale: !p.open, link: p.id === "kitchen" ? link : 0 }) : p.picture;
+    // an open place is the picture the shell hands over. A place not yet open is drawn again in its own pale paints
+    // (never a padlock); the kitchen with its porch at the right length; the house with the yard the two share and
+    // its door in the colour the player has painted it.
+    const again = tools.draw && (!p.open || p.id === "kitchen" || p.id === "house");
+    const picture = again ? tools.draw(`place.${p.id}`, { map: true, pale: !p.open, paint: m.paint, link: p.id === "kitchen" ? link : 0, yard: p.id === "house" && link ? link + 166 : 0 }) : p.picture;
     let inside = holder(picture, `lw-place-pic${!p.open && !again ? " sh-pale" : ""}`);
     if (p.id === "house") for (const e of m.extras || []) inside += holder(e.picture, `lw-extra lw-extra-${/kite/.test(e.id) ? "kite" : "bicycle"}`);
     if (p.badge) inside += `<span class="lw-badge">${p.badge}</span>`;

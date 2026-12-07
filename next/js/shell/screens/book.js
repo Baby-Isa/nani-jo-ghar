@@ -41,7 +41,7 @@ export function book({ el, life, params }, app) {
     const lineId = K.story.book[s.page] || null;
     const line = lineId ? app.line(lineId) : null;
     if (s.page === "cover") {
-      left.innerHTML = `<div class="sh-book-cover"><span class="sh-pic">${draw("book.cover", { n: day.n, style })}</span><span class="sh-book-face">${app.face(me.look)}</span></div>`;
+      left.innerHTML = `<div class="sh-book-cover"><span class="sh-pic">${draw("book.cover", { n: day.n, style, picture: day.place })}</span><span class="sh-book-face">${app.face(me.look)}</span></div>`;
       right.innerHTML = `<div class="sh-book-end">${place && draw.has(`place.${place.id}`) ? `<span class="sh-pic sh-book-place">${draw(`place.${place.id}`)}</span>` : ""}${dots(app, day.n)}</div>`;
     } else {
       left.innerHTML = `<div class="sh-book-pic">${draw.has(`page.${s.page}`) ? draw(`page.${s.page}`) : ""}<span class="sh-book-me">${app.figure(me.look, { face: "happy" })}</span><span class="sh-book-who">${s.page === "door" ? app.photo(K.photos.nani, "sh-badge") : faces}</span></div>`;

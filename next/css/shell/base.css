@@ -36,8 +36,9 @@ html, body { background: var(--sh-page); color: var(--sh-ink); font-family: var(
 svg.sh-art { display: block; width: 100%; height: 100%; overflow: visible; }
 /* a scene is cut to the room it is given (it may be cropped to fill it) */
 svg.sh-art.sh-k-scene { overflow: hidden; }
-/* a theme switches outlines on for every base drawing with one number; a shadow, a light, a line and an icon never take one */
-svg.sh-art:not(.sh-k-icon):not(.sh-k-figure) :is(path, rect, circle, ellipse, polygon):not(.soft):not(.ln) { stroke: var(--sh-art-line); stroke-width: var(--sh-art-line-w); stroke-linejoin: round; }
+/* a theme switches outlines on for every base drawing with one number: only the shapes the base drawings' own pen made
+   take it (class pen; never a shadow, a light or an icon), so whatever a theme draws itself keeps its own stroke */
+svg.sh-art:not(.sh-k-icon) .pen:not(.soft) { stroke: var(--sh-art-line); stroke-width: var(--sh-art-line-w); stroke-linejoin: round; }
 .sh-pic { display: block; flex: none; min-width: 0; min-height: 0; }
 .sh-photo { display: block; flex: none; overflow: hidden; border-radius: var(--sh-r-round); background: var(--sh-card-2); box-shadow: 0 0 0 var(--sh-line) var(--sh-edge); }
 .sh-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -151,7 +152,7 @@ button.sh-chip { cursor: pointer; }
 /* ---- start ---- */
 .sh-screen[data-screen="start"] { display: block; }
 .sh-start { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-.sh-start-pic { min-width: 0; min-height: 0; }
+.sh-start-pic { min-width: 0; min-height: 0; overflow: hidden; }
 .sh-start-side { display: grid; align-content: center; justify-items: center; gap: calc(var(--g) * 1.5); padding: var(--pad) var(--safe-r) var(--safe-b) var(--pad); min-width: 0; }
 .sh-wordmark { font-family: var(--sh-font-title); font-weight: var(--sh-w-title); font-size: min(var(--t-title), 6.2vw); line-height: 1; color: var(--sh-kutchi); text-align: center; text-transform: var(--sh-title-case); letter-spacing: var(--sh-title-track); }
 .sh-btn.sh-start-play { width: clamp(96px, 34 * var(--u), 176px); height: clamp(96px, 34 * var(--u), 176px); }
@@ -159,6 +160,7 @@ button.sh-chip { cursor: pointer; }
 
 /* ---- the art sheet (grown-ups) ---- */
 .sh-sheet-page { display: block; }
+.sh-sheet-looks { display: flex; flex-wrap: wrap; gap: var(--g); padding-bottom: var(--g); }
 .sh-sheet-page h2 { font-size: var(--t); margin: var(--g) 0 calc(var(--g) / 2); color: var(--sh-ink-soft); }
 .sh-sheet-row { display: flex; flex-wrap: wrap; gap: var(--g); align-items: flex-end; padding: var(--g); border-radius: var(--sh-r-m); background: var(--sh-page); }
 .sh-sheet-row.figures .sh-figure { height: 220px; }
@@ -197,15 +199,16 @@ button.sh-chip { cursor: pointer; }
 .sh-alike .sh-figure { height: 100%; max-width: 100%; }
 
 /* ---- the door: Nani's doorway on the day's sky, wide enough to fill the screen, the sky filling whatever is above ---- */
-.sh-door { position: relative; overflow: hidden; background: var(--sh-art-sky); }
-.sh-screen[data-screen="door"]:not([data-sky="sunny"]) .sh-door { background: var(--sh-art-stone); }
+.sh-door { position: relative; overflow: hidden; background: var(--sh-door-sky); }
+.sh-screen[data-screen="door"]:not([data-sky="sunny"]) .sh-door { background: var(--sh-door-sky-dull); }
 /* (on a taller screen the doorway is wider than the screen: it is set so the door, the figure and the thought all show) */
 .sh-door-stage { --door-w: max(100vw, calc(var(--page-h, 100vh) * 2.03)); position: absolute; left: clamp(calc(100vw - var(--door-w)), calc(50vw - .6 * var(--door-w)), 0px); bottom: 0; width: var(--door-w); aspect-ratio: 950 / 290; }
 .sh-door-pic, .sh-door-nani, .sh-door-leaf, .sh-door-me, .sh-door-thought { position: absolute; }
-.sh-door-pic { inset: 0; }
+.sh-door-pic { inset: 0; overflow: hidden; }
 .sh-door-nani { left: 36.2%; bottom: 46.9%; width: 14%; height: 42%; }
 .sh-door-nani .sh-photo { width: 100%; height: 100%; }
-.sh-door-leaf { left: 33.05%; top: 11.03%; width: 20.21%; height: 44.14%; background: var(--sh-art-grass); border-radius: 3px; transform-origin: 0 50%; }
+/* (the leaf that swings open is a picture, door.leaf, set where the theme's own doorway has it) */
+.sh-door-leaf { left: var(--sh-door-leaf-x); top: var(--sh-door-leaf-y); width: var(--sh-door-leaf-w); height: var(--sh-door-leaf-h); transform-origin: 0 50%; }
 .sh-door-leaf.open { opacity: 0; }
 .sh-door-me { left: 58%; bottom: 10%; height: 56%; }
 .sh-door-thought { left: 66%; top: 4%; width: 17.9%; aspect-ratio: 170 / 130; animation: sh-in-pop var(--sh-ms) var(--sh-ease-pop) both; }
@@ -240,7 +243,8 @@ button.sh-chip { cursor: pointer; }
 .sh-at-words { left: 91.5%; height: calc(38 * var(--ru)); aspect-ratio: 90 / 110; }
 .sh-room-thing { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--w) * 100%); translate: -50% -100%; pointer-events: none; }
 .sh-room-dots { position: absolute; left: 50%; bottom: calc(13.8% + 70 * var(--ru)); translate: -50% 0; padding: 3px 8px; border-radius: 99px; background: var(--sh-card); color: var(--sh-ink); }
-.sh-at-door .sh-bell { left: 78%; top: -4%; }
+.sh-room-bell { position: absolute; left: calc(50% + 12 * var(--ru)); bottom: calc(13.8% + 64 * var(--ru)); pointer-events: none; }
+.sh-room-bell .sh-bell { position: relative; display: block; }
 
 /* ---- the map, the default arrangement: each place at its own spot on the town's ground ---- */
 .sh-town, .sh-town-ground { position: absolute; inset: 0; }
@@ -267,7 +271,7 @@ button.sh-chip { cursor: pointer; }
 .sh-place-word { display: inline-flex; grid-auto-flow: column; align-items: center; gap: var(--g); padding: 2px calc(var(--g) * .8); }
 .sh-place-word .speaker { width: 40px; height: 40px; }
 .sh-levels { align-items: stretch; }
-.sh-level { grid-template-rows: minmax(0, 1fr) auto; flex: 1 0 clamp(118px, 40 * var(--u), 170px); max-width: 210px; max-height: calc(60 * var(--u) + 60px); align-self: center; height: 100%; }
+.sh-level { grid-template-rows: minmax(0, 1fr) auto; flex: 1 0 clamp(118px, 40 * var(--u), 170px); max-width: 210px; max-height: 250px; align-self: center; height: 100%; }
 .sh-level-foot { display: flex; align-items: center; gap: calc(var(--g) * .6); color: var(--sh-ink); }
 .sh-played { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid transparent; }
 .sh-played.yes { background: var(--sh-pick); }
@@ -276,12 +280,12 @@ button.sh-chip { cursor: pointer; }
 /* ---- the first pocket money ---- */
 /* (Nani leans on a ledge, as she does at her door and her counter: the game's picture of her ends at her arms) */
 .sh-coins { grid-template-rows: minmax(0, 1fr) auto; padding: 0; --ledge: max(40px, 16 * var(--u)); }
-.sh-coins-top { display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--g) * 3); min-height: 0; }
-.sh-coins-nani { height: 94%; aspect-ratio: 460 / 501; }
+.sh-coins-top { display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--g) * 3); min-height: 0; padding-left: 36%; padding-right: calc(var(--safe-r) + var(--tap-main)); }
+.sh-coins-nani { height: 92%; aspect-ratio: 460 / 501; }
 .sh-coins-nani .sh-photo { width: 100%; height: 100%; }
 .sh-coins-purse { height: 54%; aspect-ratio: 1; }
 .sh-coins-ledge { height: var(--ledge); background: var(--sh-art-wood); box-shadow: inset 0 6px 0 var(--sh-art-light); }
-.sh-coins-box { position: absolute; left: var(--safe-l); top: var(--g); max-width: 40%; }
+.sh-coins-box { position: absolute; left: var(--safe-l); top: var(--g); max-width: 33%; }
 .sh-coins-on { position: absolute; right: var(--safe-r); bottom: calc(var(--ledge) + var(--g)); }
 
 /* ---- a word as the Kutchi card: its picture in the well, the word, its English, the speaker at the well's corner ---- */
@@ -301,7 +305,7 @@ button.sh-chip { cursor: pointer; }
 
 /* ---- the evening book ---- */
 .sh-book { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--g); }
-.sh-book-open { position: relative; justify-self: center; width: min(100%, calc(var(--body-h) * 760 / 230)); aspect-ratio: 760 / 230; }
+.sh-book-open { position: relative; justify-self: center; width: min(100%, calc((var(--body-h) - var(--g)) * 760 / 230)); aspect-ratio: 760 / 230; }
 .sh-book-back { position: absolute; inset: 0; }
 .sh-book-left, .sh-book-right { position: absolute; top: 4%; height: 84%; width: 45.4%; }
 .sh-book-left { left: 2.4%; }
@@ -337,10 +341,10 @@ button.sh-chip { cursor: pointer; }
 .sh-shelf-mark { align-self: center; width: calc(var(--tap) * .5); height: calc(var(--tap) * .5); color: var(--sh-ink-soft); }
 .sh-shelf-row { align-items: flex-end; height: 100%; box-sizing: border-box; }
 .sh-shelf-board { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; }
-.sh-spine { position: relative; flex: none; height: 100%; min-width: 48px; aspect-ratio: 120 / 160; padding: 0; cursor: pointer; transition: transform var(--sh-ms-fast) var(--sh-ease); }
+.sh-spine { position: relative; flex: none; height: 100%; max-height: 250px; min-width: 48px; aspect-ratio: 120 / 160; padding: 0; cursor: pointer; transition: transform var(--sh-ms-fast) var(--sh-ease); }
 .sh-spine:active { transform: var(--sh-press); }
 .sh-spine > .sh-pic:first-child { width: 100%; height: 100%; }
-.sh-spine.sh-wordbook { aspect-ratio: auto; width: max(60px, 15 * var(--u)); }
+.sh-spine.sh-wordbook { aspect-ratio: 64 / 150; min-width: 56px; }
 .sh-spine-topic { position: absolute; left: 17%; top: 50%; width: 66%; aspect-ratio: 1; translate: 0 -50%; }
 .sh-spine .sh-book-face { top: 14%; }
 
@@ -357,6 +361,7 @@ button.sh-chip { cursor: pointer; }
 .sh-rows.one { grid-template-rows: auto; align-content: start; height: auto; }
 .sh-letter { grid-row: 1 / -1; align-self: center; font-family: var(--sh-font-title); font-size: var(--t-xl); color: var(--sh-ink-soft); padding: 0 var(--g); }
 .sh-topics { height: 100%; box-sizing: border-box; }
+.sh-topic .sh-soft { min-height: 2.5em; display: grid; align-items: center; text-align: center; }
 .sh-topic { grid-template-rows: minmax(0, 1fr) auto; width: clamp(96px, 32 * var(--u), 160px); max-height: 220px; align-self: center; font-size: var(--t-s); }
 .sh-entry { grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--g) * 1.5); align-items: start; }
 .sh-entry-pic { height: min(var(--body-h), 42vw); aspect-ratio: 1; box-sizing: border-box; cursor: pointer; grid-template-rows: minmax(0, 1fr); align-content: stretch; }
@@ -401,7 +406,7 @@ button.sh-chip { cursor: pointer; }
 /* ---- the stall ---- */
 .sh-shop { grid-template-columns: minmax(0, 30%) minmax(0, 1fr) auto; gap: calc(var(--g) * 1.5); align-items: center; }
 .sh-shop-side { position: relative; height: 100%; min-height: 0; border-radius: var(--sh-r-m); overflow: hidden; }
-.sh-shop-stall { position: absolute; inset: 0; }
+.sh-shop-stall { position: absolute; inset: 0; overflow: hidden; }
 .sh-shop-me { position: absolute; right: 6%; bottom: 3%; height: 82%; }
 .sh-shop-big { position: absolute; left: 6%; bottom: 6%; width: 44%; aspect-ratio: 1; }
 .sh-shop-shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--g); height: 100%; max-height: 420px; }
@@ -472,22 +477,24 @@ button.sh-mirror-frame { cursor: pointer; }
   .sh-rows { grid-template-rows: repeat(5, minmax(0, 84px)); align-content: start; }
   .sh-mirror-tiles { grid-template-rows: repeat(3, minmax(0, 150px)); align-content: center; }
   .sh-entry-with .sh-wcard { max-height: 220px; }
-  .sh-shop-side { max-height: 520px; }
-  .sh-place-side { max-height: 520px; align-self: center; }
+  .sh-shop { grid-template-columns: minmax(0, 38%) minmax(0, 1fr) auto; }
+  .sh-shop-side { height: auto; aspect-ratio: 300 / 290; align-self: center; }
+  .sh-place-side { aspect-ratio: 4 / 3; align-self: center; }
+  .sh-shop-shelf { max-height: 420px; align-self: center; }
   .sh-levels { align-items: center; }
   .sh-say-picker { align-content: start; }
   .sh-alikes-row { display: grid; grid-template-columns: repeat(3, minmax(0, 170px)); grid-template-rows: repeat(2, minmax(0, 300px)); align-content: center; justify-content: center; }
   .sh-alike { max-width: none; max-height: none; }
 }
 :root.tablet .sh-place-sheet { grid-template-columns: minmax(0, 1fr); grid-template-rows: 40% minmax(0, 1fr); }
-:root.tablet .sh-place-side { max-height: none; }
+:root.tablet .sh-place-side { aspect-ratio: auto; align-self: stretch; }
 
 @media (prefers-reduced-motion: reduce) {
   .sh-screen, .sh-sheet, .sh-sheet > .sh-card, .sh-toast { animation: sh-in-fade 200ms both; }
   .sh-glow { animation: none; filter: drop-shadow(0 0 4px var(--sh-glow)) drop-shadow(0 0 12px var(--sh-glow)); }
-  .sh-hand, .sh-purse.bump, .sh-bell { animation: none; }
+  .sh-hand, .sh-purse.bump, .sh-bell, .sh-place.fresh > .sh-pic:first-child { animation: none; }
   .sh-btn, .sh-tile { transition: none; }
 }
 :root.sh-still :is(.sh-screen, .sh-sheet, .sh-sheet > .sh-card, .sh-toast) { animation: sh-in-fade 200ms both; }
 :root.sh-still .sh-glow { animation: none; filter: drop-shadow(0 0 4px var(--sh-glow)) drop-shadow(0 0 12px var(--sh-glow)); }
-:root.sh-still :is(.sh-hand, .sh-purse.bump, .sh-bell) { animation: none; }
+:root.sh-still :is(.sh-hand, .sh-purse.bump, .sh-bell, .sh-place.fresh > .sh-pic:first-child) { animation: none; }

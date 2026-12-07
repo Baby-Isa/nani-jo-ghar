@@ -27,8 +27,9 @@ export function say({ el, life }, app) {
   const phraseLine = (id) => app.real({ fn: "Say", x: id });
   const chips = (ids, act = "pick") => ids.map((id) => `<button class="sh-btn sh-phrase" data-act="${act}" data-arg="${esc(id)}">${esc(english(id))}</button>`).join("");
   // the quick way in: sayings as pictures, and the naming words this player has met (else the first few with a picture)
-  const met = [...metWords(app)].map((id) => index.byId.get(id)).filter((w) => w.pos === "N");
-  const things = (met.length ? met : index.words.filter((w) => w.pos === "N" && w.art)).slice(0, 12);
+  // (confirmed words alone: the translator never builds a line from a word the family has not confirmed)
+  const met = [...metWords(app)].map((id) => index.byId.get(id)).filter((w) => w.pos === "N" && !w.taught);
+  const things = (met.length ? met : index.words.filter((w) => w.pos === "N" && w.art && !w.taught)).slice(0, 12);
   const sayings = T.picker.saying.map((id) => T.patterns.find((p) => p.id === id)).filter(Boolean);
   let picked = { saying: null, thing: null };
 
@@ -83,7 +84,7 @@ export function say({ el, life }, app) {
     under.innerHTML = `${near.length ? `<span class="sh-soft">Nearest</span>${chips(near)}` : tries}${button({ act: "ask", icon: app.icon("icon.ask"), label: "Ask Nani", cls: "sh-ask" })}`;
   }
   function showReverse(text) {
-    const all = new Map([...phrases, ...kutchi]);
+    const all = new Map([...phrases, ...[...kutchi].filter(([id]) => !index.byId.get(id).taught)]);
     const r = reverse(text, all, keyOf, K.search);
     const lineOf = (id) => (phrases.has(id) ? phraseLine(id) : app.real({ word: id }));
     if (r.id) {
