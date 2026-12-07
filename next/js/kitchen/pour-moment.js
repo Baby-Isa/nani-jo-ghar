@@ -5,7 +5,9 @@
  * data/kitchen.json pourMoment), the end of the pour Zafar's (18 Nov).
  *
  *   pourMoment({ stage, kit, kitchen, settings, sounds }) -> the word moment's act:
- *     act.pictures() -> refs     act.draw({ pane, area, words, wait, frames }) -> { slots, play() -> Promise, stop() }
+ *     act.pictures() -> refs     act.draw({ pane, area, words, life, frames }) -> { slots, play() -> Promise }
+ *     play: a task of the scene's lifetime (js/shared/life.js); the pour's sound is put out in its `finally`, so a scene left
+ *     mid-pour leaves no sound behind
  *     slots: [{ word, cx, cy, w, h, cardW, hide() }]  the glass itself as drawn (stage.thingBox); cardW: its word card's width
  *   It styles its own things (the glass, the kettle, the stream, its last drop, the lip): the kit knows none of them.
  */
@@ -24,7 +26,8 @@ export function pourMoment({ stage, kit, kitchen, settings, sounds }) {
 
   return {
     pictures: () => [W.art.scene, W.art.empty, W.art.full, W.art.vessel, W.art.stream, kit.art.drop],
-    draw({ pane, area, words, wait, frames }) {
+    draw({ pane, area, words, life, frames }) {
+      const wait = (ms) => life.wait(ms);
       // the pour's sound is fetched as the moment starts, so the first pour is heard (old word-moment.js:165-172)
       const soundIn = sounds.ready([settings.sounds.pouring]);
       const n = words.length;
@@ -105,15 +108,15 @@ export function pourMoment({ stage, kit, kitchen, settings, sounds }) {
        * reached the top level"). The stream's end starts from the spout tailMs before that, the kettle tipping back, its
        * last drop just behind it.
        */
-      const pour = async (s) => {
+      const pour = function* (s) {
         const [sx, sy] = [s.gx, s.gy - g * (0.5 + K.gap)];
         place(sx, sy, W.vessel.lift);
-        await wait(K.moveMs);
+        yield wait(K.moveMs);
         kettle.style.transform = "rotate(0deg)";
-        await wait(K.tipMs);
+        yield wait(K.tipMs);
         const full = 100 + K.streamEdge;
         Object.assign(stream.style, { left: `${sx - (g * K.streamW) / 2}px`, width: `${g * K.streamW}px`, opacity: 1 });
-        await frames(K.runMs, (u) => showStream(sy, s.surface(0), fall(u) * full, 0));
+        yield frames(K.runMs, (u) => showStream(sy, s.surface(0), fall(u) * full, 0));
         sounds.loop(settings.sounds.pouring, true);
         const rise = K.pourBaseMs + K.pourFullMs * s.fill;
         const endAt = Math.max(0, rise - K.tailMs) / rise;
@@ -122,7 +125,7 @@ export function pourMoment({ stage, kit, kitchen, settings, sounds }) {
         const dh = (dw * dph) / dpw;
         Object.assign(drop.style, { left: `${sx - dw / 2}px`, width: `${dw}px` });
         let tipped = false;
-        await frames(rise, (u) => {
+        yield frames(rise, (u) => {
           const lv = s.fill * u;
           s.level(lv);
           // (the pitch follows how full the glass is, so a half glass ends lower than a full one)
@@ -146,21 +149,25 @@ export function pourMoment({ stage, kit, kitchen, settings, sounds }) {
         drop.style.opacity = 0;
         sounds.loop(settings.sounds.pouring, false);
         sounds.play("drop");
-        await wait(K.afterPourMs);
+        yield wait(K.afterPourMs);
       };
 
       return {
         slots,
         // (the kettle comes once the pour's sound is in, at most soundWaitMs: old word-moment.js:559-560); each glass poured,
         // then the kettle goes
-        async play() {
-          await Promise.all([wait(K.startMs), Promise.race([soundIn, wait(K.soundWaitMs)])]);
-          for (const s of slots) await pour(s);
-          away();
-          // (the look begins as the kettle is still going, half its move: Zafar, 19 Nov)
-          await wait(K.awayMs);
-        },
-        stop: () => sounds.loop(settings.sounds.pouring, false),
+        play: () =>
+          life.go(function* () {
+            try {
+              yield Promise.all([wait(K.startMs), Promise.race([soundIn, wait(K.soundWaitMs)])]);
+              for (const s of slots) yield* pour(s);
+              away();
+              // (the look begins as the kettle is still going, half its move: Zafar, 19 Nov)
+              yield wait(K.awayMs);
+            } finally {
+              sounds.loop(settings.sounds.pouring, false);
+            }
+          }),
       };
     },
   };

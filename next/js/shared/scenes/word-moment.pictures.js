@@ -39,7 +39,7 @@ export function picturesMoment({ stage, kit, sounds, moment }) {
 
   return {
     pictures: () => [...new Set(sides.map((s) => s.art))],
-    draw({ pane, area, wait, frames }) {
+    draw({ pane, area, life, frames }) {
       // each picture's thing as drawn, without its picture's empty margin (stage.thingBox), so the things stand on the line
       // and the frame pads the thing itself; aspect: the thing's, picAspect: its whole picture's
       sides.forEach((s) => {
@@ -95,15 +95,15 @@ export function picturesMoment({ stage, kit, sounds, moment }) {
       });
       return {
         slots,
-        // each side comes in, rising from small on its line, one after another
-        async play() {
-          for (const s of slots) {
-            sounds.play("pop");
-            await frames(K.inMs, (u) => Object.assign(s.group.style, { opacity: u, transform: `scale(${K.inFrom + (1 - K.inFrom) * u})` }));
-            await wait(K.apartMs);
-          }
-        },
-        stop: () => {},
+        // each side comes in, rising from small on its line, one after another: a task of the scene's lifetime
+        play: () =>
+          life.go(function* () {
+            for (const s of slots) {
+              sounds.play("pop");
+              yield frames(K.inMs, (u) => Object.assign(s.group.style, { opacity: u, transform: `scale(${K.inFrom + (1 - K.inFrom) * u})` }));
+              yield life.wait(K.apartMs);
+            }
+          }),
       };
     },
   };

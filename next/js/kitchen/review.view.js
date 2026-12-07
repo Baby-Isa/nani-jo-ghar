@@ -18,7 +18,7 @@ export function reviewView({ stage, kit, settings, game, people, ui, send, drawn
       later(function* (life) {
         const D = drawn();
         D.hob.stepBack();
-        e.checks.forEach((c, i) => c.right && D.serving.twinkle(i, true, life));
+        e.checks.forEach((c, i) => c.right && D.serving.twinkle(i, true));
         yield D.serving.review(e.checks, faceOf(s));
         e.checks.forEach((c) => ui.sounds.play(c.right ? "right" : "soft"));
         send({ type: "reviewed" });

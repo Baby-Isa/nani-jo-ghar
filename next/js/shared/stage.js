@@ -15,10 +15,10 @@
  *                                       a picture's own outline (js/shared/outline.js)
  *   stage.box(layer, { x, y, w, h }) -> box        what a game's mechanic is handed: its own clipped corner of a layer
  *   stage.toPage(view, x, y) -> [px, py]            for page elements placed over a picture      stage.visibleX(view) -> { left, right }
- *   stage.life() -> a lifetime on the stage's one clock (js/shared/life.js): the one door to its time and taps. Its waits,
- *       tweens, delayed calls, frames, taps (a handle, or { view, x, y, w, h }) and its listeners for a new size of the play
- *       area (called once the canvas has been laid out again) all go through one; the page makes one that never ends, and
- *       the round, its scenes and the kit theirs from it
+ *   stage.life() -> a lifetime on the stage's one clock (js/shared/life.js). Its waits, tweens, delayed calls, frames, taps
+ *       (a handle, or { view, x, y, w, h }) and its listeners for a new size of the play area (called once the canvas has
+ *       been laid out again) all go through one; the page makes one that never ends, and the round, its scenes and the kit
+ *       theirs from it (a handle's own `to` is on the clock directly, and runs to its end)
  *   stage.clear(view)   every layer of a view emptied
  *   stage.hold(on)   stage.onHold(fn(on)) -> off     the whole round stands still (the turn card) and goes on
  *   stage.keepInView(view, y, px?, bottom?)   world y stays in view, with px screen px above it, whatever the play area's

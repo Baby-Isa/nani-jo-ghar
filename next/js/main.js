@@ -2,7 +2,8 @@
  * The page's start. It names no game: the game comes from the address (?game=, ?level=), its settings name its
  * family, and the family hands the runner its list of scenes. ?moment=<id> plays one word moment by itself instead
  * (js/shared/moment-page.js), for the labs page; ?lab=<id> starts the game's round at a lab its family offers (the
- * kitchen's "wrong-order": js/kitchen/lab.rules.js).
+ * kitchen's "wrong-order": js/kitchen/lab.rules.js). The way home (data/kit.json home) is leave(ended): a round ended
+ * with "All games", or the cog's home part-way (handed to the family in parts).
  */
 import { createArt } from "./shared/art.js";
 import { createSay } from "./shared/say.js";
@@ -69,6 +70,19 @@ async function start() {
   };
 
   let last = null; // the round before's lifetime, ended as the next starts
+  let running = null; // the round now and its runner
+  /**
+   * Home (data/kit.json home.address): the round's lifetime ends first, so nothing it started runs on, says or sounds (its
+   * scenes' voices stop with it, its sounds' loops with the bag's), and the page goes, telling home which game came back,
+   * at which level, for which player, and how it ended: "round" (a round was finished first, and kept as it ended) or
+   * "left" (part-way: its words so far are kept, and nothing a finished round alone earns; Zafar, 7 Dec).
+   */
+  function leave(ended) {
+    if (ended === "left" && running && !running.round.lab && running.run.tree().phase !== "ended") saveRound(progress, running.run.sofar(), kit.ladder, { left: true });
+    if (last) last.end();
+    const back = new URLSearchParams({ back: id, level: String(level), player: progress.id, ended });
+    location.assign(`${kit.home.address}?${back}`);
+  }
   async function play() {
     if (last) last.end();
     // the round's lifetime: its clock, its kit, and its scenes' lifetimes, each a part of it
@@ -80,7 +94,7 @@ async function start() {
     const lab = ask.get("lab");
     if (lab && build() === "store") throw new Error("labs are for testing only");
     if (lab) round.lab = lab;
-    const parts = { game, settings, [family]: familySettings, kit, lines, people: people.people, stage, say, art, round, roundLife, player, meet: (key) => !round.lab && meetNow(progress, key) };
+    const parts = { game, settings, [family]: familySettings, kit, lines, people: people.people, stage, say, art, round, roundLife, player, leave, meet: (key) => !round.lab && meetNow(progress, key) };
     let run = null;
     const scenes = await familyCode.scenesWithViews({ ...parts, send: (move) => run.send(move), tree: () => run.tree() });
     run = createRunner({
@@ -92,8 +106,10 @@ async function start() {
       onEnd(ended) {
         if (!round.lab) saveRound(progress, ended, kit.ladder);
         if (ended.choice === "again") play();
+        else if (ended.choice === "leave") leave("round");
       },
     });
+    running = { run, round };
     globalThis.njg = { run, stage, say, scenes, frame }; // for the checks, which play the page as a child would and read where it is
     // (behind the turn card the stage is held, so no time passes and nothing boils over)
     roundLife.onTick((ms) => !stage.held() && run.send({ type: "time", ms }));

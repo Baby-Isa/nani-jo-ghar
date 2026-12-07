@@ -4,12 +4,12 @@
  * A right answer flies up to the bubble and the person is pleased; a wrong one only shakes. Answered or not, the person's
  * reply is said and they are pleased, then the answers go: the scene's own steps, so its closing only tidies.
  */
-import { createRoom, roomRefs } from "../kit/people.js";
+import { roomRefs } from "../kit/people.js";
 import { lineHtml } from "../kit/nani-box.js";
 import { atLevel } from "../round.js";
 import { linesIn } from "../lines.rules.js";
 
-export function greetingView({ stage, say, kit, lines: map, people, ui, send, roomArt, roundLife }) {
+export function greetingView({ stage, say, kit, lines: map, people, ui, send, roomArt }) {
   const K = kit.greeting;
   // (the stage's own clock, through the scene's lifetime: it stands still while the round is held behind the turn card)
   let life = null;
@@ -60,11 +60,10 @@ export function greetingView({ stage, say, kit, lines: map, people, ui, send, ro
       asking = life.child();
       asking.onEnd(() => say.stop());
       return life.go(function* () {
-        room = createRoom({ stage, kit, roomArt, people, standing: round.people, lift: atLevel(kit.room.liftByPeople, round.people.length), life: roundLife });
-        ui.room = room;
+        room = ui.roomFor({ standing: round.people, lift: atLevel(kit.room.liftByPeople, round.people.length) }).room;
         ui.cards.seats.forEach((s) => (s.el.hidden = true));
         stage.uncover();
-        yield room.walkIn(life);
+        yield room.walkIn();
         yield wait(kit.order.walkWait - kit.order.walkIn);
         // (each line said by whom its data says: an answer is the child's own, in the child's own form)
         const ask = lineById(state.line);

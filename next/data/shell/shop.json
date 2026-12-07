@@ -1,0 +1,166 @@
+{
+ "_about": "What pocket money is paid for and what the stall sells, as the design spec gives them (spec 5.4; copied by build/shell/from-spec.mjs). The priced wardrobe pieces and colourways (data/shell/wardrobe.json) are stock too. Which things the shell has built is data/shell/shell.json `stock`.",
+ "earn": {
+  "roundFinished": 10,
+  "firstTimeThisLevel": 10,
+  "bookFinished": 15,
+  "placeFirstVisit": 20
+ },
+ "bands": {
+  "small": [
+   10,
+   20
+  ],
+  "medium": [
+   40,
+   60
+  ],
+  "big": [
+   120,
+   180
+  ]
+ },
+ "shelf": {
+  "size": 6,
+  "changes": [
+   "after-a-purchase",
+   "after-a-finished-day"
+  ],
+  "tryOn": true
+ },
+ "stock": [
+  {
+   "id": "way-terracotta",
+   "kind": "wearing",
+   "price": 10,
+   "en": "colourway: terracotta and sand"
+  },
+  {
+   "id": "way-teal",
+   "kind": "wearing",
+   "price": 10,
+   "en": "colourway: deep teal and mint"
+  },
+  {
+   "id": "way-butter",
+   "kind": "wearing",
+   "price": 10,
+   "en": "colourway: butter and saffron"
+  },
+  {
+   "id": "way-rose",
+   "kind": "wearing",
+   "price": 10,
+   "en": "colourway: dusty rose and charcoal"
+  },
+  {
+   "id": "flowers",
+   "kind": "gift",
+   "price": 10,
+   "en": "flowers for Nani's table",
+   "shows": "home: a brass vase on the side table"
+  },
+  {
+   "id": "stickers-1",
+   "kind": "keepsake",
+   "price": 10,
+   "en": "six stickers for book covers: tea glass, kettle, sun, cat, kite, star tile"
+  },
+  {
+   "id": "postcard",
+   "kind": "keepsake",
+   "price": 10,
+   "en": "a postcard of a place you have been (one per open place)",
+   "shows": "my card"
+  },
+  {
+   "id": "door-paint",
+   "kind": "room",
+   "price": 15,
+   "en": "Nani's front door in a new colour (indigo, terracotta, marigold)",
+   "shows": "start, home, map"
+  },
+  {
+   "id": "cushions",
+   "kind": "room",
+   "price": 15,
+   "en": "cushions in a colourway",
+   "shows": "home"
+  },
+  {
+   "id": "card-back",
+   "kind": "looks",
+   "price": 15,
+   "en": "a background for my card (block-print stars, stripes, marble)"
+  },
+  {
+   "id": "rug",
+   "kind": "room",
+   "price": 20,
+   "en": "a rug for the room",
+   "shows": "home floor"
+  },
+  {
+   "id": "book-cover",
+   "kind": "keepsake",
+   "price": 20,
+   "en": "a cover style for your day books (cloth, marbled, block-print)"
+  },
+  {
+   "id": "lamp",
+   "kind": "room",
+   "price": 45,
+   "en": "a brass lamp",
+   "shows": "home, lit in the evening"
+  },
+  {
+   "id": "plant",
+   "kind": "room",
+   "price": 45,
+   "en": "a pot plant that is one leaf taller after each finished day",
+   "shows": "home, start"
+  },
+  {
+   "id": "gift-nana",
+   "kind": "gift",
+   "price": 45,
+   "en": "a new cap for Nana",
+   "shows": "home: on the hook by the door; in book pictures"
+  },
+  {
+   "id": "gift-ali",
+   "kind": "gift",
+   "price": 45,
+   "en": "a football for Ali",
+   "shows": "home: by the door; in book pictures"
+  },
+  {
+   "id": "gift-nani",
+   "kind": "gift",
+   "price": 60,
+   "en": "a shawl for Nani",
+   "shows": "home: folded on her chair; in book pictures"
+  },
+  {
+   "id": "lights",
+   "kind": "room",
+   "price": 120,
+   "en": "a string of lights along the wall",
+   "shows": "home, evening"
+  },
+  {
+   "id": "kite",
+   "kind": "keepsake",
+   "price": 150,
+   "en": "a kite on the roof of Nani's house",
+   "shows": "map, start: a loop in the sky"
+  },
+  {
+   "id": "bicycle",
+   "kind": "keepsake",
+   "price": 180,
+   "en": "a bicycle, in your colourway, outside the house",
+   "shows": "map, start"
+  }
+ ]
+}

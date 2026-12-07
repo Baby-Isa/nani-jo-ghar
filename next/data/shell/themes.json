@@ -1,0 +1,9 @@
+{
+  "_about": "The shell's looks (js/shell/themes.js holds the contract). default: the look a new device meets. Each theme: id (its style sheet is css/shell/themes/<id>.css, its optional script js/shell/themes/<id>.js), name (shown to grown-ups on the look switch), script (true once the theme has a script), swatch (colours for its tile on the switch). The address app.html?style=<id> (or ?look=<id>) chooses one and keeps it for the device.",
+  "default": "limewash",
+  "themes": [
+    { "id": "limewash", "name": "Limewash Morning", "script": true, "swatch": ["#F3E7D3", "#7D2234", "#C9962E", "#3F5239"] },
+    { "id": "ajrakh", "name": "Ajrakh Night", "script": true, "swatch": ["#161C3D", "#F2B441", "#F58A6E", "#F6F1E7"] },
+    { "id": "bazaar", "name": "Bazaar Poster", "script": true, "swatch": ["#F4B62E", "#C2301C", "#22306E", "#FFF4DF"] }
+  ]
+}

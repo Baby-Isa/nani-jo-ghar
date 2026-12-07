@@ -1,0 +1,263 @@
+{
+  "_about": "The app shell's settings (app.html, js/shell/): every number, address and name the shell's code reads. The shell is the page around the games: who is playing, the day at Nani's, the map, the library, the purse, the dictionary and the translator. Its other data files are beside this one: places.json, days.json, wardrobe.json, shop.json and wordbooks.json (the design spec's own blocks, copied by build/shell/from-spec.mjs), figure.json (the figure's shapes), lines.json (every line the shell shows or says, with its Kutchi by id or null), dictionary.json (which words belong to which word book, and their pictures), translator.json (sentence patterns), themes.json (the looks) and art.json (every code-drawn picture's id).",
+  "files": [
+    "places",
+    "days",
+    "wardrobe",
+    "figure",
+    "shop",
+    "wordbooks",
+    "lines",
+    "dictionary",
+    "translator",
+    "themes",
+    "art"
+  ],
+  "store": {
+    "_about": "Where the shell keeps its own record (js/shell/store.js), apart from the game's (njg:<player>, js/shared/progress.js). version: the record's shape; a change adds a step to the migrations in js/shell/store.rules.js.",
+    "key": "njg-shell",
+    "version": 1
+  },
+  "players": {
+    "_about": "most: how many players one device keeps. nameMost: the longest typed name (shown, never spoken, never sent anywhere). idStart: the start of a shell player's id (never 'new-': the game's New player clears those).",
+    "most": 5,
+    "nameMost": 12,
+    "idStart": "p"
+  },
+  "pages": {
+    "_about": "game: the games' page, which the shell opens with ?game=&level=&player=. The game comes back to the kit's own home address (data/kit.json home) with ?back=&level=&player=&ended=. cover: the hand-over fades through the game's own page colour, whatever the theme, for coverMs (the kit's coverFadeMs); coverHoldMs: on arriving back the cover stands this long before it lifts, so the screen under it is drawn first.",
+    "game": "index.html",
+    "cover": "#f3e7d3",
+    "coverMs": 350,
+    "coverHoldMs": 60
+  },
+  "photos": {
+    "_about": "The game's own painted pictures the shell shows, by their ids on the game's art list (data/art/registry.json), unchanged and inside a frame: nani (her face, for her box), naniDoor (Nani leaning on her half door: the game's own picture of her at the counter), kitchen (the kitchen, on its place sheet and in the door's thought), who (the face badge of who is at a place). A picture the list does not have, or a store build refuses, is simply not shown.",
+    "nani": "char.nani.face",
+    "naniDoor": "char.nani.happy",
+    "kitchen": "scene.kitchen-tall",
+    "who": {
+      "nani": "char.nani.face",
+      "nana": "char.nana.face",
+      "doctor": "char.doctor.face"
+    }
+  },
+  "story": {
+    "_about": "What is said at the door and in the book, by line id (data/shell/lines.json): only lines the family has given; a line still missing shows as its English in grey italic. welcome: Nani at her door on a new device. doors: a day's morning door, by the day's id, its lines in turn (a day with none listed says the greeting alone). yes: the child's go. book: the line on each kind of page of the evening book; goodnight: as the book goes on the shelf.",
+    "welcome": [
+      "greet"
+    ],
+    "doors": {
+      "chai-for-nana": [
+        "greet",
+        "make-chai"
+      ]
+    },
+    "yes": "yes",
+    "book": {
+      "door": "greet",
+      "chai-things": "whats-this",
+      "serve": "well-done"
+    },
+    "goodnight": "good-night"
+  },
+  "book": {
+    "_about": "The evening book: cardsMost, word cards on one spread (more run over to the next).",
+    "cardsMost": 3
+  },
+  "corner": {
+    "_about": "The grown-ups' corner's sections, in order (js/shell/screens/corner.js). A section is an id, a title and, where it has words, its paragraphs (text; {app} is the app's own name). The ids players, sound, look, asks and pictures are made by the screen (a list of players, switches, the look's tiles, the kept lines, the art sheet); any other id is a heading and its paragraphs alone, so a new section of words (credits, a privacy note) is added here as data.",
+    "title": "Grown-ups' corner",
+    "sections": [
+      {
+        "id": "players",
+        "title": "Players"
+      },
+      {
+        "id": "sound",
+        "title": "Sound and motion"
+      },
+      {
+        "id": "look",
+        "title": "Look"
+      },
+      {
+        "id": "asks",
+        "title": "To ask Nani",
+        "text": [
+          "Lines the translator could not say yet are kept here when \"Ask Nani\" is tapped. Nothing is sent anywhere."
+        ]
+      },
+      {
+        "id": "pictures",
+        "title": "Pictures"
+      },
+      {
+        "id": "about",
+        "title": "About",
+        "text": [
+          "{app} teaches Kutchi through play at Nani's house. Every Kutchi word here is the family's own, in the family's own voices; a line the family has not given yet shows as its English in grey italic.",
+          "Nothing is collected and nothing leaves this device: no accounts, no adverts, no links out, no real money. Names, players and progress are kept only on this device, and deleting a player removes them."
+        ]
+      }
+    ]
+  },
+  "gate": {
+    "_about": "The grown-ups' gate: a times-table question written in words (each number from tableFrom to tableTo), answered on a number pad; tries wrong answers and the card closes quietly, with no message. It stands before the grown-ups' corner.",
+    "tableFrom": 3,
+    "tableTo": 9,
+    "tries": 3,
+    "numbers": [
+      "zero",
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine"
+    ]
+  },
+  "timing": {
+    "_about": "First time and later (js/shell/timing.rules.js), by help level (a player's hints: more or less). glowMs: with no touch for this long the screen's next thing glows; handMs: this long after the glow a drawn hand taps it (null: never); storyGlowMs: the glow's wait inside a story scene (the door, the book). afterLineMs: a glow never starts sooner than this after a line ends. hintShows: a screen's hint stops for good after it has shown this many times, or after hintWins taps made before any glow. arrival: a scene on arrival plays in full the first fullTimes, in half the next halfTimes, then as a short sting. toastMs: a small notice stays this long; paleCardMs: the card a place not yet open shows. coinMs: one coin's hop into the purse; coinGapMs: between coins; coinsMost: at most this many coins are drawn however much is paid. doorOpenMs: the door opening. wordWaitMs: a screen waits at most this long for a word it says before going on. lineGapMs: the pause between two of Nani's lines; lineShowMs: a line with no recording stays this long before the next. welcomeMs: Nani at her door on a new device, before the screen moves on by itself. purseSceneMs: the first pocket money's own scene. waveMs: the figure's small wave in the mirror. pageIdleMs: with more hints, a book's page turns by itself after this long.",
+    "more": {
+      "glowMs": 7000,
+      "handMs": 14000,
+      "storyGlowMs": 4000
+    },
+    "less": {
+      "glowMs": 13000,
+      "handMs": null,
+      "storyGlowMs": 8000
+    },
+    "afterLineMs": 300,
+    "hintShows": 3,
+    "hintWins": 1,
+    "arrival": {
+      "fullTimes": 1,
+      "halfTimes": 1
+    },
+    "toastMs": 2600,
+    "paleCardMs": 2500,
+    "coinMs": 520,
+    "coinGapMs": 130,
+    "coinsMost": 8,
+    "doorOpenMs": 600,
+    "wordWaitMs": 1800,
+    "lineGapMs": 500,
+    "lineShowMs": 2200,
+    "welcomeMs": 3500,
+    "waveMs": 400,
+    "purseSceneMs": 3000,
+    "pageIdleMs": 8000
+  },
+  "sounds": {
+    "_about": "The kit's sounds the shell plays, by what happened (names from data/kit.json sounds).",
+    "tap": "tap",
+    "go": "click",
+    "page": "whoosh",
+    "open": "reveal",
+    "coin": "gold",
+    "buy": "bing",
+    "wear": "pop",
+    "pale": "soft",
+    "place": "sparkle"
+  },
+  "stock": {
+    "_about": "The stall. built: the things of data/shell/shop.json the shell really shows once bought (a thing not listed is not put on the shelf: nothing is sold that does nothing). confirmFrom: a thing of this price or more asks once more with two pictures. shows: where each built thing is drawn (home: in the room, with its picture's id and place as shares of the room; map and start: on those pictures).",
+    "built": [
+      "way-terracotta",
+      "way-teal",
+      "way-butter",
+      "way-rose",
+      "flowers",
+      "door-paint",
+      "cushions",
+      "rug",
+      "lamp",
+      "plant",
+      "gift-nana",
+      "gift-ali",
+      "gift-nani",
+      "lights",
+      "kite",
+      "bicycle",
+      "book-cover"
+    ],
+    "confirmFrom": 120,
+    "paint": [
+      "indigo",
+      "roof",
+      "gold"
+    ],
+    "room": {
+      "rug": {
+        "art": "room.rug",
+        "x": 0.5,
+        "y": 0.93,
+        "w": 0.3
+      },
+      "cushions": {
+        "art": "room.cushions",
+        "x": 0.86,
+        "y": 0.86,
+        "w": 0.1
+      },
+      "lamp": {
+        "art": "room.lamp",
+        "x": 0.93,
+        "y": 0.66,
+        "w": 0.055
+      },
+      "plant": {
+        "art": "room.plant",
+        "x": 0.3,
+        "y": 0.68,
+        "w": 0.06
+      },
+      "flowers": {
+        "art": "room.flowers",
+        "x": 0.665,
+        "y": 0.75,
+        "w": 0.045
+      },
+      "lights": {
+        "art": "room.lights",
+        "x": 0.72,
+        "y": 0.07,
+        "w": 0.4
+      },
+      "gift-nana": {
+        "art": "gift.nana",
+        "x": 0.385,
+        "y": 0.2,
+        "w": 0.05
+      },
+      "gift-ali": {
+        "art": "gift.ali",
+        "x": 0.6,
+        "y": 0.9,
+        "w": 0.045
+      },
+      "gift-nani": {
+        "art": "gift.nani",
+        "x": 0.2,
+        "y": 0.9,
+        "w": 0.06
+      }
+    }
+  },
+  "search": {
+    "_about": "The dictionary's and translator's matching (js/shell/dictionary.rules.js, translator.rules.js). from: suggestions come from this many letters. most: results shown at once. near: the nearest words offered when nothing matches; nearSlips: how far away, in letters, a word is still counted as near. slips: how many letters may differ for a word of up to shortTo letters, and beyond. closeShare: a phrase counts as close when this share of its words are in what was typed.",
+    "from": 2,
+    "most": 40,
+    "near": 3,
+    "nearSlips": 6,
+    "shortTo": 5,
+    "slipsShort": 1,
+    "slipsLong": 2,
+    "closeShare": 0.5
+  }
+}

@@ -4,8 +4,10 @@
  * ends with it: a wait never settles, a delayed call never comes, a tween stops where it is, a frame-by-frame or resize
  * listener and a tap are let go of, a task's `finally` runs. So nothing a scene started can run on into the next scene,
  * and no scene keeps its own "am I still on?" switch to check after each wait (the 23 Nov freeze: a person's talk kept
- * flapping on a picture the next scene had taken down). It is the one door to the stage's clock and taps: the page, the
- * round and each kit piece have one too, the lifetime of whoever made them (the page's never ends).
+ * flapping on a picture the next scene had taken down). Every wait, delayed call, frame, tap and new-size listener goes
+ * through one: the page, the round and each kit piece have one too, the lifetime of whoever made them (the page's never
+ * ends; a kept piece, the room or the serving spot, moves its own pictures on its own). A picture's own move (its handle's
+ * `to`) still reaches the stage's clock directly in a few pieces (docs/architecture.md), and runs to its end.
  *
  * A scene's steps that wait on one another run as a task: a generator whose every `yield` waits on a promise (a voice, a
  * card's flight, a wait), and which is not stepped on once its lifetime is over. So the end of a scene stops it at
@@ -13,8 +15,9 @@
  *
  * MIND: a wait or tween of a lifetime that has ended never settles. Inside a task that is the point; but a plain `await`
  * on one, or on anything that awaits one, goes no further, silently, and whatever waits on that hangs (a view's closing
- * awaiting it would hold up the round). So a scene's steps run as tasks (`go`), whose promise settles as the lifetime ends,
- * and only a task or a delayed call (`.then`) waits on a lifetime's wait; one asked for after the end warns in development.
+ * awaiting it would hold up the round). So a scene's steps, and any piece's, run as tasks (`go`), whose promise settles as
+ * the lifetime ends, and only a task or a delayed call (`.then`) waits on a lifetime's wait; one asked for after the end
+ * warns in development.
  *
  *   const life = createLife(clock)    clock: { later(ms, fn) -> cancel, tween(obj, props, ms, ease, done) -> stop,
  *                                              tick(fn) -> off, resize(fn) -> off, tap(target, fn) -> off }   (the stage's)

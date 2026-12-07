@@ -1,0 +1,581 @@
+{
+ "_about": "The player's figure: skin tones, hair, the 42 pieces and the 8 colourways, and the ready-made look-alikes a new player picks from, as the design spec gives them (spec 5.3; copied by build/shell/from-spec.mjs). draw: the design lead's words for each shape; the shapes themselves are data/shell/figure.json. price 0: everyone's from the start.",
+ "skin": {
+  "default": 3,
+  "tones": [
+   [
+    "#EDD0B5",
+    "#D6B294"
+   ],
+   [
+    "#E0BB98",
+    "#C79F7C"
+   ],
+   [
+    "#D2A67F",
+    "#B88A64"
+   ],
+   [
+    "#C49A78",
+    "#A07A60"
+   ],
+   [
+    "#B07F5A",
+    "#90623F"
+   ],
+   [
+    "#96663F",
+    "#784E2D"
+   ],
+   [
+    "#7A4F30",
+    "#5F3B22"
+   ],
+   [
+    "#5E3B25",
+    "#472B1A"
+   ]
+  ]
+ },
+ "hairColours": [
+  "#1C1714",
+  "#2E2622",
+  "#4A3426",
+  "#6B4630",
+  "#7A4A33",
+  "#A9A49C"
+ ],
+ "hair": [
+  {
+   "id": "H01",
+   "en": "short crop",
+   "draw": "a cap of hair close to the head, straight fringe line, ears showing"
+  },
+  {
+   "id": "H02",
+   "en": "side-swept short",
+   "draw": "short back and sides, longer top swept to one side, one curved parting line"
+  },
+  {
+   "id": "H03",
+   "en": "fade, textured top",
+   "draw": "sides as a lighter tint band, top a block with a scalloped upper edge"
+  },
+  {
+   "id": "H04",
+   "en": "short curls",
+   "draw": "a rounded cloud with a scalloped edge, close to the head"
+  },
+  {
+   "id": "H05",
+   "en": "short coils",
+   "draw": "a tight round shape with a fine bumpy edge, squared hairline"
+  },
+  {
+   "id": "H07",
+   "en": "bob",
+   "draw": "chin length, blunt lower edge, side parting"
+  },
+  {
+   "id": "H08",
+   "en": "wavy, shoulder",
+   "draw": "S-curve edges ending at the shoulders, centre parting"
+  },
+  {
+   "id": "H09",
+   "en": "long straight",
+   "draw": "to mid-back, two front strands in front of the shoulders"
+  },
+  {
+   "id": "H10",
+   "en": "long curls",
+   "draw": "a wide triangle of scallops to below the shoulders"
+  },
+  {
+   "id": "H11",
+   "en": "one long plait",
+   "draw": "a plait over one shoulder as stacked rounded diamonds, a small band at the end"
+  },
+  {
+   "id": "H13",
+   "en": "bun",
+   "draw": "a circle on the crown, smooth hairline, two short wisps"
+  },
+  {
+   "id": "H14",
+   "en": "braids back",
+   "draw": "five parallel curved lines from hairline to a low bun"
+  }
+ ],
+ "pieces": [
+  {
+   "id": "C01",
+   "slot": "cover",
+   "en": "jersey hijab",
+   "price": 0,
+   "draw": "a soft oval round the face, one fold line at the temple, the drape over neck and chest to the collarbone"
+  },
+  {
+   "id": "C02",
+   "slot": "cover",
+   "en": "pull-on hijab",
+   "price": 0,
+   "draw": "a smooth hood with a seam under the chin, a short cape over the shoulders"
+  },
+  {
+   "id": "C03",
+   "slot": "cover",
+   "en": "sports hijab",
+   "price": 0,
+   "draw": "a close hood tucked into the collar, one contrast piping line"
+  },
+  {
+   "id": "C05",
+   "slot": "cover",
+   "en": "scarf over the hair",
+   "price": 0,
+   "draw": "a light scarf resting on the crown and falling both sides, hairline showing (hair front stays visible)"
+  },
+  {
+   "id": "C06",
+   "slot": "cover",
+   "en": "plain cap (topi)",
+   "price": 0,
+   "draw": "a low cylinder with a flat top, one stitch line near the rim; hair sides stay visible"
+  },
+  {
+   "id": "C08",
+   "slot": "cover",
+   "en": "baseball cap",
+   "price": 0,
+   "draw": "a dome and a curved peak, a button on top, no badge"
+  },
+  {
+   "id": "C09",
+   "slot": "cover",
+   "en": "beanie",
+   "price": 15,
+   "draw": "a rounded cap with a turned-up cuff, five short rib lines"
+  },
+  {
+   "id": "C10",
+   "slot": "cover",
+   "en": "bucket hat",
+   "price": 15,
+   "draw": "a flat-topped cone with a soft brim; sits over hair or over C01 to C03"
+  },
+  {
+   "id": "T01",
+   "slot": "top",
+   "en": "boxy tee",
+   "price": 0,
+   "draw": "plain, crew neck, dropped shoulders, sleeves to the elbow (the body's long sleeve shows below), hem at the hip"
+  },
+  {
+   "id": "T02",
+   "slot": "top",
+   "en": "long-sleeved tee",
+   "price": 0,
+   "draw": "plain, crew neck, cuffs at the wrist"
+  },
+  {
+   "id": "T04",
+   "slot": "top",
+   "en": "oversized hoodie",
+   "price": 0,
+   "draw": "hood behind the neck, kangaroo pocket, hem below the hip, two cord ends"
+  },
+  {
+   "id": "T09",
+   "slot": "top",
+   "en": "short kurta",
+   "price": 0,
+   "draw": "hip to mid-thigh, band collar, three-button placket, straight hem"
+  },
+  {
+   "id": "T10",
+   "slot": "top",
+   "en": "kurti",
+   "price": 0,
+   "draw": "A-line to mid-thigh, small notch neck, full sleeves"
+  },
+  {
+   "id": "T05",
+   "slot": "top",
+   "en": "sweatshirt with a cup",
+   "price": 20,
+   "draw": "ribbed neck, cuffs and hem; one small flat tea-glass shape on the chest, no words"
+  },
+  {
+   "id": "T07",
+   "slot": "top",
+   "en": "oversized shirt",
+   "price": 45,
+   "draw": "pointed collar, placket line, hem at mid-thigh, sleeves loosely cuffed"
+  },
+  {
+   "id": "T08",
+   "slot": "top",
+   "en": "longline tunic shirt",
+   "price": 45,
+   "draw": "to the knee, band collar, side slits from the hip"
+  },
+  {
+   "id": "T11",
+   "slot": "top",
+   "en": "block-print kurta",
+   "price": 150,
+   "draw": "T09 with a printed panel on the chest only: a grid of small eight-point stars in indigo and madder red"
+  },
+  {
+   "id": "L01",
+   "slot": "layer",
+   "en": "loose shawl",
+   "price": 0,
+   "draw": "a long rectangle over both shoulders, short tassel ends"
+  },
+  {
+   "id": "L06",
+   "slot": "layer",
+   "en": "collarless waistcoat",
+   "price": 20,
+   "draw": "band collar, four buttons, straight hem; over a tee or a kurta"
+  },
+  {
+   "id": "L02",
+   "slot": "layer",
+   "en": "denim jacket",
+   "price": 45,
+   "draw": "boxy, two chest pocket flaps, seam lines in a lighter tint"
+  },
+  {
+   "id": "L04",
+   "slot": "layer",
+   "en": "bomber jacket",
+   "price": 45,
+   "draw": "ribbed collar, cuffs and hem, a zip line"
+  },
+  {
+   "id": "L07",
+   "slot": "layer",
+   "en": "open abaya as a coat",
+   "price": 60,
+   "draw": "full-length straight open layer with wide sleeves, shown open over the top and trousers"
+  },
+  {
+   "id": "L11",
+   "slot": "layer",
+   "en": "mirror-work waistcoat",
+   "price": 150,
+   "draw": "L06 with a border of tiny circles (each a light dot in a dark ring) along the front edges"
+  },
+  {
+   "id": "B01",
+   "slot": "bottom",
+   "en": "relaxed jeans",
+   "price": 0,
+   "draw": "straight leg, mid blue, a turned-up cuff"
+  },
+  {
+   "id": "B03",
+   "slot": "bottom",
+   "en": "joggers",
+   "price": 0,
+   "draw": "drawstring, relaxed leg, cuffed ankle"
+  },
+  {
+   "id": "B06",
+   "slot": "bottom",
+   "en": "plain maxi skirt",
+   "price": 0,
+   "draw": "A-line to the ankle, two soft fold lines"
+  },
+  {
+   "id": "B09",
+   "slot": "bottom",
+   "en": "straight shalwar",
+   "price": 0,
+   "draw": "a straight trouser in the top's colour, so T09 or T10 with B09 is a matching set"
+  },
+  {
+   "id": "B02",
+   "slot": "bottom",
+   "en": "wide-leg jeans",
+   "price": 45,
+   "draw": "loose from the hip, hem pooling on the shoe"
+  },
+  {
+   "id": "B05",
+   "slot": "bottom",
+   "en": "pleated wide trousers",
+   "price": 45,
+   "draw": "high waist, one pressed crease line down each leg"
+  },
+  {
+   "id": "B10",
+   "slot": "bottom",
+   "fills": [
+    "top",
+    "bottom"
+   ],
+   "en": "shirt dress",
+   "price": 60,
+   "draw": "collar, placket to the hem, long sleeves, ankle length, a belt line"
+  },
+  {
+   "id": "B11",
+   "slot": "bottom",
+   "fills": [
+    "top",
+    "bottom"
+   ],
+   "en": "jubba",
+   "price": 60,
+   "draw": "ankle length, band collar, short placket, cuffed sleeves, straight cut"
+  },
+  {
+   "id": "S01",
+   "slot": "shoes",
+   "en": "white trainers",
+   "price": 0,
+   "draw": "low, chunky sole, three lace lines, no badge"
+  },
+  {
+   "id": "S02",
+   "slot": "shoes",
+   "en": "house slippers",
+   "price": 0,
+   "draw": "a soft slip-on"
+  },
+  {
+   "id": "S03",
+   "slot": "shoes",
+   "en": "two-tone trainers",
+   "price": 15,
+   "draw": "S01 with a coloured side panel and heel"
+  },
+  {
+   "id": "S06",
+   "slot": "shoes",
+   "en": "leather sandals",
+   "price": 20,
+   "draw": "closed toe, two crossing straps, flat sole"
+  },
+  {
+   "id": "S05",
+   "slot": "shoes",
+   "en": "chunky trainers",
+   "price": 45,
+   "draw": "a thick sole in three stacked layers"
+  },
+  {
+   "id": "A01",
+   "slot": "extra",
+   "en": "round glasses",
+   "price": 0,
+   "draw": "two thin circles and a bridge (as Nani's)"
+  },
+  {
+   "id": "A03",
+   "slot": "extra",
+   "en": "backpack",
+   "price": 0,
+   "draw": "two straps over the shoulders, the bag's top showing behind"
+  },
+  {
+   "id": "A04",
+   "slot": "extra",
+   "en": "sunglasses",
+   "price": 15,
+   "draw": "dark lenses, one highlight stroke"
+  },
+  {
+   "id": "A05",
+   "slot": "extra",
+   "en": "watch",
+   "price": 20,
+   "draw": "a small round face on a plain strap"
+  },
+  {
+   "id": "A07",
+   "slot": "extra",
+   "en": "crossbody bag",
+   "price": 20,
+   "draw": "a small pouch on a diagonal strap across the chest"
+  },
+  {
+   "id": "A08",
+   "slot": "extra",
+   "en": "headphones",
+   "price": 45,
+   "draw": "a band round the neck, two ear cups"
+  }
+ ],
+ "colourways": [
+  {
+   "id": "oat",
+   "en": "oat and ink",
+   "main": "#E9DFCF",
+   "second": "#2A2522",
+   "accent": "#B9B4AC",
+   "neutral": "#FFFFFF",
+   "price": 0
+  },
+  {
+   "id": "sage",
+   "en": "sage and olive",
+   "main": "#9CA78A",
+   "second": "#5F6F52",
+   "accent": "#E6E1D6",
+   "neutral": "#3B3A36",
+   "price": 0
+  },
+  {
+   "id": "indigo",
+   "en": "indigo denim",
+   "main": "#2E3A6E",
+   "second": "#6F86B5",
+   "accent": "#DCE4F0",
+   "neutral": "#F3E7D3",
+   "price": 0
+  },
+  {
+   "id": "mulberry",
+   "en": "mulberry",
+   "main": "#7F1D31",
+   "second": "#B56576",
+   "accent": "#F1DADF",
+   "neutral": "#2A2522",
+   "price": 0
+  },
+  {
+   "id": "terracotta",
+   "en": "terracotta and sand",
+   "main": "#B8643E",
+   "second": "#E0B992",
+   "accent": "#F4E6D4",
+   "neutral": "#4B3317",
+   "price": 10
+  },
+  {
+   "id": "teal",
+   "en": "deep teal and mint",
+   "main": "#1F5C63",
+   "second": "#7FB7A6",
+   "accent": "#E3F0EA",
+   "neutral": "#17333A",
+   "price": 10
+  },
+  {
+   "id": "butter",
+   "en": "butter and saffron",
+   "main": "#F6E2A6",
+   "second": "#E8A33A",
+   "accent": "#FFF8E6",
+   "neutral": "#5A4630",
+   "price": 10
+  },
+  {
+   "id": "rose",
+   "en": "dusty rose and charcoal",
+   "main": "#D4A5A5",
+   "second": "#8C5A63",
+   "accent": "#F7ECEA",
+   "neutral": "#3A3436",
+   "price": 10
+  }
+ ],
+ "lookAlikes": {
+  "girl": [
+   {
+    "skin": 3,
+    "hair": "H09",
+    "top": "T10",
+    "bottom": "B09",
+    "way": "mulberry"
+   },
+   {
+    "skin": 5,
+    "hair": "H10",
+    "top": "T04",
+    "bottom": "B01",
+    "way": "sage"
+   },
+   {
+    "skin": 1,
+    "hair": "H11",
+    "top": "T02",
+    "bottom": "B06",
+    "way": "indigo"
+   },
+   {
+    "skin": 4,
+    "cover": "C02",
+    "top": "T04",
+    "bottom": "B06",
+    "way": "oat"
+   },
+   {
+    "skin": 6,
+    "hair": "H07",
+    "top": "T01",
+    "bottom": "B03",
+    "way": "indigo"
+   },
+   {
+    "skin": 2,
+    "cover": "C05",
+    "hair": "H08",
+    "top": "T10",
+    "bottom": "B09",
+    "way": "sage"
+   }
+  ],
+  "boy": [
+   {
+    "skin": 3,
+    "hair": "H01",
+    "top": "T01",
+    "bottom": "B01",
+    "way": "indigo"
+   },
+   {
+    "skin": 5,
+    "hair": "H04",
+    "top": "T04",
+    "bottom": "B03",
+    "way": "oat"
+   },
+   {
+    "skin": 1,
+    "hair": "H02",
+    "top": "T09",
+    "bottom": "B09",
+    "way": "sage"
+   },
+   {
+    "skin": 6,
+    "hair": "H05",
+    "top": "T02",
+    "bottom": "B01",
+    "way": "mulberry"
+   },
+   {
+    "skin": 4,
+    "hair": "H01",
+    "cover": "C06",
+    "top": "T09",
+    "bottom": "B09",
+    "way": "oat"
+   },
+   {
+    "skin": 2,
+    "hair": "H03",
+    "cover": "C08",
+    "top": "T04",
+    "bottom": "B03",
+    "way": "sage"
+   }
+  ]
+ }
+}

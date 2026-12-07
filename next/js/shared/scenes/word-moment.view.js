@@ -7,8 +7,9 @@
  * the reference for every size and time (data/kit.json wordMoment).
  *
  *   wordMomentView({ stage, say, kit, sounds, send, words, wordCardArt, act })   words: every word the moment may show
- *   act: { pictures() -> refs, draw({ pane, area, words, wait, frames }) -> { slots, play() -> Promise, stop() } }
- *     wait, frames: the scene's lifetime's, so an act's play goes no further once the scene leaves
+ *   act: { pictures() -> refs, draw({ pane, area, words, life, frames }) -> { slots, play() -> Promise } }
+ *     life: the scene's lifetime (js/shared/life.js), frames: a frame-by-frame move on it; play: a task of that lifetime, so
+ *     an act's play goes no further once the scene leaves, and what it started (a sound) it puts out in its `finally`
  *     slots: [{ word, cx, cy, w, h, cardW, hide(), picture?(well) }]  w, h: the shown thing's own drawn box (not its
  *     picture's empty margin: stage.thingBox), which the frame pads evenly; cardW: the word card's width for it (the act's
  *     own rule); picture: the act draws the thing into its card's picture as the scene showed it (else wordCardArt's)
@@ -64,7 +65,7 @@ export function wordMomentView({ stage, say, kit, sounds, send, words, wordCardA
         pane.style.transform = `translate(${(now.w - area.w * k) / 2}px, ${(now.h - area.h * k) / 2}px) scale(${k})`;
       };
       life.onResize(fit);
-      shown = act.draw({ pane, area, words: state.words, wait, frames });
+      shown = act.draw({ pane, area, words: state.words, life, frames });
       stage.uncover();
 
       /**
@@ -132,7 +133,6 @@ export function wordMomentView({ stage, say, kit, sounds, send, words, wordCardA
       if (events.some((e) => e.type === "show")) life.go(play);
     },
     leave() {
-      if (shown) shown.stop();
       if (box) box.remove();
       box = shown = null;
     },

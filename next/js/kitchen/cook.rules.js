@@ -27,6 +27,7 @@
  */
 import { machine } from "../shared/machine.js";
 import { atLevel } from "../shared/round.js";
+import { partsOf } from "../shared/scenes/order.rules.js";
 import { newFire, turn, pass, spend, zone, nearGreen } from "./heat.rules.js";
 import { newHelp, acted, rush, pass as helpPass } from "../shared/kit/help.rules.js";
 import { stepMoment } from "./moment.rules.js";
@@ -316,11 +317,13 @@ export function cookRules({ game, settings, kitchen, kit }) {
           events.push(...out.events.map((e) => ({ ...e, vessel: v, who: x.who })));
           return settle(next, events, { rightMove: true });
         },
-        face(s, mv) {
+        face(s, mv, { round }) {
           const events = [];
           const next = choose(s, mv.vessel, events);
-          // at the levels the dish has its own card, it shows again as the order is said again (Zafar, 13 Nov)
-          events.push({ type: "replay", vessel: mv.vessel, who: s.vessels[mv.vessel].who, dishCard: !!atLevel(kit.levels.dishCard, s.level) });
+          // at the levels the dish has its own card, it shows again as the order is said again (Zafar, 13 Nov): the headline's
+          // cards, as the order's rules list them
+          const pops = partsOf(round.order.for[mv.vessel], { dishCard: !!atLevel(kit.levels.dishCard, s.level) })[0].pops;
+          events.push({ type: "replay", vessel: mv.vessel, who: s.vessels[mv.vessel].who, pops });
           return settle({ ...next, replays: (next.replays || 0) + 1 }, events);
         },
         // a look at a hidden part of a card: free, counted as help, never a right pick nor a miss

@@ -11,12 +11,14 @@
  *       days, and the last such day (grammar-in-play 8(a) 5-6: kept, not read by the stage since 24 Nov); the last day it
  *       was met, for forgetting (8(a) 7, not built); a record kept before fillers (23 Nov) loads with none yet, one kept
  *       before a filler's days with none yet
- *   saveRound(progress, round)        folds a finished round in and stores it
+ *   saveRound(progress, round, ladderK, { left? })   folds a finished round in and stores it; left: a round left part-way
+ *       (the way home through the cog), whose words alone are kept (Zafar, 7 Dec: "A round left part-way keeps the words
+ *       learnt so far, but no badges or best time"): wordsAfter only, nothing a finished round alone earns
  *   afterRound(progress, round, ladderK) -> progress     the same without storing (pure); ladderK: the kit's ladder numbers;
  *       it reads the round's ledger of touches (./kit/touches.rules.js), so a pick graded in any scene counts alike
+ *   wordsAfter(progress, round, ladderK) -> { words, ladder, earned }   the words' part of it, by the same rules
  *   knowing(progress, settings, kit) -> progress     a player who already knows the game's words (settings.words)
  *   triedOf(progress) -> { wordId: true }     the words picked right at least once
- *   wordStage({ earned, tried }, wordId) -> "new" | "learning" | "known"     (a round carries both)
  *   storeProgress(progress)            keeps it for the player's next round
  *   meetNow(progress, key)             something met for good the moment it is shown (the first-time lesson), kept at once
  *   newPlayer() -> id                  a fresh player; the last one made so is forgotten (one at a time), the child's never
@@ -86,20 +88,22 @@ function stepDown(run, ladderK) {
 export const triedOf = (progress) => Object.fromEntries(Object.entries(progress.words || {}).filter(([, w]) => w.right > 0).map(([id]) => [id, true]));
 
 /**
- * How well the child knows a word, as the order's pace reads it (the old game's: old js/shared/rules.js:154-158): known once
- * its shelf pill is earned, learning from one right try, else new. Apart from the ladder, whose stages move only by twos.
- */
-export function wordStage({ earned = {}, tried = {} }, id) {
-  return earned[id] ? "known" : tried[id] ? "learning" : "new";
-}
-
-/**
  * A word's stage follows its run of right first touches (stageOf), and never moves on a round in which it was helped: each
  * place the round's ledger holds touched, in the order the child played it. A round's result may lower a stored stage:
  * a wrong first try steps the run back one stage (stepDown; the builder's 23 Nov hold, "never lowered", is gone with
  * 24 Nov's one ladder: held, any lucky run would stand for good). Forgetting, 8(a) 7, is not built.
  */
 export function afterRound(progress, round, ladderK) {
+  const { words, ladder, earned } = wordsAfter(progress, round, ladderK);
+  // (what a finished round alone earns: its best time, and what it met, the game played)
+  const key = `${round.game}:${round.level}`;
+  const best = { ...progress.best };
+  if (round.cookMs && (!best[key] || round.cookMs < best[key])) best[key] = round.cookMs;
+  return { ...progress, words, ladder, earned, best, met: { ...progress.met, ...round.met, [`played:${round.game}`]: true } };
+}
+
+/** The words' part of a round's end: each word's record, its stage on the ladder and its shelf pill, from the round's ledger. */
+export function wordsAfter(progress, round, ladderK) {
   const words = { ...progress.words };
   const ladder = { ...progress.ladder };
   const earned = { ...progress.earned };
@@ -126,10 +130,7 @@ export function afterRound(progress, round, ladderK) {
   }
   // (once the whole round is in: the run as the round leaves it; a word peeked at keeps its stage, run untouched)
   for (const key of new Set(progressOf(round.touches).map((t) => t.key))) if (!peeked.has(key)) ladder[key] = stageOf(words[key], ladderK);
-  const key = `${round.game}:${round.level}`;
-  const best = { ...progress.best };
-  if (round.cookMs && (!best[key] || round.cookMs < best[key])) best[key] = round.cookMs;
-  return { ...progress, words, ladder, earned, best, met: { ...progress.met, ...round.met, [`played:${round.game}`]: true } };
+  return { words, ladder, earned };
 }
 
 /**
@@ -170,8 +171,8 @@ export function meetNow(progress, key) {
   storeProgress(progress);
 }
 
-export function saveRound(progress, round, ladderK) {
-  const next = afterRound(progress, round, ladderK);
+export function saveRound(progress, round, ladderK, { left = false } = {}) {
+  const next = left ? { ...progress, ...wordsAfter(progress, round, ladderK) } : afterRound(progress, round, ladderK);
   Object.assign(progress, next);
   storeProgress(next);
   return next;

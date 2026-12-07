@@ -3,17 +3,18 @@
  * dishes and each person's face beside theirs, and fills a dish through the states the game names. A game supplies
  * only a dish's art id and its fill state; it never draws its own plates, glasses or labels.
  *
- *   const serving = createServing({ stage, kit, spot, people, art: { base, empty }, dim })
+ *   const serving = createServing({ stage, kit, spot, people, art: { base, empty }, dim, s, life })
  *       spot: the family's plan (where, how big, each dish's place); people: [{ id, face }]
- *   The spot is the round's: made once by the scene that first shows it and kept for the scenes after (the well done's
- *   praise). It starts nothing of its own; each action that waits or moves is handed the lifetime of the scene that asks
- *   (js/shared/life.js), and its settling, twinkles and fades end with that scene:
+ *       life: the round's lifetime (js/shared/life.js): the spot is made by the scene that first shows it and kept for the
+ *       scenes after (the well done's praise and closing), so it moves its own pictures on its own lifetime: a move it
+ *       starts runs to its end, whichever scene asked for it, and stops where it is only as the round ends. A scene waits on
+ *       a move from its own task (its `yield`), and its end ends that wait, not the move:
  *   serving.set(i, ref)                 the dish resting in a state
  *   serving.frame(i, ref)               one frame of a fill (drawn just above the resting dish)
- *   serving.settle(i, life) -> Promise   serving.undim(life)   serving.drop(i) -> Promise   serving.away(seats)
- *   serving.twinkle(i, big, life) -> Promise
+ *   serving.settle(i) -> Promise   serving.undim()   serving.drop(i) -> Promise   serving.away(seats)
+ *   serving.twinkle(i, big) -> Promise
  *   serving.review(checks) -> Promise   the big faces: happy with a hop, or sad with a small shake of the head
- *   serving.praise(text, life) / serving.closeReview() -> Promise     serving.partsOf(i) (its glass, its face) / serving.dishMiddle(i)
+ *   serving.praise(text) / serving.closeReview() -> Promise     serving.partsOf(i) (its glass, its face) / serving.dishMiddle(i)
  *   servingRefs({ kit, art, people }) -> { draw, then }: its dishes and labels, then its drop, twinkles and the review's faces
  */
 export const servingRefs = ({ kit, art, people }) => ({
@@ -21,8 +22,10 @@ export const servingRefs = ({ kit, art, people }) => ({
   then: [kit.art.drop].concat(kit.art.twinkles, people.flatMap((p) => [p.faceHappy, p.faceSad].filter(Boolean))),
 });
 
-export function createServing({ stage, kit, spot, people, art, dim, s }) {
+export function createServing({ stage, kit, spot, people, art, dim, s, life }) {
   const L = kit.look;
+  // (a picture of the spot's moved on the spot's own lifetime)
+  const move = (h, props, ms, ease) => life.tween(h.obj, props, ms, ease);
   const shadows = stage.layer("worktop", "shadows");
   const base = stage.layer("worktop", "spot");
   const veilL = stage.layer("worktop", "veil");
@@ -63,15 +66,15 @@ export function createServing({ stage, kit, spot, people, art, dim, s }) {
     frame(i, ref) {
       dishes[i].over.swap(ref, { rim: spot.gR }).set({ alpha: 1 });
     },
-    /** The dish settles with a small squash and back: a task of the scene's lifetime. */
-    settle(i, life) {
+    /** The dish settles with a small squash and back: a task of the spot's lifetime. */
+    settle(i) {
       const o = dishes[i].pic.obj;
       const sc = o.scaleX;
       return life.go(function* () {
         for (const [k, ms] of V.settle) yield life.tween(o, { scale: sc * k }, ms);
       });
     },
-    undim: (life) => life.tween(veil, { alpha: 0 }, V.undimMs),
+    undim: () => life.tween(veil, { alpha: 0 }, V.undimMs),
     /** These dishes and their faces are away from the spot (orders done right while another is remade); the rest are here. */
     away(list) {
       dishes.forEach((d, i) => {
@@ -80,21 +83,20 @@ export function createServing({ stage, kit, spot, people, art, dim, s }) {
         showFace(d);
       });
     },
-    /** The painted drop that falls into a dish holding what was asked. */
-    async drop(i) {
+    /** The painted drop that falls into a dish holding what was asked: a task of the spot's lifetime. */
+    drop(i) {
       const gw = glassW();
       const w = dishes[i].well;
       const D = V.drop;
       const d = stage.picture(fx, kit.art.drop, { x: w.x + D.x * gw, y: w.y - D.from * gw, w: D.w * gw, alpha: 0 });
-      d.to({ alpha: 1 }, D.fadeMs);
-      await d.to({ y: w.y - D.to * gw }, D.fallMs, "quadIn");
-      d.remove();
+      move(d, { alpha: 1 }, D.fadeMs);
+      return life.go(function* () {
+        yield move(d, { y: w.y - D.to * gw }, D.fallMs, "quadIn");
+        d.remove();
+      });
     },
-    /**
-     * Three small gold twinkles, one after another, in added light. Each waits its turn as a task of the scene's lifetime;
-     * once it shows, its own moves are the stage's and run to their end.
-     */
-    twinkle(i, bigOnes, life) {
+    /** Three small gold twinkles, one after another, in added light: each waits its turn and shows, a task of the spot's lifetime. */
+    twinkle(i, bigOnes) {
       const gw = glassW();
       const w = dishes[i].well;
       const T = V.twinkle;
@@ -103,26 +105,26 @@ export function createServing({ stage, kit, spot, people, art, dim, s }) {
       const cx = w.x + kind.x * gw;
       const cy = w.y + kind.y * gw;
       const spots = T.spots;
-      const shine = async (ref, n) => {
-        const t = stage.picture(fx, ref, { x: cx + spots[n][0] * span, y: cy + spots[n][1] * span, w: span * spots[n][2] });
-        t.obj.setBlendMode("ADD");
-        const full = t.obj.scaleX;
-        t.set({ scale: full * T.from });
-        await t.to({ scale: full, angle: T.turn }, T.inMs);
-        await t.to({ scale: full * T.outTo, angle: 2 * T.turn, alpha: 0 }, T.outMs);
-        t.remove();
-      };
       return Promise.all(
         kit.art.twinkles.map((ref, n) =>
           life.go(function* () {
             yield life.wait(n * T.gapMs);
-            return shine(ref, n);
+            const t = stage.picture(fx, ref, { x: cx + spots[n][0] * span, y: cy + spots[n][1] * span, w: span * spots[n][2] });
+            t.obj.setBlendMode("ADD");
+            const full = t.obj.scaleX;
+            t.set({ scale: full * T.from });
+            yield move(t, { scale: full, angle: T.turn }, T.inMs);
+            yield move(t, { scale: full * T.outTo, angle: 2 * T.turn, alpha: 0 }, T.outMs);
+            t.remove();
           })
         )
       );
     },
-    /** Every dish is looked at: each person's big face pops in at their dish, happy or sad. Never a cross. */
-    async review(checks, faceOf) {
+    /**
+     * Every dish is looked at: each person's big face pops in at their dish, happy or sad. Never a cross. A task of the spot's
+     * lifetime, done once the faces are in; each face's hops or shakes then go on as a task of their own.
+     */
+    review(checks, faceOf) {
       const gaps = dishes.length > 1 ? Math.min(...dishes.slice(1).map((d, i) => Math.hypot(d.well.x - dishes[i].well.x, d.well.y - dishes[i].well.y))) : 0;
       const Rv = V.review;
       const size = dishes.length > 1 ? Math.max(Rv.least, Math.min(Rv.most, Rv.ofGap * gaps)) : Rv.one;
@@ -142,24 +144,29 @@ export function createServing({ stage, kit, spot, people, art, dim, s }) {
         return f;
       });
       big = big.filter(Boolean);
-      await Promise.all(big.map((f) => f.to({ scale: f.full, alpha: 1 }, Rv.popMs, "back")));
-      big.forEach(async (f) => {
-        if (f.right) {
-          const y = f.obj.y;
-          for (let n = 0; n < Rv.hops; n++) {
-            await f.to({ y: y - f.size * Rv.hop }, Rv.stepMs);
-            await f.to({ y }, Rv.stepMs);
-          }
-        } else
-          for (let n = 0; n < Rv.hops; n++) {
-            await f.to({ angle: -Rv.shake }, Rv.stepMs);
-            await f.to({ angle: Rv.shake }, Rv.stepMs);
-            await f.to({ angle: 0 }, Rv.stepMs);
-          }
+      const shown = big;
+      return life.go(function* () {
+        yield Promise.all(shown.map((f) => move(f, { scale: f.full, alpha: 1 }, Rv.popMs, "back")));
+        shown.forEach((f) =>
+          life.go(function* () {
+            if (f.right) {
+              const y = f.obj.y;
+              for (let n = 0; n < Rv.hops; n++) {
+                yield move(f, { y: y - f.size * Rv.hop }, Rv.stepMs);
+                yield move(f, { y }, Rv.stepMs);
+              }
+            } else
+              for (let n = 0; n < Rv.hops; n++) {
+                yield move(f, { angle: -Rv.shake }, Rv.stepMs);
+                yield move(f, { angle: Rv.shake }, Rv.stepMs);
+                yield move(f, { angle: 0 }, Rv.stepMs);
+              }
+          })
+        );
       });
     },
-    /** The praise, on a small white card beside one of the faces, fading in on the scene's lifetime. */
-    praise(text, life) {
+    /** The praise, on a small white card beside one of the faces, fading in on the spot's lifetime. */
+    praise(text) {
       const f = big[big.length - 1];
       if (!f) return;
       const P = V.praise;
@@ -174,13 +181,16 @@ export function createServing({ stage, kit, spot, people, art, dim, s }) {
       life.tween(c, { alpha: 1 }, P.fadeMs);
       praiseCard = c;
     },
-    async closeReview() {
-      await Promise.all(big.map((f) => f.to({ alpha: 0, scale: f.full * V.closeTo }, V.closeMs, "in")));
-      big.forEach((f) => f.remove());
-      big = [];
-      if (praiseCard) praiseCard.destroy();
-      praiseCard = null;
-      dishes.forEach((d) => ((d.looked = false), showFace(d)));
+    /** The big faces and the praise go, and each dish's small face comes back: a task of the spot's lifetime. */
+    closeReview() {
+      return life.go(function* () {
+        yield Promise.all(big.map((f) => move(f, { alpha: 0, scale: f.full * V.closeTo }, V.closeMs, "in")));
+        big.forEach((f) => f.remove());
+        big = [];
+        if (praiseCard) praiseCard.destroy();
+        praiseCard = null;
+        dishes.forEach((d) => ((d.looked = false), showFace(d)));
+      });
     },
     dishMiddle: (i) => ({ x: dishes[i].well.x, y: dishes[i].well.y, r: spot.gR }),
     /**

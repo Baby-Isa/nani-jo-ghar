@@ -1,0 +1,37 @@
+/*
+ * Ajrakh Night: a starter. The spec's token block (Part 7.2) mapped onto the contract's variables, so the look switch
+ * works from the first minute; the theme's builder takes it from here (the contract: js/shell/themes.js; every variable:
+ * css/shell/themes/limewash.css). Every rule in this file starts [data-theme="ajrakh"].
+ */
+[data-theme="ajrakh"] {
+  --sh-page: #161c3d;
+  --sh-page-2: #1e2650;
+  --sh-card: #262f63;
+  --sh-card-2: #1e2650;
+  --sh-edge: #3a4580;
+  --sh-ink: #f6f1e7;
+  --sh-ink-soft: #a9b2d6;
+  --sh-dim: rgba(8, 11, 30, .6);
+  --sh-go: #f2b441;
+  --sh-go-ink: #161c3d;
+  --sh-go-edge: #f2b441;
+  --sh-go-shadow: none;
+  --sh-pick: #f58a6e;
+  --sh-pick-soft: #1e2650;
+  --sh-grown: #a9b2d6;
+  --sh-grown-ink: #161c3d;
+  --sh-font-ui: "Inter", "Nunito Sans", system-ui, sans-serif;
+  --sh-font-title: "Space Grotesk", "Nunito Sans", system-ui, sans-serif;
+  --sh-r-s: 10px;
+  --sh-r-m: 14px;
+  --sh-r-l: 14px;
+  --sh-line: 1px;
+  --sh-shadow-s: none;
+  --sh-shadow-m: none;
+  --sh-shadow-l: none;
+  --sh-btn-shadow: none;
+  --sh-ms: 180ms;
+  --sh-ease: cubic-bezier(.2, .8, .2, 1);
+  --sh-ease-pop: cubic-bezier(.2, .8, .2, 1);
+  --sh-screen-in: sh-in-fade;
+}

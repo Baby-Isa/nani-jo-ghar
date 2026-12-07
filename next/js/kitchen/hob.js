@@ -4,7 +4,7 @@
  *
  *   const hob = createHob({ stage, kitchen, plan, people, onKnob, onFace, life })
  *       life: the cook scene's lifetime (js/shared/life.js): its taps, steam, puffs and moves end with the scene
- *   hob.fire(v, "off" | "high" | "low")      hob.ring(v, heat | null, k)      hob.ringOut(v, ms)      hob.wiggleKnob(v)
+ *   hob.fire(v, "off" | "high" | "low")      hob.ring(v, heat | null, k)      hob.ringOut(v, ms)      hob.wiggleKnob(v) -> Promise
  *   hob.steam(v, on)      hob.puffs(v)      hob.overflow(v, u | null)      hob.chosen(v | null)      hob.stepBack()      hob.knobBox(v) / hob.vesselBox(v)
  *   hobRefs({ kitchen, steamArt, people }) -> { draw, then }: the pictures it draws with, and the steam it shows later
  */
@@ -138,19 +138,24 @@ export function createHob({ stage, kitchen, plan, people, steamArt, onKnob, onFa
       const fade = { get alpha() { return b.ring.alpha; }, set alpha(v) { if (b.ringOut === mine) b.ring.alpha = v; } };
       life.tween(fade, { alpha: 0 }, ms, "linear").then(() => b.ringOut === mine && ((b.ringOut = null), b.ring.clear(), (b.ring.alpha = 1)));
     },
-    /** "Not yet": the knob shakes as one piece, both its pictures together (old kitchen-kit.js:390-393), so the shake shows lit or not. */
-    async wiggleKnob(i) {
+    /**
+     * "Not yet": the knob shakes as one piece, both its pictures together (old kitchen-kit.js:390-393), so the shake shows lit
+     * or not: a task of the scene's lifetime, as the shelf's wiggle is.
+     */
+    wiggleKnob(i) {
       const b = burners[i];
-      if (b.wiggling) return;
+      if (b.wiggling) return Promise.resolve();
       b.wiggling = true;
       const both = [b.knobOff.obj, b.knobOn.obj].map((o) => [o, o.angle]);
       const turn = (d) => Promise.all(both.map(([o, rest]) => life.tween(o, { angle: rest + d }, H.wiggle.ms)));
-      for (let n = 0; n < H.wiggle.times; n++) {
-        await turn(-H.wiggle.deg);
-        await turn(H.wiggle.deg);
-      }
-      await turn(0);
-      b.wiggling = false;
+      return life.go(function* () {
+        for (let n = 0; n < H.wiggle.times; n++) {
+          yield turn(-H.wiggle.deg);
+          yield turn(H.wiggle.deg);
+        }
+        yield turn(0);
+        b.wiggling = false;
+      });
     },
     /** With two or three vessels, the chosen one sits in a warm pool of light with a gold ring round its person's face. */
     chosen(i) {

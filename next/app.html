@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Nani jo Ghar</title>
+<!--
+  The app shell: the page around the games (who is playing, the day at Nani's, the map, the library, the purse, the
+  dictionary and the translator). It starts a game by address (index.html?game=&level=&player=) and the game comes back
+  by address (app.html?back=&level=&player=&ended=). Its code is js/shell/, its settings data/shell/, its looks
+  css/shell/themes/ (the contract: js/shell/themes.js). The kit's style sheet brings the faces, the speaker and the
+  turn-your-phone card, so the shell and the games share them.
+-->
+<link rel="stylesheet" href="css/kit.css">
+<link rel="stylesheet" href="css/shell/themes/limewash.css">
+<link rel="stylesheet" href="css/shell/base.css">
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="js/shell/main.js"></script>
+</body>
+</html>

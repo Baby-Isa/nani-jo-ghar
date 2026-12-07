@@ -80,6 +80,6 @@ export function* carry({ stage, life, plan, i, box, pan, serving, hob, frames, p
   );
   box.raise(stage.layer("worktop", "vessels"));
   if (left) hob.fire(i, "low");
-  serving.settle(i, life);
+  serving.settle(i);
   yield pan.dip();
 }

@@ -1,0 +1,77 @@
+{
+ "_about": "The word books' topics, as the design spec gives them (spec 5.5; copied by build/shell/from-spec.mjs). Which confirmed words belong to each topic is data/shell/dictionary.json.",
+ "wordBooks": [
+  {
+   "id": "kitchen",
+   "en": "the kitchen",
+   "picture": "a pan and a ladle",
+   "start": [
+    "cook-paani",
+    "cook-dudh",
+    "cook-chai",
+    "cook-khun",
+    "spi-10",
+    "veg-14",
+    "veg-13",
+    "spi-16",
+    "spi-02",
+    "spi-05"
+   ]
+  },
+  {
+   "id": "food",
+   "en": "food and drink",
+   "picture": "a bowl of fruit"
+  },
+  {
+   "id": "family",
+   "en": "family and people",
+   "picture": "three faces in round frames"
+  },
+  {
+   "id": "hello",
+   "en": "greetings",
+   "picture": "a waving hand"
+  },
+  {
+   "id": "numbers",
+   "en": "numbers",
+   "picture": "three dots on a tile"
+  },
+  {
+   "id": "colours",
+   "en": "colours",
+   "picture": "a fan of swatches"
+  },
+  {
+   "id": "body",
+   "en": "the body",
+   "picture": "a hand"
+  },
+  {
+   "id": "home",
+   "en": "home and its things",
+   "picture": "a door and a key"
+  },
+  {
+   "id": "clothes",
+   "en": "clothes",
+   "picture": "a folded shirt"
+  },
+  {
+   "id": "animals",
+   "en": "animals",
+   "picture": "a goat and a hen"
+  },
+  {
+   "id": "sky",
+   "en": "weather and time",
+   "picture": "a sun behind a cloud"
+  },
+  {
+   "id": "describe",
+   "en": "describing words",
+   "picture": "a big cup beside a small cup"
+  }
+ ]
+}

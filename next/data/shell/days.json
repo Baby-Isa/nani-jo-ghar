@@ -1,0 +1,287 @@
+{
+ "_about": "Story mode's first eight days, as the design spec gives them (spec 5.2; copied by build/shell/from-spec.mjs). A day is an ordered list of stages; a stage that is not built is passed over; playable: the day can be played tonight; opens: the places it opens on the map.",
+ "days": [
+  {
+   "n": 1,
+   "id": "chai-for-nana",
+   "place": "kitchen",
+   "sky": "sunny",
+   "playable": true,
+   "opens": [
+    "library",
+    "stall"
+   ],
+   "stages": [
+    {
+     "stage": "door",
+     "line": "the reason for chai today"
+    },
+    {
+     "stage": "game",
+     "game": "chai",
+     "level": 1,
+     "built": true
+    },
+    {
+     "stage": "game",
+     "game": "maani",
+     "level": 1,
+     "built": false
+    },
+    {
+     "stage": "book",
+     "pages": [
+      "door",
+      "chai-things",
+      "serve"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "id": "breakfast",
+   "place": "kitchen",
+   "sky": "sunny",
+   "playable": false,
+   "opens": [],
+   "stages": [
+    {
+     "stage": "door"
+    },
+    {
+     "stage": "game",
+     "game": "eggs",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "chai",
+     "level": 2,
+     "built": true
+    },
+    {
+     "stage": "book"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "id": "a-day-at-home",
+   "place": "house",
+   "sky": "rainy",
+   "playable": false,
+   "opens": [
+    "house.games"
+   ],
+   "stages": [
+    {
+     "stage": "door"
+    },
+    {
+     "stage": "game",
+     "game": "hide-and-seek",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "put-it-back",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "clean-up",
+     "built": false
+    },
+    {
+     "stage": "book"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "id": "the-clinic",
+   "place": "clinic",
+   "sky": "cloudy",
+   "playable": false,
+   "opens": [
+    "clinic"
+   ],
+   "stages": [
+    {
+     "stage": "door"
+    },
+    {
+     "stage": "ride",
+     "by": "car"
+    },
+    {
+     "stage": "game",
+     "game": "waiting-room",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "body-chart",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "pharmacy",
+     "built": false
+    },
+    {
+     "stage": "book"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "id": "town-and-shops",
+   "place": "bazaar",
+   "sky": "rainy",
+   "playable": false,
+   "opens": [
+    "bazaar"
+   ],
+   "stages": [
+    {
+     "stage": "door"
+    },
+    {
+     "stage": "pack-bag"
+    },
+    {
+     "stage": "game",
+     "game": "town-map",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "market",
+     "built": false
+    },
+    {
+     "stage": "book"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "id": "the-farm",
+   "place": "farm",
+   "sky": "sunny",
+   "playable": false,
+   "opens": [
+    "farm"
+   ],
+   "stages": [
+    {
+     "stage": "door"
+    },
+    {
+     "stage": "pack-bag"
+    },
+    {
+     "stage": "ride",
+     "by": "car"
+    },
+    {
+     "stage": "game",
+     "game": "feed",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "collect-eggs",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "photo-shoot",
+     "built": false
+    },
+    {
+     "stage": "book"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "id": "school-day",
+   "place": "school",
+   "sky": "cloudy",
+   "playable": false,
+   "opens": [
+    "school"
+   ],
+   "stages": [
+    {
+     "stage": "door"
+    },
+    {
+     "stage": "game",
+     "game": "getting-ready",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "pack-school-bag",
+     "built": false
+    },
+    {
+     "stage": "ride",
+     "by": "bus"
+    },
+    {
+     "stage": "game",
+     "game": "blackboard",
+     "built": false
+    },
+    {
+     "stage": "book"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "id": "the-beach",
+   "place": "beach",
+   "sky": "sunny",
+   "playable": false,
+   "opens": [
+    "beach"
+   ],
+   "stages": [
+    {
+     "stage": "door"
+    },
+    {
+     "stage": "pack-bag"
+    },
+    {
+     "stage": "ride",
+     "by": "car"
+    },
+    {
+     "stage": "game",
+     "game": "shells",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "sandcastle",
+     "built": false
+    },
+    {
+     "stage": "game",
+     "game": "picnic",
+     "built": false
+    },
+    {
+     "stage": "book"
+    }
+   ]
+  }
+ ]
+}

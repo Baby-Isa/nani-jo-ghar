@@ -6,6 +6,7 @@
  *   chanceFrom(holder) -> () => number in [0, 1)        holder: { seed, drawn }; each draw moves `drawn` on
  *   levelsOf(kit) -> how many levels there are       atLevel(list, level) -> a level's entry
  *   pictureHidden(kit, round, word) -> whether a word's card blurs its picture this round
+ *   wordStage({ earned, tried }, wordId) -> "new" | "learning" | "known"     (a round carries both: the order's rules read it)
  *   newRound({ game, settings, people, level, seed, player, ladder, met, today, best, earned, tried, card, lines }) -> round      today: the day, as text (a greeting is due on the day's first meeting)
  *       settings.order: who orders and what each can ask for, by level (the game's settings file)
  *       people: the family, by id (data/people.json)
@@ -38,6 +39,15 @@ export const atLevel = (list, level) => (Array.isArray(list) && list.length ? li
 
 /** The level hides a card's picture only for a word the child has earned (its shelf pill the speaker alone). */
 export const pictureHidden = (kit, round, word) => !atLevel(kit.levels.cardPicture, round.level) && !!round.earned[word];
+
+/**
+ * How well the child knows a word, as the order's pace reads it (the old game's: old js/shared/rules.js:154-158): known once
+ * its shelf pill is earned, learning from one right try, else new. Apart from the ladder, whose stages move only by twos.
+ * (Here beside pictureHidden, not in ../progress.js: the order's rules work out each card's hold from it.)
+ */
+export function wordStage({ earned = {}, tried = {} }, id) {
+  return earned[id] ? "known" : tried[id] ? "learning" : "new";
+}
 
 function shuffle(list, chance) {
   const a = list.slice();

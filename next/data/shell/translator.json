@@ -1,0 +1,212 @@
+{
+ "_about": "The translator's sentence patterns (js/shell/translator.rules.js). The translator answers only from what is real: a confirmed phrase of the family's (the language data's own), a sentence the language engine builds from a meaning, or single confirmed words. It never turns free English into new Kutchi: a typed line is matched against these patterns, each of which names a meaning the engine itself builds (a function and its parts), with its gaps filled by confirmed words of the kinds given; whatever the engine cannot build whole from confirmed words is not offered. drop: small English words that carry no meaning of their own when words are matched. patterns: en, the English shapes ({name}: a gap); meaning, what the engine is asked for ($name: the word that filled the gap); slots, the kinds of word a gap takes (the lexicon's own: N a naming word, PN a name, A a describing word, Num a number). picker: the quick way in without typing: saying, the patterns offered as pictures; to, who is spoken to (the family, by their ids in data/people.json). A pattern is listed only if the engine builds it whole from confirmed words (the tests prove each one): 'I don't want ...' is left out tonight because one of its words is still a draft.",
+ "drop": [
+  "the",
+  "a",
+  "an",
+  "some",
+  "please",
+  "any"
+ ],
+ "patterns": [
+  {
+   "id": "want",
+   "icon": "icon.heart",
+   "en": [
+    "i want {thing}",
+    "i would like {thing}",
+    "id like {thing}",
+    "can i have {thing}",
+    "i want {n} {thing}",
+    "i would like {n} {thing}",
+    "id like {n} {thing}"
+   ],
+   "meaning": {
+    "fn": "Need",
+    "who": "p1",
+    "thing": {
+     "fn": "Item",
+     "kind": "$thing",
+     "n": "$n"
+    }
+   },
+   "slots": {
+    "thing": [
+     "N"
+    ],
+    "n": [
+     "Num"
+    ]
+   }
+  },
+  {
+   "id": "where",
+   "icon": "icon.search",
+   "en": [
+    "where is {thing}",
+    "wheres {thing}",
+    "where are {thing}"
+   ],
+   "meaning": {
+    "fn": "Where",
+    "thing": {
+     "fn": "Item",
+     "kind": "$thing"
+    }
+   },
+   "slots": {
+    "thing": [
+     "N"
+    ]
+   }
+  },
+  {
+   "id": "where-who",
+   "en": [
+    "where is {who}",
+    "wheres {who}"
+   ],
+   "meaning": {
+    "fn": "Where",
+    "thing": "$who"
+   },
+   "slots": {
+    "who": [
+     "PN"
+    ]
+   }
+  },
+  {
+   "id": "make-me",
+   "en": [
+    "can you make me {thing}",
+    "make me {thing}",
+    "will you make me {thing}"
+   ],
+   "meaning": {
+    "fn": "CanYouMake",
+    "who": "p2",
+    "thing": {
+     "fn": "Item",
+     "kind": "$thing"
+    }
+   },
+   "slots": {
+    "thing": [
+     "N"
+    ]
+   }
+  },
+  {
+   "id": "for-who",
+   "en": [
+    "this is for {who}",
+    "its for {who}",
+    "for {who}"
+   ],
+   "meaning": {
+    "fn": "ForWho",
+    "x": "$who"
+   },
+   "slots": {
+    "who": [
+     "PN"
+    ]
+   }
+  },
+  {
+   "id": "only",
+   "en": [
+    "only {thing}",
+    "just {thing}"
+   ],
+   "meaning": {
+    "fn": "Only",
+    "x": {
+     "fn": "Item",
+     "kind": "$thing"
+    }
+   },
+   "slots": {
+    "thing": [
+     "N"
+    ]
+   },
+   "icon": "icon.done"
+  },
+  {
+   "id": "is",
+   "en": [
+    "{thing} is {quality}"
+   ],
+   "meaning": {
+    "fn": "IsA",
+    "thing": {
+     "fn": "Item",
+     "kind": "$thing"
+    },
+    "quality": "$quality"
+   },
+   "slots": {
+    "thing": [
+     "N"
+    ],
+    "quality": [
+     "A"
+    ]
+   }
+  },
+  {
+   "id": "count",
+   "en": [
+    "{n} {thing}"
+   ],
+   "meaning": {
+    "fn": "Item",
+    "kind": "$thing",
+    "n": "$n"
+   },
+   "slots": {
+    "thing": [
+     "N"
+    ],
+    "n": [
+     "Num"
+    ]
+   }
+  },
+  {
+   "id": "describe",
+   "en": [
+    "{quality} {thing}"
+   ],
+   "meaning": {
+    "fn": "Item",
+    "kind": "$thing",
+    "mods": [
+     "$quality"
+    ]
+   },
+   "slots": {
+    "thing": [
+     "N"
+    ],
+    "quality": [
+     "A"
+    ]
+   }
+  }
+ ],
+ "picker": {
+  "saying": [
+   "want",
+   "where",
+   "only"
+  ],
+  "to": [
+   "nani",
+   "nana",
+   "cousin"
+  ]
+ }
+}

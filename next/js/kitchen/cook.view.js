@@ -16,7 +16,7 @@ import { createCountPills } from "./count-pills.js";
 import { reviewView } from "./review.view.js";
 import { lineOf } from "../shared/lines.rules.js";
 
-export function cookView({ stage, say, kit, kitchen, settings, lines, steps, game, people, ui, send, peek, ctxOf, picOf }) {
+export function cookView({ stage, say, kit, kitchen, settings, lines, steps, game, people, ui, send, peek, ctxOf, picOf, roundLife }) {
   const G = game.rules;
   const A = settings.art;
   const K = kitchen.layout;
@@ -167,7 +167,7 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
       D.hob.ringOut(e.vessel, kitchen.heat.calmMs);
       D.hob.steam(e.vessel, false);
       D.vessels[e.vessel].pan.show(lookOf(s, e.vessel), kitchen.heat.calmMs);
-      D.serving.undim(life);
+      D.serving.undim();
       ui.sounds.play("knob");
     },
     over(e, s) {
@@ -190,7 +190,8 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
     },
     replay(e) {
       const p = ui.round.order.for[e.vessel];
-      ui.cards.replay(e.vessel, e.dishCard ? { line: say.line(p.dishCard, { row: true }), pic: picOf("dish", p) } : null);
+      const dish = e.pops.find((pop) => pop.card === "dish");
+      ui.cards.replay(e.vessel, dish ? { line: say.line(dish.line, { row: true }), pic: picOf("dish", p) } : null);
     },
     step(e, s) {
       onStep(s);
@@ -247,19 +248,26 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
       const v = e.vessel;
       // (a pan poured to its last is spent: its fire goes off)
       const full = s.vessels[v].fire.fire === "spent";
-      chain = chain.then(async () => {
-        ui.cards.served(v);
-        if (full) D.hob.fire(v, "off");
-        D.serving.drop(v).then(() => {
-          ui.sounds.play("drop");
-          ui.sounds.play("glass", { under: true });
-          // a glass closes only once it holds the amount its person asked for, so every one sparkles, a half glass too, whatever
-          // went in: never a verdict (Zafar, 19 Nov; the old game's tray station, :862-875 and :1409-1414)
-          ui.sounds.play("sparkle");
-          D.serving.twinkle(v, false, life);
-        });
-        life.wait(kit.cards.foldAfterMs).then(() => ui.cards.fold(v));
-      });
+      // (a task of the scene's lifetime, as the pour is: a scene ended before its turn comes, the round left mid-pour,
+      // asks nothing of a lifetime that is over)
+      chain = chain.then(() =>
+        life.go(function* () {
+          ui.cards.served(v);
+          if (full) D.hob.fire(v, "off");
+          // (the drop is the spot's and falls to its end; its sounds and twinkle follow it only while this scene stands)
+          const dropped = D.serving.drop(v);
+          life.go(function* () {
+            yield dropped;
+            ui.sounds.play("drop");
+            ui.sounds.play("glass", { under: true });
+            // a glass closes only once it holds the amount its person asked for, so every one sparkles, a half glass too,
+            // whatever went in: never a verdict (Zafar, 19 Nov; the old game's tray station, :862-875 and :1409-1414)
+            ui.sounds.play("sparkle");
+            D.serving.twinkle(v, false);
+          });
+          life.wait(kit.cards.foldAfterMs).then(() => ui.cards.fold(v));
+        })
+      );
     },
     // the dishes looked at, a wrong order shown, and only it made again (./review.view.js)
     ...reviewView({ stage, kit, settings, game, people, ui, send, drawn: () => D, later: (task) => (chain = chain.then(() => life.go(task))), lookOf, counts, cardRoom }),
@@ -317,9 +325,9 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
       ["ground", "shadows", "halos", "hob", "spot", "flames", "marks", "vessels", "things", "veil", "pills", "steam", "rings", "fly", "fx", "labels", "carried"].forEach((name) => stage.layer("worktop", name));
       const who = state.vessels.map((x) => people[x.who]);
       // the hob and the shelf, each made with the scene's lifetime: what they start ends with the scene; the serving spot is
-      // the round's, kept on for well done, each of its moves handed the lifetime of the scene that asks
+      // the round's, kept on for well done, and moves its own pictures on the round's lifetime
       const hob = createHob({ stage, kitchen, plan, people: who, steamArt: kit.art.steam, onKnob: (v) => send({ type: "knob", vessel: v }), onFace: (v) => send({ type: "face", vessel: v }), life });
-      const serving = createServing({ stage, kit, spot: plan.spot, people: who, art: settings.serving.art, dim: settings.serving.dim, s: view.s });
+      const serving = createServing({ stage, kit, spot: plan.spot, people: who, art: settings.serving.art, dim: settings.serving.dim, s: view.s, life: roundLife });
       const shelf = createShelf({ stage, say, kit, k: K, row: rowPlan, wordArt: kit.wordArt, pillShows: (id) => !ui.round.earned[id], onItem: (id) => send({ type: "item", id }), onPill: (id) => say.speak(say.word(id)), life });
       const vessels = plan.vessels.map((at, i) => {
         const sh = settings.vessel.shadow;

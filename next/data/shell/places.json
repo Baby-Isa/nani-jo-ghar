@@ -1,0 +1,208 @@
+{
+ "_about": "The map's places, as the design spec gives them (docs/nightly/2026-12-07/wrapper/spec.md 5.1; copied by build/shell/from-spec.mjs). x, y: a place's centre as shares of the picture's width and height; w, h: its tap box as shares; opens: the number of the day whose story first takes the player there (0: open from the start); opensOn: what opens it within that day; tap: the screen a tap goes to instead of a sheet of games; games: what can be played there; planned: games designed and not built, never shown to a child.",
+ "map": {
+  "view": "tilted-50",
+  "road": [
+   [
+    0.02,
+    0.8
+   ],
+   [
+    0.3,
+    0.76
+   ],
+   [
+    0.62,
+    0.78
+   ],
+   [
+    0.98,
+    0.66
+   ]
+  ],
+  "sea": "left"
+ },
+ "places": [
+  {
+   "id": "house",
+   "en": "Nani's house",
+   "x": 0.43,
+   "y": 0.46,
+   "w": 0.13,
+   "h": 0.42,
+   "opens": 0,
+   "who": [
+    "nani"
+   ],
+   "draw": "two-storey limewash house, sage door, flat roof with a parapet, your room's window lit",
+   "tap": "home",
+   "games": [],
+   "planned": [
+    "hide and seek",
+    "pick it up and put it back",
+    "the clean-up",
+    "sewing with Big Ma (her room)"
+   ],
+   "gamesOpen": 3
+  },
+  {
+   "id": "kitchen",
+   "en": "Nani's kitchen",
+   "x": 0.55,
+   "y": 0.5,
+   "w": 0.11,
+   "h": 0.34,
+   "opens": 0,
+   "who": [
+    "nani",
+    "nana"
+   ],
+   "draw": "the house's side wing: a wide window, steam from a vent, a side door",
+   "games": [
+    {
+     "id": "chai",
+     "levels": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "built": true
+    }
+   ],
+   "planned": [
+    "maani",
+    "the pantry",
+    "eggs at breakfast",
+    "baking"
+   ]
+  },
+  {
+   "id": "stall",
+   "en": "the corner stall",
+   "x": 0.27,
+   "y": 0.62,
+   "w": 0.11,
+   "h": 0.26,
+   "opens": 1,
+   "opensOn": "first-paisa",
+   "who": [],
+   "draw": "a wooden stall with a striped awning, a shelf of six things, a generic keeper",
+   "tap": "shop",
+   "games": []
+  },
+  {
+   "id": "library",
+   "en": "the library",
+   "x": 0.33,
+   "y": 0.2,
+   "w": 0.11,
+   "h": 0.26,
+   "opens": 1,
+   "opensOn": "first-book",
+   "who": [],
+   "draw": "a small one-room building with tall windows, a bench, books seen through the glass",
+   "tap": "library",
+   "games": [],
+   "planned": [
+    "find the book Nani asks for"
+   ]
+  },
+  {
+   "id": "clinic",
+   "en": "the clinic",
+   "x": 0.68,
+   "y": 0.22,
+   "w": 0.11,
+   "h": 0.26,
+   "opens": 4,
+   "who": [
+    "doctor"
+   ],
+   "draw": "a low white building, a green awning, a bench outside; no cross or crescent sign, a plain stethoscope picture",
+   "games": [],
+   "planned": [
+    "waiting room",
+    "the body chart",
+    "pharmacy",
+    "heal games",
+    "send-off"
+   ]
+  },
+  {
+   "id": "bazaar",
+   "en": "the market",
+   "x": 0.74,
+   "y": 0.58,
+   "w": 0.12,
+   "h": 0.28,
+   "opens": 5,
+   "who": [],
+   "draw": "three stalls under cloth awnings in terracotta, indigo and marigold; baskets of fruit and bolts of cloth",
+   "games": [],
+   "planned": [
+    "the town map",
+    "serve",
+    "the X one",
+    "pay",
+    "Big Ma's cloth"
+   ]
+  },
+  {
+   "id": "farm",
+   "en": "the farm",
+   "x": 0.9,
+   "y": 0.42,
+   "w": 0.12,
+   "h": 0.3,
+   "opens": 6,
+   "who": [],
+   "draw": "a barn with a walnut door, a fenced field, one goat and one hen (char.goat.side, char.hen.side by id)",
+   "games": [],
+   "planned": [
+    "feed",
+    "collect the eggs",
+    "the photo shoot",
+    "the corn stall",
+    "home at dusk"
+   ]
+  },
+  {
+   "id": "school",
+   "en": "the school",
+   "x": 0.16,
+   "y": 0.28,
+   "w": 0.12,
+   "h": 0.28,
+   "opens": 7,
+   "who": [],
+   "draw": "a long single-storey building, a row of windows, a plain flagpole with a plain pennant, a bus stop",
+   "games": [],
+   "planned": [
+    "the wake-up clock",
+    "getting ready",
+    "pack the school bag",
+    "the bus",
+    "the blackboard"
+   ]
+  },
+  {
+   "id": "beach",
+   "en": "the beach",
+   "x": 0.08,
+   "y": 0.7,
+   "w": 0.12,
+   "h": 0.28,
+   "opens": 8,
+   "who": [],
+   "draw": "a curve of sand, two beach stalls, a small boat, a sun umbrella",
+   "games": [],
+   "planned": [
+    "shells",
+    "the sandcastle",
+    "the stalls with pay",
+    "the picnic"
+   ]
+  }
+ ]
+}

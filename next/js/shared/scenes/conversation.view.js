@@ -1,7 +1,7 @@
 /*
  * The small conversation scenes' drawing: well done, the serve with its thanks, and the end. Each draws what its rules say and tells the runner when a line has been said or a card shown.
  */
-import { createRoom, roomRefs } from "../kit/people.js";
+import { roomRefs } from "../kit/people.js";
 import { lineHtml } from "../kit/nani-box.js";
 import { createEndScreen } from "../kit/end-screen.js";
 import { rightFirst } from "../kit/touches.rules.js";
@@ -24,7 +24,7 @@ export function wellDoneView({ stage, say, kit, lines, ui, send }) {
   function* praise(meaning) {
     const line = say.line(meaning);
     yield wait(T.wellDoneAfter);
-    if (ui.serving) ui.serving.praise(line.text, life);
+    if (ui.serving) ui.serving.praise(line.text);
     // every card's tick gives one pop, with its sound, as Nani says well done
     ui.cards.seats.forEach((s, i) => (ui.cards.served(i), ui.cards.cheer(i), ui.cards.fold(i)));
     ui.sounds.play("stamp");
@@ -47,7 +47,7 @@ export function wellDoneView({ stage, say, kit, lines, ui, send }) {
 }
 
 /** The serve: everyone back where they ordered from, one tray each, each dish landing on its own; then the thanks. */
-export function serveView({ stage, say, kit, lines, people, ui, send, roomArt, roundLife, trayArt, dishArt }) {
+export function serveView({ stage, say, kit, lines, people, ui, send, roomArt, trayArt, dishArt }) {
   const R = kit.room;
   // (the stage's own clock, through the scene's lifetime)
   let life = null;
@@ -110,8 +110,7 @@ export function serveView({ stage, say, kit, lines, people, ui, send, roomArt, r
     const n = round.people.length;
     const spread = (i) => R.naniX + R.serveSpread[0] + ((stage.sheet.w - R.serveSpread[1] - R.naniX - R.serveSpread[0]) * i) / (n - 1);
     const standing = n > 2 ? round.people.map((p, i) => ({ ...p, spot: spread(i) })) : round.people;
-    room = createRoom({ stage, kit, roomArt, people, standing, lift: 0, walk: false, nani: true, speech: "line", life: roundLife });
-    ui.room = room;
+    room = ui.roomFor({ standing, lift: 0, walk: false, nani: true, speech: "line" }).room;
     // the heads with the speech strip above them, down to the foot of the widest tray's shadow, stay whole at any size, on a
     // resize too; where that cannot fit at the painting's full width the trays stay whole and the people stand lower (the room's)
     stage.keepInView("room", room.headsTop, room.strip(), R.tray.y + (R.tray.h * R.tray.shade) / 2 + R.tray.keepBelow);

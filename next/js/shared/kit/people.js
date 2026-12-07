@@ -5,18 +5,23 @@
  *
  *   roomRefs({ roomArt, people, standing, nani? }) -> the pictures a room needs: its scene names them, to be loaded first
  *   const room = createRoom({ stage, kit, roomArt, people, standing: [{ id, spot }], lift, speech?, life })
+ *       made by the round's bag (js/kitchen/index.js ui.roomFor), never by a scene: it keeps the room standing or makes a new
+ *       one in its place, ending the one before
  *       speech: the kind of bubble its scene shows ("greet", the tallest, or "line"), for the strip kept above the heads
- *       life: the round's lifetime (js/shared/life.js): the room stands, fitting itself to each new size, until another room
- *       is made in its place on the stage or the round ends; a later scene that finds it standing simply uses it
- *   Each action that moves or waits is handed the lifetime of the scene that asks, and ends with it:
- *   room.walkIn(life) -> Promise      room.walkOff() -> Promise      room.mood(seat, "happy" | "neutral")
+ *       life: the round's lifetime (js/shared/life.js): the room stands, fitting itself to each new size, until it is ended
+ *       (room.end(), a new room made in its place) or the round ends
+ *   The room moves its own pictures on its own lifetime (a part of the round's): a walk in or off runs to its end, whichever
+ *   scene asked for it, and stops where it is only as the room ends. A scene waits on it from its own task (its `yield`), and
+ *   its end ends that wait, not the walk. A talk alone is the scene's, as it must stop with its line:
+ *   room.walkIn() -> Promise      room.walkOff() -> Promise      room.mood(seat, "happy" | "neutral")
  *   room.says(seat, said, life) -> said: the person talks from now until their line ends (said, a promise), and stops with
  *       it, or with that scene's lifetime, skipped or left, whichever ends first
- *   room.bubble(seat, html | null)      room.head(seat) -> the head's box on the page      room.figureAt(seat) -> { x, top }
+ *   room.bubble(seat, html | null)      room.head(seat) -> the head's box, in the play area's px      room.figureAt(seat) -> { x, top }
  *   room.bubbleBox() -> where the bubble sits, in the play area's px      room.placeBubble(avoid?) places it again
  *   room.headsTop: the top of the highest head's outline, in world px      room.strip() -> its px
  *   room.fit() after a new frame: the people stand lower for the strip where they must, and across the slice of the room shown
  *   room.key: who stands where (roomKey), so the next scene keeps a room with the same people instead of walking them in again
+ *   room.end(): the room's own lifetime ends (its fitting, its moves), as another is made in its place
  *   room.reading(on)   the bubble's words underlined while they are said      room.nani(mood)   Nani, when she stands in (nani: true)
  */
 /** Who stands where, and how the room is framed: a scene that finds the same room already standing keeps it. */
@@ -26,15 +31,10 @@ export const roomKey = (standing, lift, nani = false) => JSON.stringify([standin
 export const roomRefs = ({ roomArt, people, standing, nani = false }) =>
   [roomArt].concat((nani ? [{ id: "nani" }].concat(standing) : standing).flatMap((p) => Object.values(people[p.id].figure).filter((v) => typeof v === "string")));
 
-// the room standing on each stage now: a new one takes its place, ending the old one's lifetime as it clears the room's view
-const standingOn = new WeakMap();
-
 export function createRoom({ stage, kit, roomArt, people, standing, lift, walk = true, nani = false, speech = "greet", life }) {
   const R = kit.room;
-  // the room's own lifetime, a part of the round's: ended by the next room made on this stage, or with the round
+  // the room's own lifetime, a part of the round's: ended as the next room is made in its place, or with the round
   const own = life.child();
-  if (standingOn.has(stage)) standingOn.get(stage).end();
-  standingOn.set(stage, own);
   stage.clear("room");
   stage.show("room", { lift });
   const back = stage.layer("room", "back");
@@ -70,7 +70,8 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
     const pic = stage.picture(figures, f.neutral, { x: walk ? R.from : xIn(f, plan), y: top0, origin: [0.5, 0], scale: f.scale });
     return { id: p.id, f, plan, x: xIn(f, plan), top0, top: top0, pic, talking: null, mood: "neutral", walking: walk };
   });
-  // the top of a figure's own outline over its head (a cap included), in world px: the highest of the pictures it may show
+  // the top of a figure's own outline over its head (a cap included), in world px, as it rests (not bobbing): the highest
+  // of the pictures it may show
   const crownAt = (f, top) => {
     const [w, ph] = stage.art.size(f.neutral);
     const [hx, , hw] = f.head;
@@ -81,9 +82,17 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
   const nani0 = Math.round(R.armY - nf.armTop * nf.scale);
   let naniX = xIn(nf, R.naniX);
   const naniPic = nani ? stage.picture(figures, nf.neutral, { x: naniX, y: nani0, origin: [0.5, 0], scale: nf.scale }) : null;
-  const everyone = () => seats.map((x) => ({ f: x.f, x: x.x, top: x.top })).concat(naniPic ? [{ f: nf, x: naniX, top: nani0 + drop }] : []);
-  // the highest head in the room, in world px, as the people stand on the counter (Nani's too when she stands in)
-  const headsTop = Math.min(...seats.map((x) => crownAt(x.f, x.top0)).concat(nani ? [crownAt(nf, nani0)] : []));
+  let drop = 0; // world px the people stand lower than on the counter, for the strip
+  /**
+   * Everyone in the room, one row each, as they stand now: each seat (seat: its number), then Nani where she stands in (seat:
+   * null). The one list every reader of the heads maps over: the strip, a bubble's foot, what a card keeps clear of, and the
+   * checks' probe; none tells a seat from Nani by where she is in it.
+   */
+  const everyone = () =>
+    seats.map((x, i) => ({ id: x.id, seat: i, f: x.f, x: x.x, top: x.top })).concat(naniPic ? [{ id: "nani", seat: null, f: nf, x: naniX, top: nani0 + drop }] : []);
+  // the highest head in the room, in world px, as the people stand on the counter (everyone, Nani too when she stands in),
+  // resting: the top of a speaker's bob is allowed for where it is used (the strip, below)
+  const headsTop = Math.min(...everyone().map((p) => crownAt(p.f, p.top)));
 
   /**
    * The speech strip (Zafar, 18 Nov): above the highest head there is always room for one bubble (this scene's kind's height,
@@ -94,7 +103,6 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
   const zoom = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--s")) || 1;
   const bubbleH = () => R.speech[speech][ffNow()] * zoom();
   const strip = () => bubbleH() + R.bubbleGap + R.bubbleMin;
-  let drop = 0; // world px the people stand lower than on the counter, for the strip
   function fit() {
     const s = stage.scaleOf("room");
     drop = Math.max(0, stage.topOf("room") + strip() / s - (headsTop - R.talk.bob));
@@ -111,19 +119,23 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
   fit();
   let bubbleEl = null;
 
-  // a head's outline top on the page, at the top of a speaker's bob
-  const crownOnPage = (x) => stage.toPage("room", 0, crownAt(x.f, x.top) - R.talk.bob)[1];
-  // the strip's foot on the page: the top of the highest head's outline (at the top of a speaker's bob), less the gap
-  const stripFoot = () => Math.min(...everyone().map(crownOnPage)) - R.bubbleGap;
+  // a person's outline top in the play area's px at the TOP OF A SPEAKER'S BOB (what a bubble keeps clear of: the speaker
+  // rises by the bob as they talk)
+  const crownAtBob = (p) => stage.toPage("room", 0, crownAt(p.f, p.top) - R.talk.bob)[1];
+  // the strip's foot in the play area's px: the top of the highest head's outline (at the top of a speaker's bob), less the gap
+  const stripFoot = () => Math.min(...everyone().map(crownAtBob)) - R.bubbleGap;
   /**
-   * A bubble's foot on the page, spanning [l, r] in the play area's px over its speaker: the top of its speaker's own head's
-   * outline less the gap (Zafar, 20 Nov: "the bubble over its own speaker's head", not the tallest head's), and above every
-   * other head it reaches across, so it never covers a face. Never lower than over the speaker, never higher than the strip.
+   * A bubble's foot in the play area's px, spanning [l, r] over its speaker: the top of its speaker's own head's outline less
+   * the gap (Zafar, 20 Nov: "the bubble over its own speaker's head", not the tallest head's), and above every other head it
+   * reaches across, so it never covers a face. Never lower than over the speaker, never higher than the strip. Which heads it
+   * reaches: by each head's box (its resting top, head below); how high: by its outline at the top of the bob (crownAtBob).
    */
   function footOver(seat, l, r) {
-    const heads = everyone().map((x, i) => ({ x, box: i < seats.length ? head(i) : headAt(nf, naniX, nani0 + drop) }));
-    const under = heads.filter((h, i) => i === seat || (h.box.x < r && h.box.x + h.box.w > l));
-    return Math.min(...under.map((h) => crownOnPage(h.x))) - R.bubbleGap;
+    const under = everyone().filter((p) => {
+      const b = head(p);
+      return p.seat === seat || (b.x < r && b.x + b.w > l);
+    });
+    return Math.min(...under.map(crownAtBob)) - R.bubbleGap;
   }
 
   // the bubble's place is worked out from the speaker's head now, so it can be worked out again at a new size
@@ -136,7 +148,7 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
   function placeBubble(seat, avoid) {
     const el = bubbleEl;
     Object.assign(bubbleAt, { seat, avoid });
-    const h = head(seat);
+    const h = head(rowOf(seat));
     // (a bubble grown on a tablet is measured as it shows, and placed in its own zoomed px)
     const z = parseFloat(getComputedStyle(el).zoom) || 1;
     const b = el.getBoundingClientRect();
@@ -168,16 +180,21 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
   refit();
   own.onResize(refit);
 
-  // a figure's head box on the page: from the top of its outline (its cap) down to its head's foot
-  function headAt(f, cx, top) {
+  /**
+   * A person's head box in the play area's px (a row of everyone()): from the RESTING top of its outline (its cap, not
+   * bobbing) down to its head's foot.
+   */
+  function head(p) {
+    const f = p.f;
     const [w] = stage.art.size(f.neutral);
     const [hx, hy, hw, hh] = f.head;
     const k = stage.scaleOf("room");
-    const [x, y] = stage.toPage("room", cx - (w / 2) * f.scale + hx * f.scale, top + hy * f.scale);
-    const crown = stage.toPage("room", 0, crownAt(f, top))[1];
+    const [x, y] = stage.toPage("room", p.x - (w / 2) * f.scale + hx * f.scale, p.top + hy * f.scale);
+    const crown = stage.toPage("room", 0, crownAt(f, p.top))[1];
     return { x, y: Math.min(y, crown), w: hw * f.scale * k, h: y + hh * f.scale * k - Math.min(y, crown) };
   }
-  const head = (seat) => headAt(seats[seat].f, seats[seat].x, seats[seat].top);
+  // a seat's own row
+  const rowOf = (seat) => everyone().find((p) => p.seat === seat);
 
   /**
    * While a person speaks, their talking picture flaps against their resting (neutral) one, with a small bob, as the standard
@@ -211,20 +228,24 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
     strip,
     fit,
     key: roomKey(standing, lift, nani),
-    /** Everyone comes in from the right at once, with a small hop (on the scene's lifetime), and stands at their spot. */
-    async walkIn(life) {
-      await Promise.all(
+    end: () => own.end(),
+    /** Everyone comes in from the right at once, with a small hop, and stands at their spot (on the room's lifetime). */
+    walkIn() {
+      return Promise.all(
         seats.map((s) => {
-          life.tween(s.pic.obj, { y: s.top - R.hop, yoyo: true, repeat: R.hops }, R.hopMs, "linear");
-          return s.pic.to({ x: s.x }, kit.order.walkIn, "cubicOut").then(() => ((s.walking = false), s.pic.set({ x: s.x })));
+          own.tween(s.pic.obj, { y: s.top - R.hop, yoyo: true, repeat: R.hops }, R.hopMs, "linear");
+          return own.tween(s.pic.obj, { x: s.x }, kit.order.walkIn, "cubicOut").then(() => ((s.walking = false), s.pic.set({ x: s.x })));
         })
       );
     },
-    async walkOff() {
-      for (const s of seats) {
-        s.walking = true;
-        await s.pic.to({ x: R.from }, R.walkOffMs, "cubicIn");
-      }
+    /** Everyone walks off to the right, one after another: a task of the room's lifetime. */
+    walkOff() {
+      return own.go(function* () {
+        for (const s of seats) {
+          s.walking = true;
+          yield own.tween(s.pic.obj, { x: R.from }, R.walkOffMs, "cubicIn");
+        }
+      });
     },
     /**
      * A person says a line: they talk from now until the line ends (said: its voice, or its time to be read), whatever their
@@ -244,7 +265,7 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
       seats[seat].mood = mood;
       seats[seat].pic.swap(seats[seat].f[mood]);
     },
-    head,
+    head: (seat) => head(rowOf(seat)),
     /** One bubble at a time, centred over the speaker's head with its tail pointing down. */
     bubble(seat, html, kind = "", avoid = null) {
       if (bubbleEl) bubbleEl.remove();
@@ -285,14 +306,17 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
         const [x, y] = stage.toPage("room", px + c.x, py + c.y);
         return { x, y, w: c.w * k, h: c.h * k };
       });
-      return seats.map((s, i) => head(i)).concat(naniPic ? [headAt(nf, naniX, nani0 + drop)] : [], named);
+      return everyone().map(head).concat(named);
     },
-    /** For the checks: where each person's head is on the page (from the top of its outline), and the speech strip. */
+    /**
+     * For the checks: where each person's head is on the page (from the resting top of its outline), and the speech strip:
+     * the one place the room's play area px are turned into the page's.
+     */
     probe() {
       const r = stage.el.play.getBoundingClientRect();
-      const heads = seats.map((s, i) => ({ id: s.id, ...head(i) })).concat(naniPic ? [{ id: "nani", ...headAt(nf, naniX, nani0 + drop) }] : []);
       const foot = stripFoot();
-      return heads
+      return everyone()
+        .map((p) => ({ id: p.id, ...head(p) }))
         .map((h) => ({ kind: "head", id: h.id, x: r.left + h.x, y: r.top + h.y, w: h.w, h: h.h }))
         .concat({ kind: "strip", id: 0, x: r.left, y: r.top + foot - bubbleH(), w: r.width, h: bubbleH() });
     },

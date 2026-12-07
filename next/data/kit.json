@@ -1,5 +1,9 @@
 {
  "_about": "The shared kit's numbers, the same in every mode.",
+ "home": {
+  "_about": "The game's way home (Zafar, 7 Dec: an app shell around the game that launches it and is come back to): address, the page every game goes back to, whether or not it was opened from there, as the end screen's \"All games\" is pressed or the cog's home. It is told only back (the game), level, player (the player's id) and ended: round (a round was finished first) or left (the child left part-way, through the cog). What was played is already in the player's record: a finished round's progress as it ended; a round left part-way keeps its words only, by the same rules, and nothing a finished round alone earns, no badges or best time (Zafar, 7 Dec; js/main.js leave).",
+  "address": "app.html"
+ },
  "levels": {
   "_about": "What a level means everywhere. count: how many levels there are; every list below has one entry a level (check step 1). decoys: things on offer nobody asked for. lookalike: one decoy looks like a wanted thing. hintS: seconds without a right move before help comes, counted from the step's start (Zafar, 19 Nov: 7, 8, 9, 10; was old chai's 7, 9, 11, 13), the clock standing still only while the step's own first light is still to come, so help never lands on that light. mistakes (the kit's rule, js/shared/kit/mistakes.rules.js, the kitchen applying it): whether a pan the child may fill (the chosen one, not yet poured, not boiling over) takes a wrong thing or a wrong amount; where it does not, the thing is refused with the wiggle and Nani's \"no\" (lines.no); mostOfOne: where it does, the most spoonfuls of any one counted thing, while water, milk and the tea go in once each (the standard's principle 6, every game's rule, Zafar, 19 Nov; it replaces old chai's caps, sugar at the number asked and the asked spice at one, SH-38). cardEnglish, cardPicture: whether the order card shows them or hides them behind a tap. dishCard: the dish's own card pops as the dish's word is said in the headline. wordAtTap: a thing's word is said as it goes in. countAloud, countAsWords: counting is said, and shown as number words (else dots).",
   "count": 4,
@@ -73,7 +77,7 @@
   "hintDotGap": 0.833
  },
  "words": {
-  "_about": "holdMs: the least time a big card is held as its word is said, by how well the child knows the word, not by level (old chai's numbers and rule, old js/shared/rules.js:154-163; Zafar, 19 Nov): new; learning, from one right try; known, once its shelf pill is earned (js/shared/progress.js wordStage).",
+  "_about": "holdMs: the least time a big card is held as its word is said, by how well the child knows the word, not by level (old chai's numbers and rule, old js/shared/rules.js:154-163; Zafar, 19 Nov): new; learning, from one right try; known, once its shelf pill is earned (js/shared/round.js wordStage; the order's rules give each card its hold).",
   "holdMs": {
    "new": 1500,
    "learning": 1000,

@@ -1,0 +1,35 @@
+/*
+ * Bazaar Poster: a starter. The spec's token block (Part 7.3) mapped onto the contract's variables, so the look switch
+ * works from the first minute; the theme's builder takes it from here (the contract: js/shell/themes.js; every variable:
+ * css/shell/themes/limewash.css). Every rule in this file starts [data-theme="bazaar"].
+ */
+[data-theme="bazaar"] {
+  --sh-page: #f4b62e;
+  --sh-page-2: #22306e;
+  --sh-card: #fff4df;
+  --sh-card-2: #fff4df;
+  --sh-edge: #1e1410;
+  --sh-ink: #1e1410;
+  --sh-ink-soft: #4a3a2e;
+  --sh-go: #c2301c;
+  --sh-go-ink: #fff4df;
+  --sh-go-edge: #1e1410;
+  --sh-go-shadow: 6px 6px 0 #1e1410;
+  --sh-pick: #22306e;
+  --sh-pick-soft: #fff4df;
+  --sh-font-title: "Anybody", "Nunito Sans", system-ui, sans-serif;
+  --sh-w-title: 900;
+  --sh-r-s: 6px;
+  --sh-r-m: 6px;
+  --sh-r-l: 6px;
+  --sh-r-btn: 40px;
+  --sh-line: 3px;
+  --sh-shadow-s: 3px 3px 0 #1e1410;
+  --sh-shadow-m: 6px 6px 0 #1e1410;
+  --sh-shadow-l: 6px 6px 0 #1e1410;
+  --sh-btn-shadow: 3px 3px 0 #1e1410;
+  --sh-ms: 200ms;
+  --sh-ease-pop: cubic-bezier(.2, .9, .3, 1.04);
+  --sh-art-line: #1e1410;
+  --sh-art-line-w: 3;
+}

@@ -6,8 +6,10 @@
  *       lines: the game's lines map, made once by whoever starts the round (js/shared/lines.rules.js), each scene reading
  *       its slots from it
  *   scenesWithViews({ ...the same, stage, say, people, send, tree, round, roundLife, player?, meet? }) -> the same list with its drawing
- *       roundLife: the round's lifetime (js/shared/life.js), for the kit made once for the round
+ *       roundLife: the round's lifetime (js/shared/life.js), for the kit made once for the round (its bag: the cards, the
+ *       light, the room standing, ui.roomFor({ standing, lift, nani?, walk?, speech? }) -> { room, kept })
  *       player: { name, renew() } who is playing, for the cog; meet(key): a first-time thing kept as it is shown
+ *       leave("left"): the way home, for the cog's home button (js/main.js)
  *       round.lab "wrong-order" (the labs page): the list from the cooking on, its dishes made (./lab.rules.js)
  */
 import { orderRules } from "../shared/scenes/order.rules.js";
@@ -35,7 +37,7 @@ export function kitchenScenes({ game, settings, kitchen, kit, lines, views = () 
 /** The same list with a screen: the kit's cards and sounds are made once for the round and shared by its scenes. */
 export async function scenesWithViews(parts) {
   const { game, settings, kitchen, kit, lines, stage, say, people, round, roundLife } = parts;
-  const [{ createNaniBox }, { createCards }, { createSounds }, { showWrongOrder }, { orderView }, conv, { cookView }, { createLight }, { createCog }, { greetingView }, { wordMomentView }, { pourMoment }, { momentScene }] = await Promise.all([
+  const [{ createNaniBox }, { createCards }, { createSounds }, { showWrongOrder }, { orderView }, conv, { cookView }, { createLight }, { createCog }, { greetingView }, { wordMomentView }, { pourMoment }, { momentScene }, { createRoom, roomKey }] = await Promise.all([
     import("../shared/kit/nani-box.js"),
     import("../shared/kit/order-card.js"),
     import("../shared/kit/sounds.js"),
@@ -49,14 +51,30 @@ export async function scenesWithViews(parts) {
     import("../shared/scenes/word-moment.view.js"),
     import("./pour-moment.js"),
     import("../shared/scenes/word-moment.pictures.js"),
+    import("../shared/kit/people.js"),
   ]);
   const A = settings.art;
   const G = game.rules;
   const picOf = (item, person) => G.cardArt(item, person.asks, A) || kit.wordArt[item.word].art;
   const sounds = createSounds({ kit, say, stage });
+  // (a round ended part-way, the way home, leaves no loop sounding)
+  roundLife.onEnd(() => sounds.stopAll());
   document.querySelectorAll(".light").forEach((el) => el.remove());
-  const ui = { round, sounds, room: null, serving: null, light: createLight({ kit, stage, life: roundLife }) };
-  ui.cog = createCog({ stage, kit, sounds, player: parts.player });
+  const ui = { round, sounds, serving: null, light: createLight({ kit, stage, life: roundLife }) };
+  // the room standing now, the one place it is kept: the bag makes it on the round's lifetime. A scene asks for its people
+  // where they stand; the room standing is kept if it has the same people and is still on show (the order after the
+  // greeting: kept, so they never walk in again), else a new one is made in its place and the one before ends
+  let standing = null;
+  ui.roomFor = (opts) => {
+    const kept = !!standing && standing.key === roomKey(opts.standing, opts.lift, !!opts.nani) && stage.showing() === "room";
+    if (!kept) {
+      if (standing) standing.end();
+      standing = createRoom({ stage, kit, roomArt: kitchen.art.room, people, ...opts, life: roundLife });
+    }
+    return { room: standing, kept };
+  };
+  // (its home goes home part-way; the "?" and the recipe book do nothing yet)
+  ui.cog = createCog({ stage, kit, sounds, player: parts.player, onPick: (pick) => pick === "home" && parts.leave && parts.leave("left") });
   stage.el.side.style.backgroundImage = `url(${stage.art.file(kit.art.panel)})`;
   ui.nani = createNaniBox({ stage, say, kit, face: people.nani.face });
   ui.cards = createCards({ stage, say, kit, round, people, picOf, light: ui.light, sounds, life: roundLife, onPeek: (word, what) => parts.send({ type: "peek", word, what }), onFace: (seat) => parts.send({ type: stage.showing() === "room" ? "repeat" : "face", who: round.order.for[seat].who, vessel: seat }) });

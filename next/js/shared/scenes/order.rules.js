@@ -9,10 +9,12 @@
  *   orderRules({ settings, kit }) -> { start, move, leave }
  *   moves: said | skip | repeat {who} | peek {word} | lessoned
  *   events: person {seat} | part {seat, part: {kind, lands, pops, …}} | landed {seat, items} | skipped | folded
- *   partsOf(person, { dishCard? }) -> [part]   the parts, each with the cards it pops and on which word
+ *           | repeat {who, pops}: the order said again, its headline's cards (the dish's own where the level shows it)
+ *   partsOf(person, { dishCard?, holdOf? }) -> [part]   the parts, each with the cards it pops, on which word, and how long
+ *       each is held (holdOf(word) -> ms; none: 0)
  */
 import { machine } from "../machine.js";
-import { atLevel, pictureHidden } from "../round.js";
+import { atLevel, pictureHidden, wordStage } from "../round.js";
 
 const SPEAKERS = ["each", "nani"];
 // what the child has met once the first-time lesson has played (progress keeps it)
@@ -24,29 +26,30 @@ const LESSON_MET = "revealCard";
  * end, so the row only ever moves forward as the order is said (Zafar, 18 Nov).
  *
  * Each part also says which big cards pop as it is said, in turn, and on which word (`pops`), so the view only follows:
- *   { card: "dish" | a row's id, word: the word the card is (held by how well the child knows it), onWord: it pops as its
- *     own word is heard in the line (else as its turn comes, once the line is heard), withLine: it is held until the line
- *     ends too (else only its word's time, the rest of the sentence said after it has gone) }
+ *   { card: "dish" | a row's id, line: the card's meaning, word: the word the card is, hold: the least time it is held (by
+ *     how well the child knows its word: the kit's words.holdMs), onWord: it pops as its own word is heard in the line (else
+ *     as its turn comes, once the line is heard), withLine: it is held until the line ends too (else only its hold, the
+ *     rest of the sentence said after it has gone) }
  * At the levels that show the dish's own card (dishCard), the headline's first card is the dish's, popping on the dish's word
  * and held with the line; the row the headline names (the lines map's `lands`, `inHeadline` on its row) pops after it. Past
  * those levels the row the headline names pops on its own word and is held the other cards' time (Zafar, 21 Nov). Each other
  * part pops its own row as it is heard, held with its line. At most one card of a part pops on its word.
  */
-export function partsOf(person, { dishCard = false } = {}) {
+export function partsOf(person, { dishCard = false, holdOf = () => 0 } = {}) {
   const said = person.items.filter((i) => i.said);
   const late = said.filter((i) => i.inHeadline && i.atServe).map((i) => i.id);
   const head = { kind: "headline", line: person.headline, lands: said.filter((i) => i.inHeadline && !i.atServe).map((i) => i.id) };
   const parts = [head].concat(said.filter((i) => !i.inHeadline).map((i) => ({ kind: "item", item: i.id, lands: [i.id] })));
   const last = parts[parts.length - 1];
   parts[parts.length - 1] = { ...last, lands: last.lands.concat(late) };
-  const wordOf = (id) => person.items.find((i) => i.id === id).word;
+  const itemOf = (id) => person.items.find((i) => i.id === id);
   return parts.map((part) => {
     const first = part.lands[0];
     const named = part.kind === "headline" && !dishCard;
-    const pops = (part.kind === "headline" && dishCard ? [{ card: "dish", word: person.dishWord, onWord: !!person.dishWord, withLine: true }] : []).concat(
-      first ? [{ card: first, word: wordOf(first), onWord: named, withLine: !named }] : []
-    );
-    return { ...part, pops };
+    // (the dish's own card first, where the level shows it, held with the line; then the row the part lands first)
+    const dish = part.kind === "headline" && dishCard ? [{ card: "dish", line: person.dishCard, word: person.dishWord, onWord: !!person.dishWord, withLine: true }] : [];
+    const row = first ? [{ card: first, line: itemOf(first).meaning, word: itemOf(first).word, onWord: named, withLine: !named }] : [];
+    return { ...part, pops: dish.concat(row).map((pop) => ({ ...pop, hold: holdOf(pop.word) })) };
   });
 }
 
@@ -55,13 +58,15 @@ export function orderRules({ settings, kit }) {
   if (!SPEAKERS.includes(speaker)) throw new Error(`order: "${speaker}" is not a way of speaking the order`);
   if (speaker !== "each") throw new Error(`order: speaking the order as "${speaker}" is not built yet`);
 
-  // the parts as this round's level says them: the dish's own card pops only at the levels that show it
-  const partsAt = (person, round) => partsOf(person, { dishCard: !!atLevel(kit.levels.dishCard, round.level) });
+  // the parts as this round's level says them: the dish's own card pops only at the levels that show it; each card held by
+  // how well the child knows its word as the round stands
+  const partsAt = (person, round) => partsOf(person, { dishCard: !!atLevel(kit.levels.dishCard, round.level), holdOf: (word) => kit.words.holdMs[wordStage(round, word)] });
   const partEvent = (s, round) => {
     const person = round.order.for[s.seat];
     const parts = partsAt(person, round);
     const part = parts[s.part];
-    return { type: "part", seat: s.seat, who: person.who, spokenBy: person.spokenBy, part, last: s.part === parts.length - 1, lesson: !!s.lesson && !s.lessoned && s.lesson.seat === s.seat && s.lesson.part === s.part ? LESSON_MET : null, dishCard: s.part === 0 && atLevel(kit.levels.dishCard, round.level) ? person.dishCard || true : null };
+    const lesson = !!s.lesson && !s.lessoned && s.lesson.seat === s.seat && s.lesson.part === s.part ? LESSON_MET : null;
+    return { type: "part", seat: s.seat, who: person.who, spokenBy: person.spokenBy, part, last: s.part === parts.length - 1, lesson };
   };
   const unsaid = (person) => person.items.filter((i) => !i.said).map((i) => i.id);
 
@@ -92,7 +97,8 @@ export function orderRules({ settings, kit }) {
         },
         // hearing a person again and a look at a hidden part are help: free, counted, never a verdict
         repeat(s, mv, { round }) {
-          return { state: { ...s, repeats: s.repeats + 1 }, events: [{ type: "repeat", who: mv.who, dishCard: !!atLevel(kit.levels.dishCard, round.level) }] };
+          const person = round.order.for.find((p) => p.who === mv.who);
+          return { state: { ...s, repeats: s.repeats + 1 }, events: [{ type: "repeat", who: mv.who, pops: partsAt(person, round)[0].pops }] };
         },
         peek: (s, mv) => ({ state: { ...s, peeks: s.peeks.concat(mv.word) }, events: [] }),
         lessoned: (s) => ({ state: { ...s, lessoned: true }, events: [] }),

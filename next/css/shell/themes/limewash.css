@@ -1,0 +1,270 @@
+/*
+ * Limewash Morning, the default theme: the shell in the game's own look, so it sits beside chai. Every colour here is the kit's
+ * (data/kit.json look.vars, fed to the page as variables by setLook) or the house palette's (docs/design-language/art-bible.md).
+ *
+ * This file is also the list of everything a theme may set. A theme is one file like this one, its variables written
+ * under [data-theme="<id>"] alone; whatever it leaves out keeps the value here. The contract is the comment at
+ * the top of js/shell/themes.js.
+ */
+:root, [data-theme="limewash"] {
+  /* ---- the page and its surfaces ---- */
+  --sh-page: var(--page, #f3e7d3);            /* the ground behind every screen */
+  --sh-page-2: var(--stone, #dfd5cd);         /* a second ground: the bar, a shelf's back, a quiet panel */
+  --sh-card: #fffdf8;                      /* cards, tiles, sheets */
+  --sh-card-2: var(--item-bg, #fffdf8);       /* a card inside a card; a well a picture sits in */
+  --sh-edge: #e4d6bd;                    /* the line round a card */
+  --sh-ink: var(--ink, #2a2522);              /* words and icons */
+  --sh-ink-soft: var(--grey, #6f6660);        /* smaller words, English under Kutchi, a missing line (grey italic) */
+  --sh-kutchi: var(--kutchi, #7d2234);        /* a Kutchi word */
+  --sh-dim: var(--end-dim, rgba(42, 37, 34, .42));   /* behind a sheet */
+
+  /* ---- the colours that mean something ---- */
+  --sh-go: #7d2234;                            /* the one main control of a screen */
+  --sh-go-ink: #ffffff;                        /* words and icons on it */
+  --sh-go-edge: #5e1726;                       /* its lower edge or border */
+  --sh-pick: var(--gold, #c9962e);             /* what is chosen: a ring, an underline, a worn thing */
+  --sh-pick-soft: var(--reply-lit-bg, #f8ead0);
+  --sh-coin: #e8a33a;                          /* pocket money */
+  --sh-coin-edge: #b9781f;
+  --sh-glow: var(--glow, #ffcf6a);             /* the idle hint's glow */
+  --sh-pale: .42;                              /* how faint a place or thing not yet open is drawn (its opacity) */
+  --sh-pale-wash: grayscale(.7);               /* and its wash */
+  --sh-grown: #2e3a6e;                         /* the grown-ups' screens' own colour, so a child sees they are not play */
+  --sh-grown-ink: #ffffff;
+
+  /* ---- type ---- */
+  --sh-font-ui: "Nunito Sans", system-ui, sans-serif;   /* English and controls */
+  --sh-font-word: "Lora", Georgia, serif;                /* Kutchi words */
+  --sh-font-title: "Lora", Georgia, serif;               /* the title and screen headings */
+  --sh-w-ui: 600;
+  --sh-w-strong: 800;
+  --sh-w-word: 600;
+  --sh-w-title: 700;
+  --sh-type: 1;                                /* every text size times this */
+  --sh-title-case: none;                       /* text-transform of headings */
+  --sh-title-track: 0;                         /* letter-spacing of headings */
+
+  /* ---- shape ---- */
+  --sh-r-s: 10px;                              /* small corners: chips, swatches' frames */
+  --sh-r-m: 16px;                              /* cards and tiles */
+  --sh-r-l: 22px;                              /* sheets and big panels */
+  --sh-r-btn: 999px;                           /* buttons with words */
+  --sh-r-round: 50%;                           /* icon buttons */
+  --sh-line: 1.5px;                             /* a card's border */
+  --sh-line-strong: 3px;                       /* the ring round what is chosen */
+  --sh-shadow-s: 0 2px 2px -1px rgba(80, 50, 20, .2);
+  --sh-shadow-m: 0 6px 11px -6px rgba(80, 50, 20, .16), 0 1px 2px rgba(80, 50, 20, .08);
+  --sh-shadow-l: 0 18px 48px rgba(70, 45, 20, .22), 0 2px 4px rgba(70, 45, 20, .08);
+  --sh-btn-shadow: 0 2px 8px rgba(40, 25, 10, .10);      /* a quiet button */
+  --sh-go-shadow: inset 0 -4px 0 var(--sh-go-edge), 0 6px 14px rgba(94, 23, 38, .28);   /* the main control */
+  --sh-press: translateY(2px) scale(.97);      /* a button as it is pressed */
+  --sh-space: 1;                               /* every gap and padding times this */
+
+  /* ---- motion ---- */
+  --sh-ms-fast: 140ms;                         /* a press, a colour change */
+  --sh-ms: 280ms;                              /* a screen arriving, a sheet opening */
+  --sh-ms-slow: 650ms;                         /* a coin's flight, a book opening (the kit's one move) */
+  --sh-ease: cubic-bezier(.45, .05, .2, 1);
+  --sh-ease-pop: cubic-bezier(.3, 1.4, .5, 1); /* something landing with a small overshoot */
+  --sh-screen-in: sh-in-rise;                  /* the keyframes a screen arrives by (sh-in-rise, sh-in-fade, or a theme's own) */
+  --sh-sheet-in: sh-in-pop;
+  --sh-ms-glow: 1300ms;                        /* one breath of the idle glow */
+  --sh-ms-hand: 1100ms;                        /* one nod of the pointing hand */
+
+  /* ---- the code-drawn pictures' palette (every base drawing is coloured from these alone) ---- */
+  --sh-art-line: #4b3317;                      /* outlines, where a drawing has them */
+  --sh-art-line-w: 0;                          /* their width, in the drawing's own units; 0: flat, no outline */
+  --sh-art-sky: #cfe0e6;
+  --sh-art-sky-2: #f6e3c2;                     /* the sky low down, or at evening */
+  --sh-art-land: #d9cfa6;
+  --sh-art-land-2: #c4bd8a;
+  --sh-art-grass: #9ca78a;
+  --sh-art-leaf: #3f7a4a;
+  --sh-art-water: #7fb0bf;
+  --sh-art-sand: #ead9b0;
+  --sh-art-road: #efe3d3;
+  --sh-art-wall: #efe3d3;                      /* limewash */
+  --sh-art-wall-2: #e2d2bb;
+  --sh-art-roof: #b8643e;                      /* terracotta */
+  --sh-art-wood: #7c4226;                      /* walnut */
+  --sh-art-wood-2: #4b3317;
+  --sh-art-red: #b72424;
+  --sh-art-maroon: #7f1d31;
+  --sh-art-gold: #e8a33a;
+  --sh-art-brass: #cb9847;
+  --sh-art-indigo: #2e3a6e;
+  --sh-art-blue: #6f8fb5;
+  --sh-art-white: #fffaf0;
+  --sh-art-stone: #b9b4ac;
+  --sh-art-dark: #2a2522;
+  --sh-art-shade: rgba(42, 30, 14, .14);       /* a soft shadow under or beside a thing */
+  --sh-art-light: rgba(255, 250, 235, .5);     /* a soft light on a thing */
+}
+
+/*
+ * Limewash Morning's own choices, over the list above (the list is every theme's starting point, so it is left as
+ * it was given; what this look changes is written here, where no other look reads it).
+ *
+ * Contrast (WCAG 2, worked out from these values, not measured on a phone): ink on the page 12.4, on a card 14.9, on
+ * the pale sage 12.5; the soft ink on the page 5.1, on a card 6.2, on the pale sage 5.2; the maroon word on a card
+ * 9.6, on the page 8.0; cream on the maroon button 9.6; deep sage on the page 6.9; white on the grown-ups' indigo
+ * 10.8; ink on the chosen tile's cream 12.7. Brass is 2.2 on the page: it is for rings, coins and ornaments, never
+ * for words. The kit's stone was not kept as the second ground: the soft ink is only 4.3 on it.
+ */
+[data-theme="limewash"] {
+  --sh-page-2: #e4ecdd;                        /* the pale sage of her box in the game */
+  --sh-ink-soft: #6b5e55;
+  --sh-go-ink: #fffdf8;
+  --sh-pale: .62;                              /* a place not yet open: its own colours, washed toward cream */
+  --sh-pale-wash: saturate(.4);
+  --sh-shadow-m: 0 6px 11px -6px rgba(75, 51, 23, .16), 0 14px 28px rgba(75, 51, 23, .10);   /* down and a little right: the light is upper left */
+  --sh-press: translateY(1px) scale(.98);
+  /* it glides: nothing overshoots, nothing snaps */
+  --sh-ease: cubic-bezier(.2, .7, .2, 1);
+  --sh-ease-pop: cubic-bezier(.2, .8, .2, 1);
+  --sh-screen-in: sh-limewash-tray;
+  --sh-sheet-in: sh-limewash-lift;
+
+  /* the pictures' palette, for any picture this look leaves to the shell: the same paints its own drawings use */
+  --sh-art-line: #4b3317;
+  --sh-art-sky: #c6dee2;
+  --sh-art-sky-2: #f6ecd2;
+  --sh-art-land: #cdd6b4;
+  --sh-art-land-2: #bcc9a0;
+  --sh-art-grass: #9ca78a;
+  --sh-art-leaf: #62794f;
+  --sh-art-water: #9cc8c6;
+  --sh-art-sand: #eddcb6;
+  --sh-art-road: #f2e7d0;
+  --sh-art-wall: #f1e1c9;
+  --sh-art-wall-2: #e7dac2;
+  --sh-art-roof: #bf6f47;
+  --sh-art-wood: #6b4630;
+  --sh-art-wood-2: #3a281c;
+  --sh-art-red: #a5383c;
+  --sh-art-maroon: #7d2234;
+  --sh-art-gold: #e3a63f;
+  --sh-art-brass: #c9962e;
+  --sh-art-indigo: #3b4a7e;
+  --sh-art-blue: #b6cbcb;
+  --sh-art-white: #fbf8f0;
+  --sh-art-stone: #b5bcbd;
+  --sh-art-shade: rgba(75, 51, 23, .14);
+  --sh-art-light: rgba(255, 246, 226, .55);
+}
+
+/* a screen arrives like a tray slid along a worktop; a sheet lifts into place */
+@keyframes sh-limewash-tray { from { opacity: 0; transform: translateX(1.6%); } to { opacity: 1; transform: none; } }
+@keyframes sh-limewash-lift { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* a painted picture from the game sits in a round cream frame, as the game's own faces do */
+[data-theme="limewash"] .sh-photo:not(.whole) { box-shadow: 0 0 0 3px #fff7ea, 0 0 0 4px #e9dcc6, 0 4px 8px -2px rgba(75, 51, 23, .28); }
+
+/* ---- the start: the door's wall is the page's own wall; the picture never runs under the wordmark ---- */
+[data-theme="limewash"] .sh-start-pic { overflow: hidden; }
+@media (max-aspect-ratio: 2/1) {
+  [data-theme="limewash"] .sh-start-pic { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+}
+
+/* ---- this look's few loops: the kitchen's steam, the school's pennant ---- */
+[data-theme="limewash"] .lw-steam { animation: sh-limewash-steam 4.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+[data-theme="limewash"] .lw-flag { animation: sh-limewash-flag 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 0 50%; }
+@keyframes sh-limewash-steam { 0%, 100% { transform: translateY(0) scale(1); opacity: 1; } 50% { transform: translateY(-6%) scale(1.06, 1.1); opacity: .78; } }
+@keyframes sh-limewash-flag { 0%, 100% { transform: skewY(0deg); } 50% { transform: skewY(-5deg) scaleX(.94); } }
+@media (prefers-reduced-motion: reduce) { [data-theme="limewash"] :is(.lw-steam, .lw-flag) { animation: none; } }
+:root.sh-still[data-theme="limewash"] :is(.lw-steam, .lw-flag) { animation: none; }
+
+
+/*
+ * ---- home and the map in this look: one picture filling the screen, the shell's bar lying over its top edge ----
+ * The markup is js/shell/themes/limewash/layouts.js. A screen's shape is one of three and the picture behind is drawn
+ * for each: wide (a phone on its side), mid (a laptop), tall (an open folding phone, a tablet).
+ */
+[data-theme="limewash"] .sh-screen.under > .sh-bar { z-index: 30; }
+[data-theme="limewash"] :is(.lw-room, .lw-town) { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+[data-theme="limewash"] .lw-back { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+[data-theme="limewash"] .lw-pic { display: block; }
+[data-theme="limewash"] .lw-pic > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* --lw: one px of the room as it is drawn for a phone on its side (950 by 290), grown to fit the screen;
+   --lw-floor: how high the floor's far edge is; --lw-top: the share of a tall town's picture that is sky */
+[data-theme="limewash"] .lw-room { --lw: min(100cqh / 290, 100cqw / 850); --lw-floor: 13.79cqh; }
+[data-theme="limewash"] .lw-town { --lw-top: 0%; }
+@media (min-aspect-ratio: 5/2) { [data-theme="limewash"] .lw-back.lw-wide { display: block; } }
+@media (min-aspect-ratio: 3/2) and (max-aspect-ratio: 2499/1000) {
+  [data-theme="limewash"] .lw-back.lw-mid { display: block; }
+  [data-theme="limewash"] .lw-room { --lw-floor: 11.73cqh; }
+  [data-theme="limewash"] .lw-room .lw-thing.lw-map { --sink: -150; }
+  [data-theme="limewash"] .lw-town { --lw-top: 14%; }
+}
+@media (max-aspect-ratio: 1499/1000) {
+  [data-theme="limewash"] .lw-back.lw-tall { display: block; }
+  [data-theme="limewash"] .lw-room { --lw: min(100cqh / 290, 100cqw / 800); --lw-floor: 22.3cqh; }
+  [data-theme="limewash"] .lw-room .lw-thing.lw-map { --sink: -150; }
+  [data-theme="limewash"] .lw-town { --lw-top: 25%; }
+}
+
+/* the room's things stand on the floor (a little way onto it) or hang on the wall; --at: a thing's middle, as a share of the width */
+[data-theme="limewash"] :is(.lw-thing, .lw-own) { position: absolute; box-sizing: border-box; left: calc(var(--at) * 1%); bottom: calc(var(--lw-floor) - var(--sink, 8) * var(--lw)); width: calc(var(--tw) * var(--lw)); height: calc(var(--th) * var(--lw)); translate: -50% 0; padding: 0; }
+[data-theme="limewash"] .lw-thing { display: block; border: 0; background: none; border-radius: var(--sh-r-m); font: inherit; color: inherit; cursor: pointer; transition: transform var(--sh-ms-fast) var(--sh-ease); z-index: 2; -webkit-tap-highlight-color: transparent; }
+[data-theme="limewash"] .lw-thing.lw-still { cursor: default; }
+[data-theme="limewash"] .lw-thing:not(.lw-still):active { transform: translateY(1px) scale(.985); }
+[data-theme="limewash"] .lw-thing-pic { position: absolute; inset: 0; pointer-events: none; }
+[data-theme="limewash"] .lw-own { pointer-events: none; z-index: 1; }
+[data-theme="limewash"] .lw-door { --at: 50; --tw: 150; --th: 200; z-index: 3; }
+[data-theme="limewash"] .lw-mirror { --at: 22; --tw: 190; --th: 150; }
+[data-theme="limewash"] .lw-mirror .lw-thing-pic { right: auto; width: calc(96 * var(--lw)); }
+[data-theme="limewash"] .lw-figure { position: absolute; left: calc(108 * var(--lw)); bottom: calc(-7 * var(--lw)); height: calc(158 * var(--lw)); pointer-events: none; }
+[data-theme="limewash"] .lw-figure > * { height: 100%; }
+[data-theme="limewash"] .lw-thing.lw-map { --at: 68; --tw: 120; --th: 90; --sink: -98; }
+[data-theme="limewash"] .lw-shelf { --at: 81.5; --tw: 110; --th: 150; }
+[data-theme="limewash"] .lw-thing.lw-words { --at: 92.5; --tw: 90; --th: 110; }
+/* a thing's words, where the family's Kutchi names it: a small cream plate at its foot */
+[data-theme="limewash"] .lw-label { position: absolute; left: 50%; top: calc(100% + 1 * var(--lw)); transform: translateX(-50%); padding: 0 .7em; border-radius: 999px; background: var(--sh-card); box-shadow: var(--sh-shadow-s); font-size: var(--t-s); line-height: 1.25; white-space: nowrap; pointer-events: none; }
+[data-theme="limewash"] .lw-label .e { display: none; }
+[data-theme="limewash"] .lw-thing.lw-map .lw-label { top: calc(100% + 4 * var(--lw)); }
+/* on the door: today's stages as dots on its lintel, the brass bell above while a day waits, whose face is at home */
+[data-theme="limewash"] .lw-dots { position: absolute; left: 50%; top: calc(-6 * var(--lw)); transform: translateX(-50%); display: flex; align-items: center; padding: calc(2 * var(--lw)) calc(7 * var(--lw)); border-radius: 999px; background: var(--sh-card); box-shadow: var(--sh-shadow-s); pointer-events: none; }
+[data-theme="limewash"] .lw-door .sh-bell { left: 50%; top: calc(-40 * var(--lw)); width: calc(26 * var(--lw)); margin-left: calc(-13 * var(--lw)); }
+[data-theme="limewash"] .lw-who { position: absolute; right: calc(-16 * var(--lw)); top: calc(34 * var(--lw)); width: calc(48 * var(--lw)); height: calc(48 * var(--lw)); pointer-events: none; }
+[data-theme="limewash"] .lw-thing .lw-who > .sh-photo, [data-theme="limewash"] .lw-place .lw-badge > .sh-photo { position: static; width: 100%; height: 100%; max-width: none; }
+/* at evening the room's things stand in lamp light with the wall (the lamp and the string of lights are the light) */
+[data-theme="limewash"] .lw-room[data-light="evening"] :is(.lw-thing-pic, .lw-figure, .lw-own:not(.lw-own-lamp, .lw-own-lights)) { filter: brightness(.93) saturate(.94); }
+/* what the player has bought for the room */
+[data-theme="limewash"] .lw-own-rug { --at: 50; --tw: 220; --th: 40; --sink: 38; z-index: 4; }
+[data-theme="limewash"] .lw-own-lamp { --at: 5.4; --tw: 50; --th: 120; }
+[data-theme="limewash"] .lw-own-cushions { --at: 9.5; --tw: 90; --th: 50; --sink: 26; z-index: 4; }
+[data-theme="limewash"] .lw-own-plant { --at: 37; --tw: 60; --th: 110; }
+[data-theme="limewash"] .lw-own-ball { --at: 43.2; --tw: 34; --th: 34; --sink: 24; z-index: 4; }
+[data-theme="limewash"] .lw-own-hook { --at: 38.2; --tw: 44; --th: 36.7; --sink: -124; }
+[data-theme="limewash"] .lw-own-flowers { --at: 61.6; --tw: 56; --th: 60; }
+[data-theme="limewash"] .lw-own-flowers > svg:not(.lw-stand) { position: absolute; left: 12%; bottom: 84%; width: 76%; height: auto; aspect-ratio: 50 / 70; }
+[data-theme="limewash"] .lw-own-shawl { --at: 69; --tw: 70; --th: 36; }
+[data-theme="limewash"] .lw-own-shawl > svg:not(.lw-stand) { position: absolute; left: 6%; bottom: 76%; width: 88%; height: auto; aspect-ratio: 70 / 50; }
+[data-theme="limewash"] .lw-own-lights { --at: 50; --tw: 300; --th: 40; --sink: -204; }
+
+/* the town: each place at its own shares of the picture, its tap box never smaller than a child's finger needs */
+[data-theme="limewash"] .lw-spot { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--lw-top) + (100% - var(--lw-top)) * var(--y)); width: max(96px, calc(var(--w) * 100%)); height: max(72px, calc(var(--h) * (100% - var(--lw-top)))); transform: translate(-50%, -50%); }
+[data-theme="limewash"] .lw-place { position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; border-radius: var(--sh-r-m); font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+[data-theme="limewash"] .lw-place-pic { position: absolute; left: 50%; top: 50%; width: 15cqw; height: 15cqw; margin: -7.5cqw 0 0 -7.5cqw; pointer-events: none; transition: transform var(--sh-ms-fast) var(--sh-ease); }
+[data-theme="limewash"] .lw-town .lw-alone { display: none; }
+/* a place that has just opened colours in, once */
+[data-theme="limewash"] .lw-place.fresh .lw-place-pic { animation: sh-fresh 2.5s var(--sh-ease) both; }
+[data-theme="limewash"] .lw-badge { position: absolute; left: calc(50% + 2.6cqw); top: calc(50% - 6.6cqw); width: clamp(28px, 3.4cqw, 50px); height: clamp(28px, 3.4cqw, 50px); pointer-events: none; }
+[data-theme="limewash"] .lw-town .lw-bell { position: absolute; left: 50%; top: calc(50% - 8cqw); width: max(20px, 2.4cqw); aspect-ratio: 32 / 40; margin-left: calc(max(20px, 2.4cqw) / -2); transform-origin: 50% 0; animation: sh-limewash-sway 2s ease-in-out infinite; pointer-events: none; }
+[data-theme="limewash"] .lw-place-house .lw-bell { top: calc(50% - 10.6cqw); }
+[data-theme="limewash"] .lw-place-house .lw-badge { top: calc(50% - 8.4cqw); left: calc(50% + 4cqw); }
+[data-theme="limewash"] .lw-extra { position: absolute; pointer-events: none; }
+[data-theme="limewash"] .lw-extra-kite { left: calc(50% + 6.4cqw); top: calc(50% - 12.6cqw); width: 3.2cqw; aspect-ratio: 60 / 80; }
+[data-theme="limewash"] .lw-extra-bicycle { left: calc(50% + 3cqw); top: calc(50% + 2.6cqw); width: 3.4cqw; aspect-ratio: 70 / 50; }
+@keyframes sh-limewash-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { [data-theme="limewash"] :is(.lw-bell, .lw-place.fresh .lw-place-pic) { animation: none !important; } }
+:root.sh-still[data-theme="limewash"] :is(.lw-bell, .lw-place.fresh .lw-place-pic) { animation: none !important; }
+
+/* ---- the morning door: the shell's own leaf, which swings open as she comes, cut to this look's arch; and the sky
+   above the picture on a tall screen is this look's sky for the day ---- */
+[data-theme="limewash"] .sh-door-leaf { left: 35.37%; top: 9.66%; width: 16.63%; height: 43.6%; border-radius: 50% 50% 0 0 / 62.4% 62.4% 0 0; background: #9ca78a; box-shadow: inset 0 0 0 2px #84906f; }
+[data-theme="limewash"] .sh-screen[data-screen="door"][data-sky="cloudy"] .sh-door { background: #d5dad6; }
+[data-theme="limewash"] .sh-screen[data-screen="door"][data-sky="rainy"] .sh-door { background: #aebdc4; }
+
+/* ---- every plain screen stands in front of the same wall: the page's cream with the morning's two panes of light ---- */
+[data-theme="limewash"] .sh-screen:not(.grown):not(.under) { background: linear-gradient(118deg, rgba(255, 252, 238, .55) 0 16%, transparent 16% 18.4%, rgba(255, 252, 238, .55) 18.4% 34%, transparent 34%) var(--sh-page); }
