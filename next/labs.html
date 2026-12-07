@@ -9,7 +9,8 @@
   The labs: one page for grown-ups to start a round exactly as wanted, in place of typing the game's link by hand.
   It only builds the link (index.html?game=&level=&seed=&player=) and, for a new player who knows the words, that
   player's saved record (js/shared/progress.js); the game itself decides everything else. Its games, and the word
-  moments it plays by themselves (index.html?moment=): data/labs.json.
+  moments it plays by themselves (index.html?moment=): data/labs.json. The app wrapper's looks (app.html?style=),
+  one link each: data/shell/themes.json.
 -->
 <style>
   /* a page that scrolls, unlike the game's; its colours and sizes are the kit's (set from data/kit.json as it opens) */
@@ -23,11 +24,12 @@
   .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .row > b { width: 52px; flex: none; }
   .seg { display: flex; flex-wrap: wrap; gap: 6px; }
-  .seg button, .seed input, .seed button {
+  .seg button, .seg a, .seed input, .seed button {
     box-sizing: border-box; min-width: var(--tap); min-height: var(--tap); padding: 0 14px; border-radius: 12px;
     border: 1px solid var(--card-border); background: var(--item-bg); color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; line-height: 1;
   }
   .seg button[aria-pressed="true"], .seed button[aria-pressed="true"] { background: var(--kutchi); border-color: var(--kutchi); color: #fff; }
+  .seg a { display: inline-flex; align-items: center; text-decoration: none; }
   .seed { display: flex; gap: 6px; flex: 1; min-width: 0; }
   .seed input { flex: 1; min-width: 0; width: 120px; font-weight: 500; user-select: text; }
   .seed input::placeholder { color: var(--grey); }
@@ -76,13 +78,17 @@
   <section class="box">
     <b>Word moment</b><div class="seg" id="moments"></div>
   </section>
+  <section class="box">
+    <b>The app wrapper</b><div class="seg" id="looks"></div>
+    <small class="as">An experiment (7 Dec): one wrapper in three looks. Each link opens it in that look and keeps the look for this device.</small>
+  </section>
 </main>
 <script type="module">
   import { setLook } from "./js/shared/frame.js";
   import { levelsOf } from "./js/shared/round.js";
   import { loadProgress, knowing, storeProgress, newPlayer, OWN_PLAYER } from "./js/shared/progress.js";
   import { loadJSON as json } from "./js/core/env.js";
-  const [labs, kit] = await Promise.all([json("data/labs.json"), json("data/kit.json")]);
+  const [labs, kit, looks] = await Promise.all([json("data/labs.json"), json("data/kit.json"), json("data/shell/themes.json")]);
   setLook(kit);
   const levels = [...Array(levelsOf(kit)).keys()].map((i) => i + 1);
 
@@ -118,6 +124,14 @@
     b.textContent = m.name;
     b.addEventListener("click", () => (location.href = `index.html?${new URLSearchParams({ moment: m.id })}`));
     $("moments").appendChild(b);
+  }
+
+  // the app wrapper, one link for each of its looks (its own page: app.html)
+  for (const t of looks.themes) {
+    const a = document.createElement("a");
+    a.href = `app.html?style=${encodeURIComponent(t.id)}`;
+    a.textContent = t.name;
+    $("looks").appendChild(a);
   }
   // only digits are kept, where they are typed; anything else is simply not taken
   $("seed").addEventListener("input", (e) => {
