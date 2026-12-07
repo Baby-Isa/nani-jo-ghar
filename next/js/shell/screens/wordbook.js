@@ -10,8 +10,9 @@ import { metWords } from "../words.js";
 
 export function wordbook({ el, life, params }, app) {
   const { draw } = app;
-  const ids = app.dict.index.topics[params.topic];
-  if (!ids) return app.router.start("home");
+  if (!app.dict.index.topics[params.topic]) return app.router.start("home");
+  // (a word book is of words as cards: a word with no form to stand alone is in the dictionary, not here)
+  const ids = app.dict.index.topics[params.topic].filter((id) => app.dict.line(id));
   const met = metWords(app);
   const all = app.help() === "less";
   const voice = speakers(app);

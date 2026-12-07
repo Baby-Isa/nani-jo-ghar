@@ -14,8 +14,18 @@
  *   wordAlone(say, word, first) -> a line | null
  *       a dictionary word as it is shown standing alone. word: the dictionary's own ({ id, taught, cells }); first: the
  *       forms to try first (data/shell/dictionary.json alone). A word a game teaches: as the game shows it. A confirmed
- *       word: whole by itself if the engine says it so; else in its own plain form; else (a doing word, which the
- *       family never says bare) in the first of its own forms the engine builds whole from confirmed entries.
+ *       word: whole by itself if the engine says it so; else in its own plain form; else in the first of its own forms
+ *       that may stand for the word (below) and that the engine builds whole from confirmed entries. A word with no
+ *       such form has no line alone (null): it is known by its meaning and by the family's sentences that use it.
+ *   aloneAs(say, word, first) -> { line, form }
+ *       the same, saying how: form is "game" (as its game shows it), "whole", "plain", the name of the form used, or
+ *       null with no line
+ *   formKind(name) -> "command" | "person" | "time" | "plain"
+ *       what a form adds to its word, read from the form's own name in the lexicon. A command (a doing word as it is
+ *       said to someone) and a plain form (unmarked, or marked only for number, he or she, or its place in a sentence)
+ *       may stand for the word alone. A form that names a person (I, you, they) or a time (now, before, to come, not,
+ *       having done) says more than the word's meaning does, so it never stands for the word alone: "I (a girl) can"
+ *       is not "can", and "it hurts" is not "hurt".
  *   heardLine(line) -> boolean      a family recording says all of it (so a speaker may be offered)
  */
 const confirmed = (say, id) => {
@@ -47,16 +57,37 @@ export function shownWord(say, id) {
   }
 }
 
-export function wordAlone(say, word, first = []) {
-  if (word.taught) return shownWord(say, word.id);
-  const bare = realLine(say, { word: word.id }) || shownWord(say, word.id);
-  if (bare) return bare;
-  for (const cell of first.filter((c) => word.cells.includes(c)).concat(word.cells)) {
-    const line = realLine(say, { word: word.id, cell });
-    if (line) return line;
-  }
-  return null;
+const TIME = new Set(["pres", "past", "fut", "neg", "conj"]);
+const PERSON = /^p[123]/;
+
+export function formKind(name) {
+  const parts = String(name).split(".");
+  if (parts[0] === "imp") return "command";
+  if (parts.some((p) => PERSON.test(p))) return "person";
+  if (TIME.has(parts[0])) return "time";
+  return "plain";
 }
+
+const ALONE = new Set(["command", "plain"]);
+
+export function aloneAs(say, word, first = []) {
+  if (word.taught) {
+    const line = shownWord(say, word.id);
+    return { line, form: line ? "game" : null };
+  }
+  const whole = realLine(say, { word: word.id });
+  if (whole) return { line: whole, form: "whole" };
+  const plain = shownWord(say, word.id);
+  if (plain) return { line: plain, form: "plain" };
+  const own = first.filter((c) => word.cells.includes(c)).concat(word.cells).filter((c) => ALONE.has(formKind(c)));
+  for (const cell of own) {
+    const line = realLine(say, { word: word.id, cell });
+    if (line) return { line, form: cell };
+  }
+  return { line: null, form: null };
+}
+
+export const wordAlone = (say, word, first) => aloneAs(say, word, first).line;
 
 export function heardLine(line) {
   const said = line.plan.filter((c) => c.lang !== "e");

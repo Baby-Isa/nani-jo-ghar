@@ -7,12 +7,13 @@
  *                          book; fresh: the way back from it is home alone (a new player's first day)
  *   comeBack(app, back) -> true if it led somewhere
  *                          a game has sent the player home (back: the return address, read by readBack), or the page is
- *                          shown again with a launch still open (back null: the browser's own back out of the game, or
- *                          a tab closed in the game and the app opened again). Either way the game's record is the
- *                          proof: a round finished since the launch is counted and paid, once. With no address, and
- *                          nothing new played, it leads nowhere (false): the page carries on as it was.
+ *                          shown again with a launch still open (back null: the browser's own back out of the game, the
+ *                          app opened in another tab, or opened anew). Either way the game's record is the proof: a
+ *                          round finished since the launch is counted and paid, once. With no address the launch stays
+ *                          open (the game may still be going: only its own return spends it), and with nothing new
+ *                          played nothing changes and it leads nowhere (false): the page carries on as it was.
  */
-import { homecoming, seenOf } from "./back.rules.js";
+import { homecoming, meanwhile, seenOf } from "./back.rules.js";
 import { today } from "./day.rules.js";
 
 const UNDER_PLACE = [{ name: "home", params: {} }, { name: "map", params: {} }];
@@ -35,9 +36,10 @@ export function comeBack(app, back) {
   const mine = back && me && (!back.player || back.player === me.id) ? back : null;
   const note = me && me.launch;
   if (!mine && !note) return false;
-  const home = homecoming(me, mine || { game: note.game }, seenOf(app.progress()), { earn: data.shop.earn, days: data.days.days, places: data.places.places });
-  store.me(() => home.player);
+  const ctx = { earn: data.shop.earn, days: data.days.days, places: data.places.places };
+  const home = mine ? homecoming(me, mine, seenOf(app.progress()), ctx) : meanwhile(me, seenOf(app.progress()), ctx);
   if (!mine && !home.played) return false;
+  store.me(() => home.player);
   // (the page arrives under the cover the game left through, and the cover lifts)
   app.cover(true, { atOnce: true });
   app.page.wait(app.K.pages.coverHoldMs).then(() => app.cover(false));

@@ -8,11 +8,11 @@
  * comes from the engine through the one door. Swapped, it looks a Kutchi line up by its sound. The row of pictures is
  * the quick way in without typing: a saying and a thing make a real sentence.
  *
- * Who it is for. A child comes here by the pictures: the row of sayings and things, the speakers, and the controls, each
- * a picture first with its words as a shell line (data/shell/lines.json: grey italic English until the family gives
- * the Kutchi). The typing side is the older player's (the screen says so: data-view="reader"): the English typed, the
- * English lines offered to type (they are what goes in the English box), and the two boxes' names, "English" and
- * "Kutchi", are English because English is the language being put in, not a way of telling the child anything.
+ * Every control and label is a picture first, with its words a shell line (data/shell/lines.json), shown as grey italic
+ * English where the line has no Kutchi. Three things on this screen are English and nothing else: what is typed in the
+ * box; the English lines offered to type (they are what goes in that box); and the box's name, "English" or "Kutchi".
+ * They are there because English is one of the two languages this screen turns into the other. Whether that typing side
+ * is a child's screen is Zafar's to say; nothing in the code treats it differently.
  */
 import { acts, button, esc } from "../ui.js";
 import { listen } from "../clock.js";
@@ -55,7 +55,6 @@ export function say({ el, life }, app) {
         <div class="sh-strip">${sayings.map((p) => `<button class="sh-tile sh-pick" data-act="saying" data-arg="${p.id}" aria-label="${esc(p.en[0].replace(/\{\w+\}/g, "..."))}">${app.icon(p.icon || "icon.ask")}</button>`).join("")}<span class="sh-say-gap"></span>${things.map((w) => `<button class="sh-tile sh-pick" data-act="thing" data-arg="${esc(w.id)}" aria-label="${esc(w.english)}">${pictured(w)}</button>`).join("")}</div>
       </div>
     </div>`;
-  el.dataset.view = "reader";
   const field = el.querySelector("textarea");
   const out = el.querySelector(".sh-say-out");
   const under = el.querySelector(".sh-say-under");

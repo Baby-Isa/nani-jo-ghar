@@ -3,9 +3,10 @@
  * it and a row of results in view); results as a sideways strip of rows: picture, word, grey English, speaker. Only
  * words whose Kutchi the family has confirmed are here; a draft, and a word still to record, is not. Nothing found says
  * so plainly and shows the nearest few words, never as an answer. Without typing, the topic pictures open the word books,
- * so nobody needs to read to use it. Every control is a picture first; its words are a shell line (data/shell/lines.json:
- * grey italic English until the family gives the Kutchi). The search box is the older player's (the screen says so:
- * data-view="reader"): what is typed in it, and the box's own name, are the two languages being looked up.
+ * so nobody needs to read to use it. Every control is a picture first, with its words a shell line
+ * (data/shell/lines.json), shown as grey italic English where the line has no Kutchi. Two things here are English and
+ * nothing else: what is typed in the search box, and the box's own name ("English or Kutchi"), the two languages a word
+ * is looked up by.
  */
 import { acts, button, esc } from "../ui.js";
 import { listen } from "../clock.js";
@@ -26,8 +27,8 @@ export function dict({ el, life, params }, app) {
   const thumb = (w) => app.photo(w.art, "whole") || (w.topic && draw.has(`topic.${w.topic}`) ? app.icon(`topic.${w.topic}`, "faint") : "");
   const row = (id) => {
     const w = index.byId.get(id);
+    // (a word with no form to stand alone has no line: its meaning shows as a missing line, with no speaker)
     const line = app.dict.line(id);
-    if (!line) return "";
     return `<div class="sh-word sh-row" data-act="open" data-arg="${esc(id)}"><span class="sh-row-pic">${thumb(w)}</span>${app.label(line, w.english)}${voice.button(line, "small")}</div>`;
   };
   // (only rows there is something to show for: a search ends in results, the nearest words, or the plain line; never a blank)
@@ -40,7 +41,6 @@ export function dict({ el, life, params }, app) {
       <div class="sh-dict-chips">${chip("topics", "topics", "icon.library")}${less ? chip("az", "a-z", "icon.a-z") : ""}${chip("met", "met", "icon.done")}${chip("kept", "kept", "icon.heart")}</div>
       <div class="sh-dict-out"></div>
     </div>`;
-  el.dataset.view = "reader";
   const field = el.querySelector("input");
   const out = el.querySelector(".sh-dict-out");
 

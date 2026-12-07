@@ -16,6 +16,8 @@
  *   launched(player, { game, level, from, seen }) -> player     from: { name, params, under } (a screen and its way back)
  *   readBack(search) -> { game, level, player, ended } | null   the return address's parameters, or none worth trusting
  *   homecoming(player, back, seenNow, { earn, days, places }) -> everything a return settles (below)
+ *   meanwhile(player, seenNow, { earn, days, places }) -> the same, for a launch still open and no return address
+ *       (below): the launch stays open
  *   arrived(player, back, seenNow) -> { player, from, level, played, words }
  *       the note spent. back: { game } is all that is read of the address (the level played is the note's: the address
  *       could say any). from: where the player set out (null: no note, or another game's); level: the level launched;
@@ -62,6 +64,23 @@ export function arrived(player, back, seenNow) {
  *   homecoming(player, back, seenNow, { earn, days, places }) -> { player, from, level, played, paid, first, words }
  *       earn: shop.json's; first: this was the player's first pocket money
  */
+/**
+ * A launch still open, and the app is looked at again with no return address: the browser's own back out of the game,
+ * the app opened in another tab or opened anew. The game may still be going (forward again, or its own tab), so the
+ * launch is never spent here: only the game's own return spends it.
+ *   - nothing new in the game's record: nothing at all changes (the player is handed back as given);
+ *   - a round finished since the launch: it is settled as a return would settle it, and the launch stays open with its
+ *     count of the words moved on to now, so the return, when it comes, pays only for what is finished after this.
+ *   meanwhile(player, seenNow, { earn, days, places }) -> as homecoming gives
+ */
+export function meanwhile(player, seenNow, ctx) {
+  const note = player.launch;
+  if (!note) return { player, from: null, level: null, played: false, paid: 0, first: false, words: [] };
+  const home = homecoming(player, { game: note.game }, seenNow, ctx);
+  if (!home.played) return { ...home, player };
+  return { ...home, player: launched(home.player, { ...note, seen: seenNow }) };
+}
+
 export function homecoming(player, back, seenNow, { earn: pay, days, places }) {
   const a = arrived(player, back, seenNow);
   if (!a.played) return { ...a, paid: 0, first: false };

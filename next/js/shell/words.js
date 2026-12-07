@@ -6,8 +6,10 @@
  *
  *   const dict = await createWords({ app, json })
  *   dict.index, dict.table        the dictionary's index; the confirmed phrases by their English
- *   dict.kutchi                   Map: a dictionary word's id -> the engine's text for it, as shown
- *   dict.line(id) -> a line | null   a dictionary word as it is shown, standing alone (js/shell/doors.js wordAlone)
+ *   dict.kutchi                   Map: a dictionary word's id -> the engine's text for it, as shown (only the words
+ *                                 that have a line alone)
+ *   dict.line(id) -> a line | null   a dictionary word as it is shown, standing alone (js/shell/doors.js wordAlone);
+ *                                 null for a word that is here by its meaning and its sentences only
  *   dict.phrases                  Map: a confirmed phrase's id -> the engine's text (only where it builds whole)
  *   metWords(app) -> Set of the dictionary's words this player has met in a game
  *   taughtWords(app) -> every word a game has taught this player, by the game's own names, newest met first
@@ -23,18 +25,20 @@ export async function createWords({ app, json }) {
   const games = await Promise.all(built.map((id) => json(`data/games/${id}.json`)));
   const taught = games.flatMap((g) => ((g.teaches && g.teaches.words) || []).map((w) => w.id).concat(Object.values(g.words || {}).flat()));
   const all = indexOf({ lexicon, clips, audio, wordArt: app.kit.wordArt, book: app.data.dictionary, taught });
-  // each word as it is shown standing alone (js/shell/doors.js wordAlone); a word with nothing to show is left out, so
-  // every word the dictionary lists, finds or sorts has a line, and what a search matches is the very text shown
+  // each word as it is shown standing alone (js/shell/doors.js wordAlone), and what a search matches as Kutchi is that
+  // very text. A confirmed word with no line alone (its only forms name a person or a time) stays, found by its English,
+  // if the family has a sentence that uses it: it shows its meaning and that sentence. A word with neither is left out.
   const lines = new Map(all.words.map((w) => [w.id, wordAlone(app.say, w, app.data.dictionary.alone)]));
-  const index = only(all, (w) => !!lines.get(w.id));
-  const kutchi = new Map(index.words.map((w) => [w.id, lines.get(w.id).text]));
+  const used = (w) => !w.taught && w.sentences.some((id) => app.real({ fn: "Say", x: id }));
+  const index = only(all, (w) => !!lines.get(w.id) || used(w));
+  const kutchi = new Map(index.words.filter((w) => lines.get(w.id)).map((w) => [w.id, lines.get(w.id).text]));
   const phrases = new Map();
   const table = tableOf(lexicon).filter((p) => {
     const line = app.real({ fn: "Say", x: p.id });
     if (line) phrases.set(p.id, line.text);
     return !!line;
   });
-  const line = (id) => (index.byId.has(id) ? lines.get(id) : null);
+  const line = (id) => (index.byId.has(id) ? lines.get(id) || null : null);
   return { index, table, kutchi, phrases, line };
 }
 
