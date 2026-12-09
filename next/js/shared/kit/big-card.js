@@ -6,7 +6,10 @@
  * must keep clear of: the heads, and any box the room names in its own painting. Everything inside it is sized from its
  * width (--pw), so it scales as one picture. While it stands in its stand the lip hides its bottom edge, so the space under
  * its speaker grows by what is hidden and its picture gives it (Zafar, 8 Dec: "30B"); as it lifts off, that eases back, so
- * it lands in its slot in the row card's own format.
+ * it lands in its slot in the row card's own format. It only ever enters and leaves its stand from above (Zafar, 9 Dec): it
+ * arrives with a short drop into it, behind the lip, and leaves by rising just clear of the lip before it flies to its
+ * slot, so it never goes through the stand's front (./card-stand.js dropOf, liftOf). A card with no stand under it (one
+ * said again on the cook screen) pops where it stands, as it always did.
  *
  *   const big = createBigCard({ stage, say, kit, round, panel, wordCard, light, sounds, life })
  *       life: its cards' (the round's lifetime: js/shared/life.js)
@@ -87,7 +90,8 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
     const shape = shapeOf(slotEl);
     const [x, top] = O.bigAt;
     const w0 = Math.min(O.bigW, play.w * O.bigOfW, play.h * O.bigWOfH) * atLevel(O.bigByPeople, round.order.for.length).zoom;
-    const room = (stand.footOf(0) - top) / (shape + stand.under);
+    // (the room above its stand, and above that the little it rises to leave the stand: ./card-stand.js liftOf)
+    const room = Math.min((stand.footOf(0) - top) / (shape + stand.under), (stand.footOf(0) - stand.keep) / (shape + stand.under + stand.rise));
     const beside = play.w - kit.room.edge - O.bubbleGap - widestSaid(play) - x;
     const w = Math.max(w0 * O.bigMinZoom, Math.min(w0, (play.h * O.bigMaxOfH) / shape, room, beside));
     return (k) => ({ x, y: stand.footOf(w * k) - w * shape * k, w: w * k, h: w * shape * k });
@@ -122,15 +126,25 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
 
   function pop(src, slotEl) {
     const el = document.createElement("div");
-    el.className = `pop big in${stand.shown() ? " standing" : ""}${src.el && src.el.classList.contains("no") ? " no" : ""}`;
+    // (a card that stands in its stand drops into it; any other pops where it stands)
+    const stands = stand.shown();
+    el.className = `pop big ${stands ? "standing" : "in"}${src.el && src.el.classList.contains("no") ? " no" : ""}`;
     el.style.setProperty("--big-sink", stand.sink);
     el.innerHTML = wordCard(src.line, src.pic, src.word, { rule: false });
     // (its speaker says its word, as every word card's does)
     wireSpeaker(el, { say, line: src.line });
-    setBig(el, place(slotEl));
+    const at = place(slotEl);
+    setBig(el, at);
     stage.el.over.appendChild(el);
     spaceWords(el, kit);
     showing.add(el);
+    // a short drop from above into the stand, behind its front lip (Zafar, 9 Dec: "It needs to drop into the card holder,
+    // not from a massive height ... with obviously the card holder in the foreground, so the card sits behind it")
+    let drop = null;
+    if (stands) {
+      const up = `translateY(${-stand.dropOf(at.w, at.y)}px)`;
+      drop = el.animate([{ transform: up, opacity: 0, easing: stand.in.ease }, { opacity: 1, offset: stand.in.seen }, { transform: "none", opacity: 1 }], { duration: stand.in.ms });
+    }
     const gone = () => (showing.delete(el), el.remove());
     return {
       el,
@@ -141,6 +155,24 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
       async fly() {
         // its person's card is whole in the list's view first (the panel's rule, once nothing in it moves), so it lands where it is seen
         await panel.still();
+        // (a move still going when the screen changes size is at its end at once, and so is the flight after it; a card
+        // gone meanwhile, its scene left, flies nowhere)
+        let flight = null;
+        let turned = false;
+        const off = life.onResize(() => ((turned = true), flight && flight.finish()));
+        if (!el.isConnected) return off();
+        // out of its stand first, straight up: clear of the lip and a little over, so it never goes through the stand's
+        // front or over it (Zafar, 9 Dec: "it should raise up out of it just enough clearance plus a tiny bit of padding,
+        // and then it should go into the order card")
+        if (el.classList.contains("standing")) {
+          const rise = stand.liftOf(el.offsetWidth, el.offsetTop);
+          flight = el.animate([{ transform: "none" }, { transform: `translateY(${-rise}px)` }], { duration: stand.out.ms, easing: stand.out.ease, fill: "forwards" });
+          await flight.finished.catch(() => {});
+          if (!el.isConnected) return off();
+          // (it stands there now, the move itself gone, before it is measured for its flight)
+          el.style.top = `${el.offsetTop - rise}px`;
+          flight.cancel();
+        }
         const to = src.el.getBoundingClientRect();
         const from = el.getBoundingClientRect();
         // it flies over the side panel, so it leaves the play area's layer (which clips) for the page's, in the same place
@@ -151,16 +183,16 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
         el.classList.remove("in", "standing");
         // the kit's one move; a new size of the screen mid-flight (a phone turned): its slot is somewhere else now, so it
         // lands there at once
-        let flight = null;
         el.dataset.flying = "1";
-        const off = life.onResize(() => flight && flight.finish());
-        await createMove(kit, { track: (a) => (flight = a) }).fly(el, to);
+        await createMove(kit, { track: (a) => ((flight = a), turned && a.finish()) }).fly(el, to);
         off();
         src.el.classList.remove("waiting");
         gone();
       },
       /** The order's own card stays where it stands and fades out (a task of the cards' lifetime). */
       out() {
+        // (a card still dropping is in its stand at once, so its fade is seen)
+        if (drop) drop.finish();
         el.classList.remove("in");
         el.classList.add("out");
         return life.go(function* () {

@@ -15,6 +15,11 @@
  *   stand.footOf(w) -> where the bottom of a card w wide stands, in the play area's px      stand.under, stand.sink: how far
  *       the card's bottom is above the foot's front, and how much of the card the lip hides, as shares of the card's width
  *   stand.draw(card)   the foot under a card's place { x, y, w, h } (play area's px)      stand.remove()
+ *   stand.dropOf(w, top), stand.liftOf(w, top) -> how far above its place a card w wide, its top at `top` in the play area,
+ *       starts its drop into the stand, and how far it rises to leave it (clear of the lip and a little over): a card only
+ *       ever enters and leaves from above, never through the stand's front (Zafar, 9 Dec); stand.in, stand.out: those two
+ *       moves' time and easing; stand.rise, stand.keep: the lift as a share of the card's width and the px kept clear at the
+ *       top of the play area, so the card's place leaves room for it
  *   stand.up() -> it is drawn (its room stands)      stand.shown() -> and its room is the view on show: the one place that
  *       says a card stands in it now (the style sheet hides it with the room, by the stage's own mark: css/kit.css .stand),
  *       so a card popped on the cook screen, the room behind it, is a plain card
@@ -44,6 +49,15 @@ export function createStand({ stage, kit }) {
     under,
     sink,
     footOf: (w) => stage.toPage("room", 0, S.baseY)[1] - under * w,
+    // (its foot S.dropFrom heights of the stand above the counter, where the stand's front stands; never so high that any
+    // of the card is cut off by the top of the play area)
+    dropOf: (w, top) => Math.max(0, Math.min((S.dropFrom * tall - under) * w, top - S.keep)),
+    // (the card's place leaves this much room above it: ./big-card.js sized)
+    liftOf: (w, top) => Math.max(0, Math.min((sink + S.lift) * w, top - S.keep)),
+    rise: sink + S.lift,
+    keep: S.keep,
+    in: S.in,
+    out: S.out,
     draw(card) {
       back = back || make("stand");
       lip = lip || make("stand-lip");
