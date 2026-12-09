@@ -243,6 +243,10 @@ button { padding: 0; cursor: pointer; }
 .pop.big.standing .speaker { margin-bottom: calc(var(--pw) * (var(--big-spk-foot) + var(--big-sink, 0))); }
 .stand, .stand-lip { position: absolute; pointer-events: none !important; background-repeat: no-repeat; background-size: 100% 100%; z-index: 44; }
 .stand-lip { z-index: 46; }
+/* (once it has lifted out of its stand and flies to its slot, the card is in front of everything in the scene: the stand's
+   front, a light, anything it crosses on its way; under the cog and the pop-ups only. Zafar, 9 Dec: "move it to the front
+   layer in front of everything else") */
+.pop.big[data-flying] { z-index: 955; }
 #over:has(.pop.lesson) .stand-lip { z-index: 901; }
 #page:not([data-view="room"]) :is(.stand, .stand-lip) { display: none; }
 /* its eye the row card's own, the same size on the screen and the same strength: the side panel is grown by the screen's
