@@ -136,7 +136,7 @@ export function serveView({ stage, say, kit, lines, people, ui, send, roomArt, t
     room.nani("happy");
   }
   return {
-    pictures: (round) => roomRefs({ roomArt, people, standing: round.people, nani: true }).concat(trayArt, dishArt),
+    pictures: (round) => roomRefs({ kit, roomArt, people, standing: round.people, nani: true }).concat(trayArt, dishArt),
     enter(state, round, lifetime) {
       life = lifetime;
       return life.go(drawn(round));

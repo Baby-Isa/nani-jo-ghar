@@ -266,8 +266,10 @@
   }
  },
  "art": {
-  "_about": "The kit's own pictures, by art id.",
+  "_about": "The kit's own pictures, by art id. panel: the side panel's ground beside the worktop (the shelf's stone); panelRoom: its ground beside the kitchen (the island's marble, straight on: Zafar, 8 Dec, 17A); cardFoot: the walnut foot the order's big card stands in.",
   "panel": "shared.panel.stone-tile#1x",
+  "panelRoom": "shared.panel.marble",
+  "cardFoot": "kit.card-foot",
   "band": "shared.panel.stone-tile",
   "shelf": "shared.panel.stone-shelf",
   "steam": [
@@ -306,7 +308,7 @@
   "pictureWaitMs": 20000
  },
  "look": {
-  "_about": "The look's numbers. vars: fed to the one style sheet (css/kit.css) as variables, so no size or colour is typed there. turn-disc: the turn-your-phone card's disc; start, start-phone: the first-tap play button on a laptop and on a phone. item-*: the order row's item card, a share of its row (cqi: of the row for its padding, of the card inside it), as the standard measured; tick: its corner mark; no-sign, no-inset: a \"no\" card's sign in its picture's top right corner, and how far in, as shares of the picture's width (Zafar, 18 Nov: 'in the upper right corner ... but bigger than the old version': old chai's is 17.2 px on a 64 px picture at his phone, old css/shared/order-card.css:599; 0.40 is 1.5 times it, his pick A of three: Zafar, 18 Nov, 'A is the correct one'); no-pic: the picture under it, nearly whole so the thing shows; eye-*: a hidden picture's eye, its width, height and icon, the one size on every card, the big card's grown by the screen's scale as the side panel is, so it is the row card's on the screen (Zafar, 19 Nov); helper-*: Nani's helper card; big-*: the big card's insides, as shares of its width; tap: a full tap; panel-fade: the order list's soft foot; speaker-min, speaker-phone: a speaker's least drawn size, and its share on a phone. end-ground: the plain ground under the end card's dim, so nothing of the round shows round the card (the standard's end). wordFont, wordWeight: the words drawn in the play area (the shelf's pills, a word's pop): drawn sharp, so a step heavier than the standard's 600, which its blurrier drawing showed this heavy (measured side by side, 18 Nov). gapStyle: a word the engine cannot build yet, drawn there as its English in the grey (vars.grey) and italic, as everywhere else (non-negotiable 1). solidAlpha: a pixel this opaque (of 255) is part of a picture's own outline (stage.solid). The order panel's vars: nani-* her box (two lines' room and a hairline, nani-hair, as the standard's, nani-font-lift her line's size as the panel shrinks), cards-* the list, head-* a card's top line, fold-* a card folding and its tick, helper-*-ms her helper sliding (helper-fade-ms: its card fading out early in the shut, and in as it opens), row-fade the row's edge fade; pop-* the big card's defaults; wm-* the word moment's card (shares of its width, old chai's measured at 1280x665 and 950x290: picture 56.25% tall, its art 6% in, the Kutchi 15% wide, the English 7.4% (never under item-en), the divider 74.8% wide, 1.5 px, and the speaker 25% (never under a tap) 7% either side, no ring: old css/shared/word-moment.css:66-76), its frame (corners closing in from 30% further out, their size kit.wordMoment.corner, a 2 px white line with a soft shade, rounded by kit.wordMoment.cornerRound, its flash fading over 420 ms: old word-moment.css:32-49); item-ku-top, item-en-top: the Kutchi under the picture's spare and the English under the Kutchi, old chai's card (Zafar, 6 Nov: old css/shared/order-card.css:680-681), the divider item-step under the English's ink (old js/shared/word-card.js fit14); big-gap: the big card's words' gaps (old css/shared/word-card.css:162, 2.4%); wm-ku-top, wm-en-top: the word moment card's (old css/shared/word-moment.css:73-74, 4% and 3.5%, the divider wm-gap under the English); speaker-pulse-*: a speaker lit while its word is said (old css/shared/word-card.css:124-125); count-* the count pills; tail-* the bubble's tail. badge-*: the speaker badge on a face, all of it a share of the face it is on, so it is the same on every face at every size (Zafar, 18 Nov: 'make it scale with the face it's on'): badge-of-face its size, 0.40, between old chai's 16 on a 48 face and the 0.46 he had on his phone (Zafar, 18 Nov: 'somewhere between the old and current size'; old css/shared/face.css:40 draws 0.38 with a 16 px floor); badge-x, badge-hang its place (left of the face's box as the standard's 2 px on a 44 px face, and just below it: less than the standard's 3 px, so it stays clear of the item cards below: Zafar, 18 Nov); badge-ring its outline, thinner than the standard's 2 px (Zafar, 18 Nov: 'maybe reducing the outline around it will help'); bubble-line: the bubble's edge. Shadows keep to the room round them: a box that clips (the order list, a row, a fold, Nani's helper) cuts a shadow only at a visible edge, the screen's, the side panel's or the play area's, so no corner shows a hard square (Zafar, 20 Nov: the order card's top corner); so card-shadow, item-shadow, helper-shadow, helper-spk-ring's drop and a lit speaker in the side panel (speaker-on-ring, speaker-on-color: old chai's steady ring round the order row's speaker, no pulse, its 4 px scaled with the panel and drawn inside the speaker's own tap room: old css/shared/order-card.css:267) reach no further than the panel's padding, a row's own padding and the helper's room at a phone's size, falling below their card rather than round it (check step 5 measures it).",
+  "_about": "The look's numbers. vars: fed to the one style sheet (css/kit.css) as variables, so no size or colour is typed there. turn-disc: the turn-your-phone card's disc; start, start-phone: the first-tap play button on a laptop and on a phone. item-*: the order row's item card, a share of its row (cqi: of the row for its padding, of the card inside it), as the standard measured; tick: its corner mark; no-sign, no-inset: a \"no\" card's sign in its picture's top right corner, and how far in, as shares of the picture's width (Zafar, 18 Nov: 'in the upper right corner ... but bigger than the old version': old chai's is 17.2 px on a 64 px picture at his phone, old css/shared/order-card.css:599; 0.40 is 1.5 times it, his pick A of three: Zafar, 18 Nov, 'A is the correct one'); no-pic: the picture under it, nearly whole so the thing shows; eye-*: a hidden picture's eye, its width, height and icon, the one size on every card, the big card's grown by the screen's scale as the side panel is, so it is the row card's on the screen (Zafar, 19 Nov); helper-*: Nani's helper card; big-*: the big card's insides, as shares of its width; tap: a full tap; panel-fade: the order list's soft foot; speaker-min, speaker-phone: a speaker's least drawn size, and its share on a phone. end-ground: the plain ground under the end card's dim, so nothing of the round shows round the card (the standard's end). wordFont, wordWeight: the words drawn in the play area (the shelf's pills, a word's pop): drawn sharp, so a step heavier than the standard's 600, which its blurrier drawing showed this heavy (measured side by side, 18 Nov). gapStyle: a word the engine cannot build yet, drawn there as its English in the grey (vars.grey) and italic, as everywhere else (non-negotiable 1). solidAlpha: a pixel this opaque (of 255) is part of a picture's own outline (stage.solid). The order panel's vars: nani-* her box (two lines' room and a hairline, nani-hair, as the standard's, nani-font-lift her line's size as the panel shrinks), cards-* the list, head-* a card's top line, fold-* a card folding and its tick, helper-*-ms her helper sliding (helper-fade-ms: its card fading out early in the shut, and in as it opens), row-fade the row's edge fade; pop-* the big card's defaults; wm-* the word moment's card (shares of its width, old chai's measured at 1280x665 and 950x290: picture 56.25% tall, its art 6% in, the Kutchi 15% wide, the English 7.4% (never under item-en), the divider 74.8% wide, 1.5 px, and the speaker 25% (never under a tap) 7% either side, no ring: old css/shared/word-moment.css:66-76), its frame (corners closing in from 30% further out, their size kit.wordMoment.corner, a 2 px white line with a soft shade, rounded by kit.wordMoment.cornerRound, its flash fading over 420 ms: old word-moment.css:32-49); item-ku-top, item-en-top: the Kutchi under the picture's spare and the English under the Kutchi, old chai's card (Zafar, 6 Nov: old css/shared/order-card.css:680-681), the divider item-step under the English's ink (old js/shared/word-card.js fit14); big-gap: the big card's words' gaps (old css/shared/word-card.css:162, 2.4%); wm-ku-top, wm-en-top: the word moment card's (old css/shared/word-moment.css:73-74, 4% and 3.5%, the divider wm-gap under the English); speaker-pulse-*: a speaker lit while its word is said (old css/shared/word-card.css:124-125); count-* the count pills; tail-* the bubble's tail. badge-*: the speaker badge on a face, all of it a share of the face it is on, so it is the same on every face at every size (Zafar, 18 Nov: 'make it scale with the face it's on'): badge-of-face its size, 0.40, between old chai's 16 on a 48 face and the 0.46 he had on his phone (Zafar, 18 Nov: 'somewhere between the old and current size'; old css/shared/face.css:40 draws 0.38 with a 16 px floor); badge-x, badge-hang its place (left of the face's box as the standard's 2 px on a 44 px face, and just below it: less than the standard's 3 px, so it stays clear of the item cards below: Zafar, 18 Nov); badge-ring its outline, thinner than the standard's 2 px (Zafar, 18 Nov: 'maybe reducing the outline around it will help'); bubble-line: the bubble's edge. Shadows keep to the room round them: a box that clips (the order list, a row, a fold, Nani's helper) cuts a shadow only at a visible edge, the screen's, the side panel's or the play area's, so no corner shows a hard square (Zafar, 20 Nov: the order card's top corner); so card-shadow, item-shadow, helper-shadow, helper-spk-ring's drop and a lit speaker in the side panel (speaker-on-ring, speaker-on-color: old chai's steady ring round the order row's speaker, no pulse, its 4 px scaled with the panel and drawn inside the speaker's own tap room: old css/shared/order-card.css:267) reach no further than the panel's padding, a row's own padding and the helper's room at a phone's size, falling below their card rather than round it (check step 5 measures it); the item card alone has a soft shadow all round as well (Zafar, 8 Dec: the kitchen lab's row 25B), item-halo how far it reaches, and its row gives it that room on every side (css/kit.css: the row's clipping boxes reach out by what the row's own edge does not hold), so it too is never cut.",
   "stone": "#dfd5cd",
   "minTap": 48,
   "coverFadeMs": 350,
@@ -322,8 +324,7 @@
    "radius": "16px",
    "face": "44px",
    "face-min": "28px",
-   "nani-bg": "#e4ecdd",
-   "nani-shadow": "0 6px 16px rgba(60,70,50,.10)",
+   "nani-bg": "#dfe7d5",
    "nani-font": "19px",
    "nani-font-min": "14.5px",
    "card-bg": "#ffffff",
@@ -334,7 +335,8 @@
    "head-min": "12.6px",
    "item-bg": "#fffdf8",
    "item-radius": "14px",
-   "item-shadow": "0 2px 2px -1px rgba(80,50,20,.2)",
+   "item-shadow": "0 2px 2px -1px rgba(80,50,20,.2), 0 0 var(--item-halo) rgba(80,50,20,.14)",
+   "item-halo": "5px",
    "item-font": "15.62px",
    "item-font-min": "14.5px",
    "item-en": "14px",
@@ -343,9 +345,10 @@
    "speaker-bg": "radial-gradient(circle at 35% 30%, #9a2c43, #7d2234 55%, #5e1726)",
    "dash": "#e6dac7",
    "dots": "#8f8070",
-   "pop-bg": "linear-gradient(#fffdf8, #fbf3e6)",
+   "pop-bg": "linear-gradient(#fffefb, #fdf8f0)",
    "pop-radius": "22px",
    "pop-shadow": "0 12px 30px rgba(80,50,20,.16), 0 2px 6px rgba(80,50,20,.08)",
+   "stand-shadow": "1px 0 3px rgba(70,50,20,.16), 0 4px 5px -3px rgba(70,50,30,.34), 6px 5px 14px -3px rgba(80,55,30,.13)",
    "helper-shadow": "0 2px 6px -3px rgba(80,50,20,.24), 0 1px 2px rgba(80,50,20,.08)",
    "tap": "48px",
    "panel-fade": "22px",
@@ -1086,7 +1089,7 @@
   "ease": "cubic-bezier(.45,.05,.2,1)"
  },
  "order": {
-  "_about": "The order's timings, in milliseconds. pop: a big card appearing; its flight into its slot is the kit's one move (move). partGap: between parts. cardOpen: a card opening. passAfter: before the next person. holdAlong: the beat after the last part. walkIn: people arriving, then walkWait before anyone speaks. dishCardOut: the dish's own card fading where it stands. bigW: the big card's widest, with its width's share of the play area's width (bigOfW) and height (bigWOfH); bigMaxOfH: never taller than this share of the play area's height (Zafar, 17 Nov, his red box), its width from the row card's shape (bigShape, height over width, if the row card cannot be measured). bigAt: the big card's corner beside the side panel. bigByPeople: the big card's place and size by how many people order. bigHeadGap: it never touches a head or a box the room names to keep clear of (room.clear). bubbleGap: a bubble keeps this far off the big card. bubbleShift: the big card shrinks until the speaker's bubble need move aside by no more than this share of its own width. rowSlideMs, rowSlideEase: an order card's row, its cards sliding to their new places as one ticks (old js/shared/order-card.js:497); rowGlideAfterMs: then the row glides to its rest (old :534). focusPeek: a person's card brought into the panel's view shows at least this much of its top, the list scrolled no further. rowFadeRun: an order card's row fades at an edge while there is more to swipe that way, fully once this many px are left (its width: look.vars row-fade).",
+  "_about": "The order's timings, in milliseconds. pop: a big card appearing; its flight into its slot is the kit's one move (move). partGap: between parts. cardOpen: a card opening. passAfter: before the next person. holdAlong: the beat after the last part. walkIn: people arriving, then walkWait before anyone speaks. dishCardOut: the dish's own card fading where it stands. bigW: the big card's widest, with its width's share of the play area's width (bigOfW) and height (bigWOfH); bigMaxOfH: never taller than this share of the play area's height (Zafar, 17 Nov, his red box), its width from the row card's shape (bigShape, height over width, if the row card cannot be measured). bigAt: the big card's corner beside the side panel. bigByPeople: the big card's size by how many people order (its place is its stand, always: Zafar, 7 Dec). bigHeadGap: it never touches a head or a box the room names to keep clear of (room.clear). bubbleGap: a bubble keeps this far off the big card. bubbleShift: the big card shrinks until the speaker's bubble need move aside by no more than this share of its own width (3: the bubble sits beside the card and the card keeps its size, so it can stand in its stand at full size: the lab's finding of 7 Dec). rowSlideMs, rowSlideEase: an order card's row, its cards sliding to their new places as one ticks (old js/shared/order-card.js:497); rowGlideAfterMs: then the row glides to its rest (old :534). focusPeek: a person's card brought into the panel's view shows at least this much of its top, the list scrolled no further. rowFadeRun: an order card's row fades at an edge while there is more to swipe that way, fully once this many px are left (its width: look.vars row-fade).",
   "pop": 380,
   "partGap": 120,
   "cardOpen": 260,
@@ -1111,16 +1114,13 @@
   ],
   "bigByPeople": [
    {
-    "place": "top",
     "zoom": 1
    },
    {
-    "place": "top",
     "zoom": 0.8
    },
    {
-    "place": "bottom",
-    "zoom": 0.55
+    "zoom": 0.8
    }
   ],
   "bigHeadGap": 2,
@@ -1133,7 +1133,7 @@
   "rowGlideAfterMs": 400,
   "focusPeek": 26,
   "zoomStep": 0.01,
-  "bubbleShift": 0.065,
+  "bubbleShift": 3,
   "rowFadeRun": 40
  },
  "panel": {
@@ -1146,31 +1146,50 @@
   "edgeKeep": 1
  },
  "room": {
-  "_about": "The kitchen with its people, in design px. picture: where the tall painting's top-left sits. clear: boxes of the painting itself (in its own px) that the big card keeps clear of, as it does of heads: the tap (Zafar, 29 Nov). spots: where people stand, by x. counterY: the counter's back edge, which hides everything below it. lift: how much higher the order is framed, by how many people. from: where people walk in from. naniX: where Nani stands at the serve. serveGlide: how far the view glides down to the trays. tray: one serving tray per person and the dish landing on it. bubbleGap: the gap between a bubble and the top of its speaker's head's outline, or of any taller head it reaches across (its tail in that gap); talk: a speaker's talking picture flaps (open, then shut for a time between two numbers) with a small bob; at the thanks, afterMs: the beat a person rests in their happy pose, the bubble gone, before the next line. serveWait: the pause before the kitchen comes back. serveSpread: with three people they stand evenly from this far right of Nani to this far inside the right edge. tray.gapShare: a tray is at most this share of the gap between two people; tray.inside: kept this far inside the view; tray.shade: its shadow's width beside its own; tray.faceAt: the face mark's place on its rim; tray.keepBelow: the serve keeps this much below the trays' shadows in view. pictureH, pictureW: the painting's height and width (a room shown smaller to keep the serve's heads and trays whole never shows past its sides). needW: on a play area taller than the painting allows, the room is shown bigger, cropped at its sides, never narrower than this (everyone at the counter stays in view). speech: the speech strip every scene with people keeps above the highest head (Zafar, 18 Nov): one bubble's height, by kind (greet: the door's and the order's room, the tallest; line: the serve's) and form factor, in CSS px at the screen's scale, with bubbleGap below it and bubbleMin above, so a bubble always has room over the highest head, and where the frame cannot give it the people stand lower; a bubble itself sits just over its own speaker's head, and over any other head it reaches across, never higher than the strip (js/shared/kit/people.js footOver). tailMin: the tail stays this far in from the bubble's ends, clear of its rounded corners, so no corner of it shows. sideKeep: screen px every head, and at the serve every tray, keeps inside the slice of the room the screen shows (people are spread across that slice).",
+  "_about": "The kitchen with its people, in design px. picture: where the tall painting's top-left sits. clear: boxes of the painting itself (in its own px) that the big card keeps clear of, as it does of heads (none: the kitchen of 8 Dec has no tap). spots: where people stand, by x; cardClear: where the big card has its home the run of named places is squeezed from the left until its first is this far right of the card's place, so nobody's shoulder is behind the card (Zafar, 7 Dec: \"I need three people to be on screen without the card hitting anyone's shoulder\"). stand: the big card's walnut foot on the back worktop (js/shared/kit/card-stand.js): share, its width beside the card's; down, how far down the strip of foot that is seen the card goes (Zafar, 8 Dec: two thirds); baseY: the line the mills stand on, where the foot's front stands. counter: the island as a counter (js/shared/kit/counter.js; the lab's numbers of 8 Dec in the painting's px): shade, the last `run` px behind its far edge darkening to `dark`; mirror, what stands behind the edge turned over on the marble at `alpha` (half the first mock's: Zafar, 8 Dec, \"36a and half reflection\") fading out over `run`, at `colour` of its colour, softened by `halvings`; join, the side bar's marble running on over the island and thinning away by `run` (drawn `reach` runs wide), down to `until` where the island's front edge starts (it ends sharp at the bar), the bar's marble shown `width` px wide. counterY: the counter's back edge, which hides everything below it. lift: how much higher the order is framed, by how many people. from: where people walk in from. naniX: where Nani stands at the serve. serveGlide: how far the view glides down to the trays. tray: one serving tray per person and the dish landing on it. bubbleGap: the gap between a bubble and the top of its speaker's head's outline, or of any taller head it reaches across (its tail in that gap); talk: a speaker's talking picture flaps (open, then shut for a time between two numbers) with a small bob; at the thanks, afterMs: the beat a person rests in their happy pose, the bubble gone, before the next line. serveWait: the pause before the kitchen comes back. serveSpread: with three people they stand evenly from this far right of Nani to this far inside the right edge. tray.gapShare: a tray is at most this share of the gap between two people; tray.inside: kept this far inside the view; tray.shade: its shadow's width beside its own; tray.faceAt: the face mark's place on its rim; tray.keepBelow: the serve keeps this much below the trays' shadows in view. pictureH, pictureW: the painting's height and width (a room shown smaller to keep the serve's heads and trays whole never shows past its sides). needW: on a play area taller than the painting allows, the room is shown bigger, cropped at its sides, never narrower than this (everyone at the counter stays in view). speech: the speech strip every scene with people keeps above the highest head (Zafar, 18 Nov): one bubble's height, by kind (greet: the door's and the order's room, the tallest; line: the serve's) and form factor, in CSS px at the screen's scale, with bubbleGap below it and bubbleMin above, so a bubble always has room over the highest head, and where the frame cannot give it the people stand lower; a bubble itself sits just over its own speaker's head, and over any other head it reaches across, never higher than the strip (js/shared/kit/people.js footOver). tailMin: the tail stays this far in from the bubble's ends, clear of its rounded corners, so no corner of it shows. sideKeep: screen px every head, and at the serve every tray, keeps inside the slice of the room the screen shows (people are spread across that slice).",
   "picture": [
    -250,
    -450
   ],
-  "clear": [
-   {
-    "id": "tap",
-    "x": 548,
-    "y": 774,
-    "w": 113,
-    "h": 148
-   }
-  ],
+  "clear": [],
   "spots": {
    "left": 350,
    "middle": 803,
-   "right": 1258
+   "right": 1290
+  },
+  "cardClear": 250,
+  "stand": {
+   "share": 0.62,
+   "down": 0.6667,
+   "baseY": 481
+  },
+  "counter": {
+   "shade": {
+    "run": 20,
+    "dark": 0.22,
+    "power": 2,
+    "rgb": "0,0,0"
+   },
+   "mirror": {
+    "run": 101,
+    "alpha": 0.12,
+    "power": 1.4,
+    "colour": 0.5,
+    "halvings": 3
+   },
+   "join": {
+    "run": 121,
+    "reach": 3,
+    "until": 970.7,
+    "width": 600
+   }
   },
   "counterY": 611,
   "armY": 615,
   "liftByPeople": [
    150,
    150,
-   0
+   150
   ],
   "from": 1860,
   "naniX": 330,

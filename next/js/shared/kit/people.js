@@ -1,10 +1,15 @@
 /*
  * The room: the kitchen painting with the people at the counter, and the speech bubble over whoever speaks.
  * One kitchen for the order, the serve and the thanks. A scene holds up to three people, each able to be handed a
- * thing, called or thanked. The counter's front hides everything below its edge, so people lean on it.
+ * thing, called or thanked. The counter's front hides everything below its edge, so people lean on it; what makes it a
+ * counter they stand behind (its reflection of them, the shade behind its edge, its join to the side bar) is ./counter.js.
  *
- *   roomRefs({ roomArt, people, standing, nani? }) -> the pictures a room needs: its scene names them, to be loaded first
- *   const room = createRoom({ stage, kit, roomArt, people, standing: [{ id, spot }], lift, speech?, life })
+ *   roomRefs({ kit, roomArt, people, standing, nani? }) -> the pictures a room needs: its scene names them, to be loaded first
+ *   const room = createRoom({ stage, kit, roomArt, people, standing: [{ id, spot }], lift, speech?, home?, stood?, life })
+ *       stood: { id: place } where the people of the room before this one stood (its room.places()): whoever is given a
+ *       named place here stands where they stood, so at the serve everyone is back where they ordered from
+ *       home: the big card's home where the order is said (./big-card.js home): its stand is on the back worktop for as long
+ *       as this room stands, and the people stand clear of the card's place
  *       made by the round's bag (js/kitchen/index.js ui.roomFor), never by a scene: it keeps the room standing or makes a new
  *       one in its place, ending the one before
  *       speech: the kind of bubble its scene shows ("greet", the tallest, or "line"), for the strip kept above the heads
@@ -22,16 +27,19 @@
  *   room.fit() after a new frame: the people stand lower for the strip where they must, and across the slice of the room shown
  *   room.key: who stands where (roomKey), so the next scene keeps a room with the same people instead of walking them in again
  *   room.end(): the room's own lifetime ends (its fitting, its moves), as another is made in its place
+ *   room.places() -> { [id]: where each person stands across the room now }, so a room made in its place can stand them there again
  *   room.reading(on)   the bubble's words underlined while they are said      room.nani(mood)   Nani, when she stands in (nani: true)
  */
+import { createCounter } from "./counter.js";
+
 /** Who stands where, and how the room is framed: a scene that finds the same room already standing keeps it. */
-export const roomKey = (standing, lift, nani = false) => JSON.stringify([standing.map((p) => [p.id, p.spot]), lift, nani]);
+export const roomKey = (standing, lift, nani = false, home = false) => JSON.stringify([standing.map((p) => [p.id, p.spot]), lift, nani, home]);
 
 /** The room's pictures: the painting and every pose of each person standing in it (Nani too, when she stands in). */
-export const roomRefs = ({ roomArt, people, standing, nani = false }) =>
-  [roomArt].concat((nani ? [{ id: "nani" }].concat(standing) : standing).flatMap((p) => Object.values(people[p.id].figure).filter((v) => typeof v === "string")));
+export const roomRefs = ({ kit, roomArt, people, standing, nani = false }) =>
+  [roomArt, kit.art.panelRoom, kit.art.cardFoot].concat((nani ? [{ id: "nani" }].concat(standing) : standing).flatMap((p) => Object.values(people[p.id].figure).filter((v) => typeof v === "string")));
 
-export function createRoom({ stage, kit, roomArt, people, standing, lift, walk = true, nani = false, speech = "greet", life }) {
+export function createRoom({ stage, kit, roomArt, people, standing, lift, walk = true, nani = false, speech = "greet", home = null, stood = {}, life }) {
   const R = kit.room;
   // the room's own lifetime, a part of the round's: ended as the next room is made in its place, or with the round
   const own = life.child();
@@ -40,6 +48,7 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
   const back = stage.layer("room", "back");
   const figures = stage.layer("room", "figures");
   const front = stage.layer("room", "front");
+  const onCounter = stage.layer("room", "counter");
   stage.layer("room", "shadows");
   stage.layer("room", "things");
   const [px, py] = R.picture;
@@ -50,14 +59,29 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
   counter.obj.setCrop(0, R.counterY - py, rw, rh - (R.counterY - py));
 
   /**
+   * Where the big card has its home, the people stand clear of it: the run of named places (left to right) is squeezed from
+   * the left until its first place is a body's room (R.cardClear) right of the card's place, its last place staying put, so
+   * nobody's shoulder is behind the card on any screen, with one, two or three people. A place that is its own (own: one
+   * given as a number, the serve's spread; one stood in already, in the room before; Nani's) is never moved.
+   * (the card's place is measured once for each laying out, not once a person: homeRight)
+   */
+  let homeRight = home ? home.right() : 0;
+  function clearOf(plan, v, own) {
+    if (!home || own) return plan;
+    const [l0, r0] = [R.spots.left, R.spots.right];
+    const cardRight = v.left + homeRight / stage.scaleOf("room");
+    const first = Math.min(r0, Math.max(l0, ((cardRight + R.cardClear - v.left) / (v.right - v.left)) * stage.sheet.w));
+    return first + ((plan - l0) * (r0 - first)) / (r0 - l0);
+  }
+  /**
    * Where a figure stands across the room as the screen shows it: the places are planned across the whole painting (1600 wide),
    * so on a screen that shows a narrower slice of it (a tall one, zoomed in) they are spread across that slice instead, and
    * each head is kept whole inside it with a margin (R.sideKeep screen px), at every size and with any number of people.
    */
-  function xIn(f, plan) {
+  function xIn(f, plan, own = false) {
     const v = stage.visibleX("room");
     const m = R.sideKeep / stage.scaleOf("room");
-    const x = v.left + (plan / stage.sheet.w) * (v.right - v.left);
+    const x = v.left + (clearOf(plan, v, own) / stage.sheet.w) * (v.right - v.left);
     const [w] = stage.art.size(f.neutral);
     const [hx, , hw] = f.head;
     const [l, r] = [(hx - w / 2) * f.scale, (hx + hw - w / 2) * f.scale]; // the head's sides from the figure's middle
@@ -65,10 +89,12 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
   }
   const seats = standing.map((p) => {
     const f = people[p.id].figure;
-    const plan = typeof p.spot === "number" ? p.spot : R.spots[p.spot];
+    const was = typeof p.spot === "string" ? stood[p.id] : null;
+    const own = was != null || typeof p.spot === "number";
+    const plan = was != null ? was : own ? p.spot : R.spots[p.spot];
     const top0 = Math.round(R.armY - f.armTop * f.scale);
-    const pic = stage.picture(figures, f.neutral, { x: walk ? R.from : xIn(f, plan), y: top0, origin: [0.5, 0], scale: f.scale });
-    return { id: p.id, f, plan, x: xIn(f, plan), top0, top: top0, pic, talking: null, mood: "neutral", walking: walk };
+    const pic = stage.picture(figures, f.neutral, { x: walk ? R.from : xIn(f, plan, own), y: top0, origin: [0.5, 0], scale: f.scale });
+    return { id: p.id, f, plan, own, x: xIn(f, plan, own), top0, top: top0, pic, talking: null, mood: "neutral", walking: walk };
   });
   // the top of a figure's own outline over its head (a cap included), in world px, as it rests (not bobbing): the highest
   // of the pictures it may show
@@ -80,7 +106,7 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
   // Nani at her own place, left of everyone: she is simply there
   const nf = people.nani.figure;
   const nani0 = Math.round(R.armY - nf.armTop * nf.scale);
-  let naniX = xIn(nf, R.naniX);
+  let naniX = xIn(nf, R.naniX, true);
   const naniPic = nani ? stage.picture(figures, nf.neutral, { x: naniX, y: nani0, origin: [0.5, 0], scale: nf.scale }) : null;
   let drop = 0; // world px the people stand lower than on the counter, for the strip
   /**
@@ -106,15 +132,21 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
   function fit() {
     const s = stage.scaleOf("room");
     drop = Math.max(0, stage.topOf("room") + strip() / s - (headsTop - R.talk.bob));
+    if (home) homeRight = home.right();
     seats.forEach((x) => {
       x.top = x.top0 + drop;
-      x.x = xIn(x.f, x.plan);
+      x.x = xIn(x.f, x.plan, x.own);
       if (!x.talking) x.pic.set({ y: x.top });
       if (!x.walking) x.pic.set({ x: x.x });
     });
-    naniX = xIn(nf, R.naniX);
+    naniX = xIn(nf, R.naniX, true);
     if (naniPic) naniPic.set({ y: nani0 + drop, x: naniX });
+    light.fit();
+    if (home) home.lay();
   }
+  // the island as a counter, under whatever stands on it; and the card's stand, gone with this room
+  const light = createCounter({ stage, kit, roomArt, layer: onCounter, figures: () => seats.map((x) => x.pic).concat(naniPic || []), life: own });
+  if (home) own.onEnd(() => home.off());
   if (!nani) stage.keepInView("room", headsTop, strip());
   fit();
   let bubbleEl = null;
@@ -227,7 +259,8 @@ export function createRoom({ stage, kit, roomArt, people, standing, lift, walk =
     headsTop,
     strip,
     fit,
-    key: roomKey(standing, lift, nani),
+    key: roomKey(standing, lift, nani, !!home),
+    places: () => Object.fromEntries(seats.map((x) => [x.id, clearOf(x.plan, stage.visibleX("room"), x.own)])),
     end: () => own.end(),
     /** Everyone comes in from the right at once, with a small hop, and stands at their spot (on the room's lifetime). */
     walkIn() {

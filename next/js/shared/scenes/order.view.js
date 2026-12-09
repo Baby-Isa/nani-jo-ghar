@@ -9,6 +9,14 @@ import { lineHtml } from "../kit/nani-box.js";
 import { atLevel } from "../round.js";
 import { partsOf } from "./order.rules.js";
 
+/** A part's words in its bubble: its line, ending in a full stop on the person's last part and a comma before. */
+const bubbleHtml = (ui, seat, part, last) => {
+  const line = part.kind === "headline" ? ui.cards.headOf(seat) : ui.cards.lineOf(seat, part.item);
+  return lineHtml(line, ui.itemWords).replace(/[.!?]$/, "") + (last ? "." : ",");
+};
+/** The words of every bubble of an order, each person's every part (the big card's home leaves room for the widest). */
+export const orderSays = (ui, round) => round.order.for.flatMap((person, seat) => partsOf(person).map((part, i, all) => bubbleHtml(ui, seat, part, i === all.length - 1)));
+
 export function orderView({ stage, say, kit, people, ui, send, roomArt, picOf, meet = null }) {
   const O = kit.order;
   let room = null;
@@ -19,17 +27,12 @@ export function orderView({ stage, say, kit, people, ui, send, roomArt, picOf, m
   // (the stage's own clock, through the scene's lifetime: it stands still while the round is held behind the turn card)
   const wait = (ms) => life.wait(ms);
 
-  /** A part's words in its bubble: its line, ending in a full stop on the person's last part and a comma before. */
-  const bubbleHtml = (seat, part, last) => {
-    const line = part.kind === "headline" ? ui.cards.headOf(seat) : ui.cards.lineOf(seat, part.item);
-    return lineHtml(line, ui.itemWords).replace(/[.!?]$/, "") + (last ? "." : ",");
-  };
   /**
    * Where every bubble of this order would sit, each person's every part, before any big card: the card keeps one place for
    * the whole order, so it leaves room for them all, not only the bubble said first.
    */
   const everyBubble = (round) =>
-    round.order.for.flatMap((person, seat) => partsOf(person).map((part, i, all) => room.bubbleBoxFor(seat, bubbleHtml(seat, part, i === all.length - 1))));
+    round.order.for.flatMap((person, seat) => partsOf(person).map((part, i, all) => room.bubbleBoxFor(seat, bubbleHtml(ui, seat, part, i === all.length - 1))));
 
   /**
    * One part: its bubble and its voice start together; its big cards pop one at a time, in the order the rules list them
@@ -45,7 +48,7 @@ export function orderView({ stage, say, kit, people, ui, send, roomArt, picOf, m
     const part = e.part;
     const head = part.kind === "headline";
     const line = head ? ui.cards.headOf(e.seat) : ui.cards.lineOf(e.seat, part.item);
-    const html = bubbleHtml(e.seat, part, e.last);
+    const html = bubbleHtml(ui, e.seat, part, e.last);
     ui.cards.show(e.seat);
     ui.cards.focus(e.seat);
     // the bubble where it would sit; the big card sized to leave it room; then the bubble beside the card
@@ -121,13 +124,13 @@ export function orderView({ stage, say, kit, people, ui, send, roomArt, picOf, m
 
   return {
     /** The room and every picture its cards will show, all of it before the first card pops. */
-    pictures: (round) => roomRefs({ roomArt, people, standing: round.people }).concat(round.order.for.flatMap((p) => p.items.map((i) => picOf(i, p)).concat(picOf("dish", p), people[p.who].face))),
+    pictures: (round) => roomRefs({ kit, roomArt, people, standing: round.people }).concat(round.order.for.flatMap((p) => p.items.map((i) => picOf(i, p)).concat(picOf("dish", p), people[p.who].face))),
     enter(state, round, lifetime) {
       life = lifetime;
       ui.cards.seats.forEach((s, i) => (s.el.hidden = true));
       // after a greeting the same people are already at the counter: they stay, and never walk in again (the round's bag
       // knows the room by who stands in it)
-      const stand = ui.roomFor({ standing: round.people, lift: atLevel(kit.room.liftByPeople, round.people.length) });
+      const stand = ui.roomFor({ standing: round.people, lift: atLevel(kit.room.liftByPeople, round.people.length), home: true });
       room = stand.room;
       const here = stand.kept;
       life.onResize(relayout);

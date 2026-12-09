@@ -54,13 +54,13 @@ export function greetingView({ stage, say, kit, lines: map, people, ui, send, ro
   }
 
   return {
-    pictures: (round) => roomRefs({ roomArt, people, standing: round.people }),
+    pictures: (round) => roomRefs({ kit, roomArt, people, standing: round.people }),
     enter(state, round, lifetime) {
       life = lifetime;
       asking = life.child();
       asking.onEnd(() => say.stop());
       return life.go(function* () {
-        room = ui.roomFor({ standing: round.people, lift: atLevel(kit.room.liftByPeople, round.people.length) }).room;
+        room = ui.roomFor({ standing: round.people, lift: atLevel(kit.room.liftByPeople, round.people.length), home: true }).room;
         ui.cards.seats.forEach((s) => (s.el.hidden = true));
         stage.uncover();
         yield room.walkIn();

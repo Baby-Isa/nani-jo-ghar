@@ -23,6 +23,11 @@
  */
 export function setLook(kit, root = document.documentElement) {
   for (const [name, value] of Object.entries(kit.look.vars)) root.style.setProperty(`--${name}`, value);
+  // (the kit's one move and the kitchen's fade, for what the style sheet eases with them: a card lifting out of its stand,
+  // the side panel's ground changing with the view)
+  root.style.setProperty("--move-ms", `${kit.move.ms}ms`);
+  root.style.setProperty("--move-ease", kit.move.ease);
+  root.style.setProperty("--panel-room-ms", `${kit.room.fadeMs}ms`);
 }
 
 /**

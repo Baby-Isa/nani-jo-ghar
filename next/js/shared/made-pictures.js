@@ -8,6 +8,10 @@
  *   m.halo(ref) -> { key, pad, k }   m.badge(ref) -> key   m.shadow(layer, { x, y, w, h })
  *   m.shapeShadow(layer, ref, { x, y, w })   m.silhouette(layer, ref, colour, { x, y, w, alpha })
  *   m.wet(ref, liquid, W) -> { key, pad, w }   a thing lying in a liquid: its wet ring under it, the liquid over its foot
+ *   m.drawn(layer, { x, y, w, h, cw, ch }) -> a picture a kit piece paints itself: a handle with `ctx` (a 2D drawing
+ *       context cw x ch px, shown w x h design px at x, y), fit({ x?, y?, w?, h?, cw?, ch? }) for a new place or size
+ *       (a new px size empties it) and painted() once it has been drawn on
+ *   m.source(ref | handle) -> a loaded picture's own image, to paint from (a handle: the picture it shows now)
  */
 export function createMadePictures({ scene, art, kit, outlines, wrap }) {
   /** A picture's own outline as a soft halo: tinted copies laid in a ring, so it needs no filter. Returns { key, pad }. */
@@ -159,5 +163,38 @@ export function createMadePictures({ scene, art, kit, outlines, wrap }) {
     return { key, pad, w: tw };
   }
 
-  return { halo, badge, shapeShadow, silhouette, shadow, wet };
+  /**
+   * A picture a kit piece paints itself, from loaded pictures and plain gradients (the island's reflection, the side bar's
+   * marble feathered over it): its own small canvas, shown as one picture of its layer. Painted with the browser's own
+   * drawing only, never read back, so it works wherever the pictures come from.
+   */
+  let drawnN = 0;
+  function drawn(layerC, { x = 0, y = 0, w, h, cw, ch }) {
+    const key = `drawn:${++drawnN}`;
+    const cv = scene.textures.createCanvas(key, Math.max(1, Math.ceil(cw)), Math.max(1, Math.ceil(ch)));
+    const obj = scene.add.image(x, y, key).setOrigin(0, 0).setDisplaySize(w, h);
+    layerC.add(obj);
+    obj.once("destroy", () => scene.textures.exists(key) && scene.textures.remove(key));
+    const hd = wrap(obj, null, false);
+    const size = { w, h };
+    return Object.assign(hd, {
+      ctx: cv.getContext(),
+      cw: cv.width,
+      ch: cv.height,
+      fit(o) {
+        if ((o.cw && Math.ceil(o.cw) !== cv.width) || (o.ch && Math.ceil(o.ch) !== cv.height)) {
+          cv.setSize(Math.max(1, Math.ceil(o.cw || cv.width)), Math.max(1, Math.ceil(o.ch || cv.height)));
+          Object.assign(hd, { ctx: cv.getContext(), cw: cv.width, ch: cv.height });
+        }
+        Object.assign(size, { w: o.w ?? size.w, h: o.h ?? size.h });
+        obj.setPosition(o.x ?? obj.x, o.y ?? obj.y).setDisplaySize(size.w, size.h);
+        return hd;
+      },
+      painted: () => (cv.refresh(), obj.setDisplaySize(size.w, size.h), hd),
+    });
+  }
+  /** A loaded picture's own image (by art ref, or the one a picture's handle shows now), for a kit piece to paint from. */
+  const source = (of) => (typeof of === "string" ? scene.textures.get(art.key(of)) : of.obj.texture).getSourceImage();
+
+  return { halo, badge, shapeShadow, silhouette, shadow, wet, drawn, source };
 }

@@ -9,8 +9,11 @@
  *   const stage = await createStage({ art, kit })
  *   stage.load(refs) -> Promise          pictures by art id, for the canvas and the page
  *   stage.show(view, { lift })            stage.layer(view, name) -> a layer of that view, in drawing order
+ *                                       (the page element carries the view on show, data-view, for the style sheet)
  *   stage.halo(ref) -> { key, pad, k }   a soft gold copy of a picture's outline, for stage.image
  *   stage.picture(layer, ref, opts) -> handle      opts: { x, y, w | h | scale | rim, origin, mirror, alpha, angle, depth }
+ *   stage.drawn(layer, { x, y, w, h, cw, ch })   stage.source(ref | handle)      a picture a kit piece paints itself, and
+ *                                       a loaded picture's own image to paint it from (js/shared/made-pictures.js)
  *   stage.solid(ref)   stage.thingBox(ref)   stage.shapeShadow(layer, ref, { x, y, w })   stage.silhouette(layer, ref, colour, { x, y, w, alpha })
  *                                       a picture's own outline (js/shared/outline.js)
  *   stage.box(layer, { x, y, w, h }) -> box        what a game's mechanic is handed: its own clipped corner of a layer
@@ -263,6 +266,8 @@ export async function createStage({ art, kit, frame, renderer = "auto" }) {
     shadow: made.shadow,
     image: things.image,
     halo: made.halo,
+    drawn: made.drawn,
+    source: made.source,
     tiled: things.tiled,
     layer,
     box: (layer, rect) => things.box(layer, rect, made),
@@ -317,6 +322,8 @@ export async function createStage({ art, kit, frame, renderer = "auto" }) {
       place();
       Object.entries(views).forEach(([name, v]) => v.root.setVisible(name === view));
       showing = view;
+      // (the page knows which view is on show: the side panel takes the ground of the surface beside it, css/kit.css)
+      el.page.dataset.view = view;
     },
     showing: () => showing,
     /** For the checks: show or hide one layer of the view now showing (the shadows, to measure what they add). */

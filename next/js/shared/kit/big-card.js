@@ -1,9 +1,12 @@
 /*
  * The big card that pops as a thing is said, in its row card's own shape, then flies whole into its slot. Its place is
- * worked out once per order: beside the side panel, at the top or the foot by how many people order, as wide as the
- * play area lets it be but never taller than its share of the play area's height (Zafar's red box), and smaller still
- * until it touches nothing it must keep clear of: the heads, and the boxes the room names in its own painting (the tap:
- * Zafar, 29 Nov). Everything inside it is sized from its width (--pw), so it scales as one picture.
+ * worked out once per order: beside the side panel, standing in its stand on the kitchen's back worktop (./card-stand.js;
+ * Zafar, 7 Dec: "always come in the top left"), as wide as the play area lets it be but never taller than its share of the
+ * play area's height (Zafar's red box) nor than the room above its stand, and smaller still until it touches nothing it
+ * must keep clear of: the heads, and any box the room names in its own painting. Everything inside it is sized from its
+ * width (--pw), so it scales as one picture. While it stands in its stand the lip hides its bottom edge, so the space under
+ * its speaker grows by what is hidden and its picture gives it (Zafar, 8 Dec: "30B"); as it lifts off, that eases back, so
+ * it lands in its slot in the row card's own format.
  *
  *   const big = createBigCard({ stage, say, kit, round, panel, wordCard, light, sounds, life })
  *       life: its cards' (the round's lifetime: js/shared/life.js)
@@ -11,13 +14,38 @@
  *       boxes to keep clear of (the room's inTheWay()); again: afresh, at a new size; bubbles() -> every bubble of this
  *       order where it would sit, each to be whole in the play area once moved beside the card (read only when placing)
  *   big.pop(src, slotEl) -> { el, fly(), out(), lesson(), remove() }   src: { el?, line, pic, word }
+ *   big.home(slotEl) -> { right(), lay(), off(), says(fn) }   the card's home for the room it stands in: right() -> the
+ *       right edge of the card's place before anyone is in its way (the people stand clear of it: ./people.js), lay(): the
+ *       stand drawn under the card's place as it is now (the room calls it as it is framed), off(): the stand gone with its
+ *       room; says(fn): fn() -> the words of every bubble of this order, so the card's place leaves room beside it for the
+ *       widest from the start, and its stand never changes size once the order begins
  */
 import { revealLesson, wireSpeaker, spaceWords } from "./word-card.js";
 import { createMove } from "./move.js";
+import { createStand } from "./card-stand.js";
+import { atLevel } from "../round.js";
 
 export function createBigCard({ stage, say, kit, round, panel, wordCard, light, sounds, life }) {
   const O = kit.order;
+  const stand = createStand({ stage, kit });
   let kept = null;
+  let said = () => []; // the words of every bubble of this order
+  const widest = { at: "", w: 0 };
+  /**
+   * The widest bubble of this order as it would show at this size of the screen, measured on the page and never drawn: a
+   * bubble level with the card sits beside it, so the card leaves it room to be whole in the play area.
+   */
+  function widestSaid(play) {
+    const at = `${play.w}x${play.h}`;
+    if (widest.at === at) return widest.w;
+    const el = Object.assign(document.createElement("div"), { className: "bubble" });
+    el.style.visibility = "hidden";
+    stage.el.over.appendChild(el);
+    const w = Math.max(0, ...said().map((html) => ((el.innerHTML = `<span class="text">${html}</span>`), el.getBoundingClientRect().width)));
+    el.remove();
+    Object.assign(widest, { at, w });
+    return w;
+  }
   // the big cards showing now (one, or the dish's own card beside it), placed again at a new size unless already flying
   const showing = new Set();
   const setBig = (el, b) => {
@@ -30,6 +58,9 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
    * height of its own yet) in the same turn, nothing drawn between.
    */
   function shapeOf(card) {
+    // (a person's card not yet shown is measured all the same: shown for the measure only)
+    const unseen = card.closest("[hidden]");
+    if (unseen) unseen.hidden = false;
     const body = card.closest(".ocard-body");
     const was = body ? body.style.cssText : "";
     if (body) Object.assign(body.style, { transition: "none", gridTemplateRows: "1fr" });
@@ -42,20 +73,33 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
       void body.offsetHeight;
       body.style.cssText = was;
     }
+    if (unseen) unseen.hidden = true;
     return r.width > 0 && r.height > 0 ? r.height / r.width : O.bigShape;
   }
+
+  /**
+   * The card's place before anyone is in its way, as a share k of its full size: for this many people, never taller than
+   * its share of the play area's height, nor than the room between the top of the play area and its stand, nor so wide that
+   * the order's widest bubble could not be whole beside it; its foot in the stand at every size.
+   */
+  function sized(slotEl) {
+    const play = stage.size();
+    const shape = shapeOf(slotEl);
+    const [x, top] = O.bigAt;
+    const w0 = Math.min(O.bigW, play.w * O.bigOfW, play.h * O.bigWOfH) * atLevel(O.bigByPeople, round.order.for.length).zoom;
+    const room = (stand.footOf(0) - top) / (shape + stand.under);
+    const beside = play.w - kit.room.edge - O.bubbleGap - widestSaid(play) - x;
+    const w = Math.max(w0 * O.bigMinZoom, Math.min(w0, (play.h * O.bigMaxOfH) / shape, room, beside));
+    return (k) => ({ x, y: stand.footOf(w * k) - w * shape * k, w: w * k, h: w * shape * k });
+  }
+  // (the stand follows the card's place for as long as it is up: its room's to put up and take down, by the card's home)
+  const lay = (slotEl, up = stand.up()) => up && stand.draw(kept || sized(slotEl)(1));
 
   function place(slotEl, clear = [], bubble = null, { again = false, bubbles = () => [] } = {}) {
     if (again) kept = null;
     if (kept) return kept;
     const play = stage.size();
-    const by = O.bigByPeople[Math.min(O.bigByPeople.length, round.order.for.length) - 1];
-    const shape = shapeOf(slotEl);
-    // its size for this many people, then never taller than its share of the play area's height, its width from its shape
-    const w0 = Math.min(O.bigW, play.w * O.bigOfW, play.h * O.bigWOfH) * by.zoom;
-    const w = Math.min(w0, (play.h * O.bigMaxOfH) / shape);
-    const [x, top] = O.bigAt;
-    const box = (k) => ({ x, y: by.place === "top" ? top : play.h - top - w * shape * k, w: w * k, h: w * shape * k });
+    const box = sized(slotEl);
     const gap = O.bigHeadGap;
     const touches = (b) => clear.some((c) => c.x - gap < b.x + b.w && c.x + c.w + gap > b.x && c.y - gap < b.y + b.h && c.y + c.h + gap > b.y);
     let k = 1;
@@ -72,12 +116,14 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
     while (k > O.bigMinZoom && cut(box(k))) k -= O.zoomStep;
     kept = box(k);
     if (again) showing.forEach((el) => el.dataset.flying || setBig(el, kept));
+    lay(slotEl);
     return kept;
   }
 
   function pop(src, slotEl) {
     const el = document.createElement("div");
-    el.className = `pop big in${src.el && src.el.classList.contains("no") ? " no" : ""}`;
+    el.className = `pop big in${stand.shown() ? " standing" : ""}${src.el && src.el.classList.contains("no") ? " no" : ""}`;
+    el.style.setProperty("--big-sink", stand.sink);
     el.innerHTML = wordCard(src.line, src.pic, src.word, { rule: false });
     // (its speaker says its word, as every word card's does)
     wireSpeaker(el, { say, line: src.line });
@@ -101,7 +147,8 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
         Object.assign(el.style, { position: "fixed", left: `${from.left}px`, top: `${from.top}px` });
         document.body.appendChild(el);
         void el.offsetWidth; // (its style there is settled first, so the move below is a move, not a jump)
-        el.classList.remove("in");
+        // (it lifts out of its stand: the space under its speaker eases back to the row card's as it flies)
+        el.classList.remove("in", "standing");
         // the kit's one move; a new size of the screen mid-flight (a phone turned): its slot is somewhere else now, so it
         // lands there at once
         let flight = null;
@@ -127,5 +174,15 @@ export function createBigCard({ stage, say, kit, round, panel, wordCard, light, 
     };
   }
 
-  return { place, pop };
+  const home = (slotEl) => ({
+    right() {
+      const b = sized(slotEl)(1);
+      return b.x + b.w;
+    },
+    lay: () => lay(slotEl, true),
+    off: () => stand.remove(),
+    says: (fn) => ((said = fn), (widest.at = "")),
+  });
+
+  return { place, pop, home };
 }

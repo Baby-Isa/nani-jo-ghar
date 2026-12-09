@@ -47,8 +47,12 @@
   ]
  },
  "art": {
-  "_about": "The kitchen's own pictures, by art id. hob: by how many burners.",
-  "room": "scene.kitchen-tall",
+  "_about": "The kitchen's own pictures, by art id. hob: by how many burners. room: by how many people stand at the counter (with three the hob and oven are painted where they show between the second and third: Zafar, 8 Dec, \"19B is the one\").",
+  "room": [
+   "scene.kitchen-tall",
+   "scene.kitchen-tall",
+   "scene.kitchen-tall#three"
+  ],
   "worktop": "scene.marble-white",
   "hob": [
    "kit.hob#1",

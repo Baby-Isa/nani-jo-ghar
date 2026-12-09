@@ -17,7 +17,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--page);
 #page { display: flex; width: 100%; height: 100vh; height: 100dvh; height: var(--page-h, 100dvh); overflow: hidden; }
 /* on a tablet the panel and the page's own buttons grow by the screen's scale (--s is 1 on a phone and a laptop) */
 #side, .bubble, .replies, .cog-rail { zoom: var(--s); }
-#side { --side-pad: calc(var(--pad) * var(--p) * 0.8 + var(--pad) * 0.2 * (1 - (1 - var(--p)) * 5 / 1.7)); width: calc(var(--side-w) / var(--s)); flex: none; box-sizing: border-box; background-color: var(--stone); background-size: 256px; padding: var(--side-pad); display: flex; flex-direction: column; gap: calc(var(--pad) * var(--p) * 0.8); overflow: hidden; }
+#side { --side-pad: calc(var(--pad) * var(--p) * 0.8 + var(--pad) * 0.2 * (1 - (1 - var(--p)) * 5 / 1.7)); width: calc(var(--side-w) / var(--s)); flex: none; box-sizing: border-box; background-color: var(--stone); background-size: 256px; padding: var(--side-pad); display: flex; flex-direction: column; gap: calc(var(--pad) * var(--p) * 0.8); overflow: hidden; position: relative; isolation: isolate; }
+/* the panel's ground is the surface beside it: the shelf's stone over the worktop, the island's marble beside the kitchen
+   (Zafar, 8 Dec: one marble, the bar straight on); the marble fades in and out with the kitchen */
+#side::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--panel-room) 0 0 / var(--panel-room-w) auto; opacity: 0; transition: opacity var(--panel-room-ms); pointer-events: none; }
+#page[data-view="room"] #side::before { opacity: 1; }
 :root:not(.phone) #side { --side-pad: var(--pad); gap: var(--pad); }
 :root.phone #side { --side-pad: calc(var(--pad) * 0.528); gap: calc(var(--pad) * 0.53); }
 #play { position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--stone); }
@@ -54,7 +58,7 @@ button { padding: 0; cursor: pointer; }
 /* the standard's box: always two lines' room, so it keeps one height as her line changes; her face at its top; one line sits
    level with her face, two fill the box (her line's size: --nani-font on a laptop, lifted towards --nani-font-lift as the panel shrinks) */
 .nani-box.hints { cursor: pointer; }
-.nani-box { --nf: max(var(--nani-font-min), calc(var(--nani-font) * var(--p) + var(--nani-font-lift) * (1 - var(--p)))); background: var(--nani-bg); border-radius: calc(var(--radius) * var(--p)); box-shadow: var(--nani-shadow); padding: calc(var(--nani-pad) * var(--p)); }
+.nani-box { --nf: max(var(--nani-font-min), calc(var(--nani-font) * var(--p) + var(--nani-font-lift) * (1 - var(--p)))); background: var(--nani-bg); box-sizing: border-box; border: 1px solid var(--card-border); border-radius: calc(var(--radius) * var(--p)); box-shadow: var(--card-shadow); padding: calc(var(--nani-pad) * var(--p)); }
 .nani-row { display: flex; align-items: flex-start; gap: calc(var(--nani-gap) * var(--p)); min-height: calc(var(--nani-lines) * var(--nani-lh) * var(--nf) + var(--nani-hair)); }
 .nani-line { flex: 1; min-width: 0; min-height: max(var(--face-min), calc(var(--face) * var(--p))); display: flex; flex-direction: column; justify-content: center; font: 500 var(--nf) / var(--nani-lh) var(--font-word); }
 .nani-line .t { text-wrap: wrap; }
@@ -126,14 +130,18 @@ button { padding: 0; cursor: pointer; }
 @keyframes tick-cheer { 50% { scale: 1.35; } }
 /* a card opens to its row's own height and folds to nothing (grid rows 0fr to 1fr: no height to measure, none to go stale) */
 /* (its row's padding sits inside .ocard-in, which folds to nothing; the times are data/kit.json's, and the panel waits them out) */
-.ocard-body { display: grid; grid-template-rows: 1fr; overflow: hidden; transition: grid-template-rows var(--fold-ms) var(--fold-ease), opacity var(--fold-fade-ms); }
-.ocard.folded .ocard-body { grid-template-rows: 0fr; opacity: 0; }
+/* (an item card's shadow reaches all round it, --item-halo, further than its row's own edge: the boxes that cut the row reach out
+   by the difference, --halo-room, at the sides and the top, and the row's padding grows by as much, so every card stays where it
+   was and no shadow is cut; folded, the body takes no room back from the card's top line) */
+.ocard { --halo-room: max(0px, var(--item-halo) - var(--item-row-edge) * var(--p)); }
+.ocard-body { display: grid; grid-template-rows: 1fr; overflow: hidden; margin: calc(-1 * var(--halo-room)) calc(-1 * var(--halo-room)) 0; transition: grid-template-rows var(--fold-ms) var(--fold-ease), opacity var(--fold-fade-ms), margin-top var(--fold-ms) var(--fold-ease); }
+.ocard.folded .ocard-body { grid-template-rows: 0fr; opacity: 0; margin-top: 0; }
 .ocard-in { min-height: 0; overflow: hidden; }
 /* the row of item cards: two and a half show (a card is a share of the row, so the cards keep the standard's measures at every
    width); every card in a row is as tall as the tallest, so the line over each speaker is at one height across the row */
 /* its edges fade while there is more to swipe that way (--fade-l, --fade-r: 0 at the row's end, 1 with a card's worth left; js) */
-.orow { --rf: calc(var(--row-fade) * var(--p)); -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / calc(1 - var(--fade-l, 0))), black var(--rf), black calc(100% - var(--rf)), rgb(0 0 0 / calc(1 - var(--fade-r, 0)))); mask-image: linear-gradient(to right, rgb(0 0 0 / calc(1 - var(--fade-l, 0))), black var(--rf), black calc(100% - var(--rf)), rgb(0 0 0 / calc(1 - var(--fade-r, 0)))); }
-.orow { --gap: calc(var(--item-row-gap) * var(--p)); display: flex; align-items: stretch; gap: var(--gap); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-behavior: smooth; padding: calc(var(--item-row-edge) * var(--p)) calc(var(--item-row-edge) * var(--p)) calc(var(--item-row-foot) * var(--p)); container-type: inline-size; }
+.orow { --rf: calc(var(--row-fade) * var(--p) + var(--halo-room)); -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / calc(1 - var(--fade-l, 0))), black var(--rf), black calc(100% - var(--rf)), rgb(0 0 0 / calc(1 - var(--fade-r, 0)))); mask-image: linear-gradient(to right, rgb(0 0 0 / calc(1 - var(--fade-l, 0))), black var(--rf), black calc(100% - var(--rf)), rgb(0 0 0 / calc(1 - var(--fade-r, 0)))); }
+.orow { --gap: calc(var(--item-row-gap) * var(--p)); display: flex; align-items: stretch; gap: var(--gap); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-behavior: smooth; --edge: calc(var(--item-row-edge) * var(--p) + var(--halo-room)); padding: var(--edge) var(--edge) calc(var(--item-row-foot) * var(--p)); container-type: inline-size; }
 .icard { --pad: max(var(--item-pad-min), var(--item-pad)); position: relative; flex: 0 0 calc((100% - 2 * var(--gap)) / var(--item-share)); min-width: 0; box-sizing: border-box; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto 1fr auto auto; justify-items: center; background: var(--item-bg); border-radius: calc(var(--item-radius) * var(--p)); box-shadow: var(--item-shadow); padding: var(--pad) var(--pad) 0; border: 1px solid transparent; isolation: isolate; }
 .icard > * { grid-column: 1; }
 .icard > .well { grid-row: 1; width: 100%; aspect-ratio: var(--item-pic); border-radius: calc(var(--item-radius) * var(--p)); }
@@ -226,7 +234,17 @@ button { padding: 0; cursor: pointer; }
 .pop.big .ku { font-size: max(var(--item-font-min), calc(var(--pw) * var(--big-ku))); white-space: normal; text-wrap: balance; }
 .pop.big .en { font-size: max(var(--item-en), calc(var(--pw) * var(--big-en))); }
 /* (never under a tap: old css/shared/word-card.css:176, clamp(tap, 25cqi, ...)) */
-.pop.big .speaker { width: max(var(--tap), calc(var(--pw) * var(--big-spk))); height: max(var(--tap), calc(var(--pw) * var(--big-spk))); margin: calc(var(--pw) * var(--big-spk-top)) 0 calc(var(--pw) * var(--big-spk-foot)); box-shadow: 0 0 0 calc(var(--pw) * var(--big-ring)) var(--ring), 0 0 0 calc(var(--pw) * var(--big-ring-edge)) var(--ring-edge), 0 calc(var(--pw) * var(--big-spk-drop)) calc(var(--pw) * var(--big-spk-blur)) var(--spk-shadow); }
+.pop.big .speaker { width: max(var(--tap), calc(var(--pw) * var(--big-spk))); height: max(var(--tap), calc(var(--pw) * var(--big-spk))); margin: calc(var(--pw) * var(--big-spk-top)) 0 calc(var(--pw) * var(--big-spk-foot)); transition: margin-bottom var(--move-ms) var(--move-ease); box-shadow: 0 0 0 calc(var(--pw) * var(--big-ring)) var(--ring), 0 0 0 calc(var(--pw) * var(--big-ring-edge)) var(--ring-edge), 0 calc(var(--pw) * var(--big-spk-drop)) calc(var(--pw) * var(--big-spk-blur)) var(--spk-shadow); }
+/* standing in its stand on the back worktop (js/shared/kit/card-stand.js): a card on a surface, not floating; the stand's lip
+   hides its bottom edge, so the space under its speaker grows by what is hidden (--big-sink, a share of its width) and its
+   picture gives it; lifting off, both ease back with the kit's one move */
+.pop.big { transition: box-shadow var(--move-ms) var(--move-ease); }
+.pop.big.standing { box-shadow: var(--stand-shadow); }
+.pop.big.standing .speaker { margin-bottom: calc(var(--pw) * (var(--big-spk-foot) + var(--big-sink, 0))); }
+.stand, .stand-lip { position: absolute; pointer-events: none !important; background-repeat: no-repeat; background-size: 100% 100%; z-index: 44; }
+.stand-lip { z-index: 46; }
+#over:has(.pop.lesson) .stand-lip { z-index: 901; }
+#page:not([data-view="room"]) :is(.stand, .stand-lip) { display: none; }
 /* its eye the row card's own, the same size on the screen and the same strength: the side panel is grown by the screen's
    scale (--s) and the play area is not, so the big card's eye is grown by it here (Zafar, 19 Nov: "make the bigger item card
    match the smaller one") */
