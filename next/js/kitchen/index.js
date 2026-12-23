@@ -15,7 +15,7 @@
  */
 import { orderRules } from "../shared/scenes/order.rules.js";
 import { greetingRules } from "../shared/scenes/greeting.rules.js";
-import { checkRules, wordMomentRules, wordMomentOf, wellDoneRules, serveRules, endRules } from "../shared/scenes/conversation.rules.js";
+import { checkRules, wordMomentRules, wordMomentOf, gameMoments, wellDoneRules, serveRules, endRules } from "../shared/scenes/conversation.rules.js";
 import { cookRules } from "./cook.rules.js";
 import { LAB_WRONG_ORDER } from "./lab.rules.js";
 import { atLevel } from "../shared/round.js";
@@ -39,7 +39,7 @@ export function kitchenScenes({ game, settings, kitchen, kit, lines, views = () 
 /** The same list with a screen: the kit's cards and sounds are made once for the round and shared by its scenes. */
 export async function scenesWithViews(parts) {
   const { game, settings, kitchen, kit, lines, stage, say, people, round, roundLife } = parts;
-  const [{ createNaniBox }, { createCards }, { createSounds }, { showWrongOrder }, { orderView, orderSays }, conv, { cookView }, { createLight }, { createCog }, { greetingView }, { wordMomentView }, { pourMoment }, { momentScene }, { createRoom, roomKey }] = await Promise.all([
+  const [{ createNaniBox }, { createCards }, { createSounds }, { showWrongOrder }, { orderView, orderSays }, conv, { cookView }, { createLight }, { createCog }, { greetingView }, { wordMomentView }, { pourMoment }, { momentView, momentsView }, { createRoom, roomKey }] = await Promise.all([
     import("../shared/kit/nani-box.js"),
     import("../shared/kit/order-card.js"),
     import("../shared/kit/sounds.js"),
@@ -52,7 +52,7 @@ export async function scenesWithViews(parts) {
     import("../shared/scenes/greeting.view.js"),
     import("../shared/scenes/word-moment.view.js"),
     import("./pour-moment.js"),
-    import("../shared/scenes/word-moment.pictures.js"),
+    import("../shared/scenes/word-moment.scene.js"),
     import("../shared/kit/people.js"),
   ]);
   const A = settings.art;
@@ -96,17 +96,20 @@ export async function scenesWithViews(parts) {
   ui.wrongOrder = (e, life, room, covered) => showWrongOrder({ say, kit, lines, sounds, cards: ui.cards, cog: ui.cog, right: e.right, wrong: e.wrong, room, covered, life });
   // a view may look at the state only while its own scene is the one being played
   const peekFor = (id) => () => (parts.tree().scene === id ? parts.tree().state : null);
-  // the word moment's act, as the game's settings name it: the kitchen's pour, or the kit's pictures (its own word cards from
-  // its sides); "none" has no view, its scene over as it starts
+  // the game's main word moment's act, as its settings name it: the kitchen's pour, or the kit's pictures (its own word cards
+  // from its sides); "none", no such moment. Its other moments are the kit's acts (its settings' moments). The scene shows
+  // whichever one its rules pick as the round starts, one a round; each moment's view is made the first time it is wanted
   const wm = wordMomentOf(settings);
   const acts = {
     pour: (v) => wordMomentView({ ...v, sounds, words: wm.words, wordCardArt: (word) => G.wordMomentArt(word, A), act: pourMoment({ ...v, sounds, kitchen }) }),
-    pictures: (v) => momentScene({ ...v, sounds, moment: wm }).view,
+    pictures: (v) => momentView({ ...v, sounds, moment: wm }),
     none: () => null,
   };
   if (!acts[wm.act]) throw new Error(`word moment: the kitchen offers ${Object.keys(acts).join(", ")}, not "${wm.act}"`);
+  const others = Object.fromEntries(gameMoments(settings).map((m) => [m.id, m]));
+  const momentViews = {};
   const make = {
-    "word-moment": (v) => acts[wm.act](v),
+    "word-moment": (v, rules) => momentsView((id) => (momentViews[id] ||= id === wm.id ? acts[wm.act](v) : momentView({ ...v, sounds, moment: others[id] })), rules.pick),
     greeting: (v) => greetingView(v),
     order: (v) => orderView(v),
     cook: (v, rules) => cookView({ ...v, ctxOf: rules.ctxOf, steps: rules.steps }),

@@ -9,8 +9,11 @@
  *     play: a task of the scene's lifetime (js/shared/life.js); the pour's sound is put out in its `finally`, so a scene left
  *     mid-pour leaves no sound behind
  *     slots: [{ word, cx, cy, w, h, cardW, hide() }]  the glass itself as drawn (stage.thingBox); cardW: its word card's width
- *   It styles its own things (the glass, the kettle, the stream, its last drop, the lip): the kit knows none of them.
+ *   It styles its own things (the glass, the kettle, the stream, its last drop, the lip): the kit knows none of them. The
+ *   counter it stands them on is every word moment's (../shared/scenes/word-moment.ground.js).
  */
+import { drawGround, groundArt } from "../shared/scenes/word-moment.ground.js";
+
 const el = (tag, cls, parent) => {
   const e = document.createElement(tag);
   e.className = cls;
@@ -25,14 +28,14 @@ export function pourMoment({ stage, kit, kitchen, settings, sounds }) {
   const fall = (u) => u ** K.fall; // (things fall: slow from the spout, then quicker: old word-moment.js:312)
 
   return {
-    pictures: () => [W.art.scene, W.art.empty, W.art.full, W.art.vessel, W.art.stream, kit.art.drop],
+    pictures: () => [groundArt(kit), W.art.empty, W.art.full, W.art.vessel, W.art.stream, kit.art.drop],
     draw({ pane, area, words, life, frames }) {
       const wait = (ms) => life.wait(ms);
       // the pour's sound is fetched as the moment starts, so the first pour is heard (old word-moment.js:165-172)
       const soundIn = sounds.ready([settings.sounds.pouring]);
       const n = words.length;
-      // the counter's line, and glasses sized so the kettle and its stream have room above them
-      const lineY = area.h * W.scene.lineMax;
+      // the counter, and glasses sized so the kettle and its stream have room above them
+      const { lineY } = drawGround({ stage, kit, pane, area });
       // (the card's width from the glass's size before the counter's room shrank it, 1.25 of it, never wider than its share
       // of the room: old word-moment.js:520)
       const base = Math.min(area.w / (n * K.pitch + K.side), area.h * K.glassMost);
@@ -41,12 +44,6 @@ export function pourMoment({ stage, kit, kitchen, settings, sounds }) {
       const [ew, eh] = stage.art.size(W.art.empty);
       const fill = (img) => (Object.assign(img.style, { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }), img);
       const g = Math.floor(Math.min(base, (lineY - Math.max(K.topMin, area.h * K.top)) / (1 + K.gap + K.above)));
-      const sw = area.w / (W.scene.span[1] - W.scene.span[0]);
-      const sh = sw / W.scene.aspect;
-      const scene = el("img", "wm-scene", pane);
-      scene.style.maxWidth = "none";
-      scene.src = file(W.art.scene);
-      Object.assign(scene.style, { left: `${-W.scene.span[0] * sw}px`, top: `${lineY - W.scene.baseAt * sh}px`, width: `${sw}px`, height: `${sh}px` });
       const boxOf = (cx, cy, size) => ({ left: `${cx - size / 2}px`, top: `${cy - size / 2}px`, width: `${size}px`, height: `${size}px` });
       // the glass itself in its square box: its picture contained, less the picture's empty margin
       const T = stage.thingBox(W.art.empty);

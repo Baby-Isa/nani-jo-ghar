@@ -5,29 +5,17 @@
  * card shows its side as the scene did (two jars on "two", the small jar small). Everything it shows is data
  * (data/moments/<id>.json); its sizes and times are the kit's (data/kit.json wordMoment.pictures).
  *
- *   momentScene({ moment, stage, say, kit, sounds, send }) -> { id, rules, view }   a moment as a scene for the runner (its
- *       id the moment's own, so two in one list never share one),
- *       in a game's list or by itself (js/shared/moment-page.js)
+ *   (a moment becomes a scene, by the act it names: ./word-moment.scene.js)
  *   picturesMoment({ stage, kit, sounds, moment }) -> the word moment's act (js/shared/scenes/word-moment.view.js)
  *     moment: { id (its file's name), sides: [{ word, art, count?: 1 to 3, scale?: over 0, up to 1 }] }
  *     a word is a language engine id, said and spelt by the engine (say.js)
  */
-import { momentRules, momentWords } from "./conversation.rules.js";
-import { wordMomentView } from "./word-moment.view.js";
-
 const el = (tag, cls, parent) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   parent.appendChild(e);
   return e;
 };
-
-export function momentScene({ moment, stage, say, kit, sounds, send }) {
-  const words = momentWords(moment);
-  const artOf = Object.fromEntries(moment.sides.map((s) => [s.word, s.art]));
-  const act = picturesMoment({ stage, kit, sounds, moment });
-  return { id: moment.id, rules: momentRules({ id: moment.id, words }), view: wordMomentView({ stage, say, kit, sounds, send, words, wordCardArt: (word) => artOf[word], act }) };
-}
 
 export function picturesMoment({ stage, kit, sounds, moment }) {
   const K = kit.wordMoment.pictures;

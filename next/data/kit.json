@@ -1323,6 +1323,83 @@
    "inMs": 420,
    "inFrom": 0.6,
    "apartMs": 500
+  },
+  "ground": {
+   "_about": "The counter every word moment stands on (js/shared/scenes/word-moment.ground.js): the picture, its counter line (baseAt, the row of the picture where a glass's foot stands) held at lineMax of the scene's height, its shape (aspect) and the span of it drawn across the play area (the kitchen's pour, as it was in data/games/chai.json until 23 Dec). back and lip: the rows of the counter's back edge, where the wall meets it, and of its front lip, measured on the picture (23 Dec), for a person standing behind it and a thing slid to and fro on it.",
+   "art": "shared.word-moment.counter-wm",
+   "baseAt": 0.707,
+   "aspect": 1.5,
+   "span": [
+    0.2019,
+    0.8006
+   ],
+   "lineMax": 0.65,
+   "back": 0.692,
+   "lip": 0.711
+  },
+  "brisk": {
+   "_about": "The snap's times for the moments for easy opposites (the kit's change and people acts), in place of the ones above: 'one a round, once ever, about four seconds, not skippable' (Zafar, 11 Dec; docs/curriculum/grammar-in-play.md 8 (a) 33). The act itself is about four seconds; each side is then framed, snapped and named in turn as the half and full moment's are, only quicker. The lead's numbers, for Zafar to set as he plays.",
+   "lookMs": 300,
+   "cornersMs": 650,
+   "sayAfterMs": 250,
+   "holdMs": 500,
+   "lingerMs": 1400
+  },
+  "marks": {
+   "_about": "The tick and the no sign drawn on in a word moment, as the wrong-order card stamps its marks (css/kit.css .wo-stamp, the same look; Zafar, 12 Dec: the no sign of every \"no\" card, not the cross): size, a share of the thing's width; inset, how far in from its top right corner, a share of its width; popMs: the pop in; sounds: the wrong-order card's ding for the tick, a pop for the no sign.",
+   "size": 0.46,
+   "inset": 0.02,
+   "popMs": 260,
+   "sounds": {
+    "yes": "bing",
+    "no": "pop"
+   }
+  },
+  "change": {
+   "_about": "The kit's change act (js/shared/scenes/word-moment.change.js): the same picture twice, one thing changing while the child watches (8 (a) 33): a thing comes to each vessel and goes in, or is turned away. pitch: the vessels stand this many of their heights apart, centre to centre; side: the room at the sides, in vessel heights; most: a vessel's most height, a share of the scene's; topMin: px kept at the top; gap: between the vessel's rim and the thing held over it, in vessel heights; beside: a thing that pours is held to the vessel's right, this share of its own width clear of it. cardOf: a word card's width, a share of the vessel's height, never wider than its side less cardRoom px; cardFill: the vessel's height in its card's picture, a share of the picture's. Times (ms): startMs before anything moves, so the two are seen first; moveMs the thing coming and going; tipMs a pour's tilt (tip degrees) or a dip's (dipTip degrees: a spoonful tipped into the vessel's mouth, the spoon taking its after picture), pourMs the vessel turning into its after picture as it pours or is tipped into; dropMs a thing falling in; holdMs the thing held over the vessel before it is turned away, turn degrees back, as it goes; restMs between the two sides. sounds: by how a thing goes in, and the one for turning away.",
+   "pitch": 1.75,
+   "side": 0.5,
+   "most": 0.42,
+   "topMin": 10,
+   "gap": 0.1,
+   "beside": 0.02,
+   "cardOf": 1.3,
+   "cardRoom": 16,
+   "cardFill": 0.82,
+   "moveMs": 450,
+   "tipMs": 300,
+   "tip": -70,
+   "dipTip": -30,
+   "pourMs": 900,
+   "dropMs": 520,
+   "holdMs": 350,
+   "turn": 25,
+   "restMs": 200,
+   "startMs": 450,
+   "sounds": {
+    "pour": "pour-short",
+    "dip": "glass",
+    "drop": "drop",
+    "away": "whoosh"
+   }
+  },
+  "people": {
+   "_about": "The kit's people act (js/shared/scenes/word-moment.people.js): two of the family behind the counter, each with a dish in front of them, midway on the counter; each in turn says their line, the first pulling the dish to them and the second pushing it to the counter's edge (Zafar's scene, 11 Dec, docs/games/chai.md). Until the art run paints people who move (a thumb up, a head shake and a wave), the dish moves and each person shows a pose of their own, their talking picture flapping as they speak (data/kit.json room.talk). at: where each stands across the scene; tallest: the tallest person's seen height (head to arms), a share of the scene's, and top px kept above; dish: the dish's height, a share of that; near, edge: the dish's size pulled close (to the counter's back edge) and pushed away (to its lip); startMs: before the first speaks, so the two are seen first; slideMs: the dish sliding; beatMs: before the next person. cardOf, cardRoom, cardFill: as the change act's.",
+   "at": [
+    0.3,
+    0.7
+   ],
+   "tallest": 0.55,
+   "top": 12,
+   "dish": 0.42,
+   "near": 0.8,
+   "edge": 1.22,
+   "slideMs": 650,
+   "beatMs": 350,
+   "startMs": 450,
+   "cardOf": 1.3,
+   "cardRoom": 16,
+   "cardFill": 0.82
   }
  },
  "wrongOrder": {

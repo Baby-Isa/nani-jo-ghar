@@ -376,15 +376,16 @@ button { padding: 0; cursor: pointer; }
 .ocard.lifted .ocard-top .face.talking { animation: wo-bob var(--wo-bob-ms) ease-in-out infinite; }
 @keyframes wo-bob { 50% { translate: 0 calc(-1 * var(--wo-bob)); } }
 .ocard.lifted .icard.no.signing .well::before, .ocard.lifted .icard.no.signing .well::after { opacity: 0; }
-.wo-stamp { position: absolute; grid-column: auto; z-index: 4; border-radius: 50%; background: var(--gold); box-shadow: 0 2px 8px rgba(80, 50, 20, .28); pointer-events: none; }
-.wo-stamp::after { content: ""; position: absolute; inset: 0; background: #fff; -webkit-mask: var(--tick-mark) center / 100% 100% no-repeat; mask: var(--tick-mark) center / 100% 100% no-repeat; }
+/* (a word moment's tick and no sign are the same marks: js/shared/scenes/word-moment.marks.js) */
+.wo-stamp, .wm-mark { position: absolute; grid-column: auto; z-index: 4; border-radius: 50%; background: var(--gold); box-shadow: 0 2px 8px rgba(80, 50, 20, .28); pointer-events: none; }
+.wo-stamp::after, .wm-mark::after { content: ""; position: absolute; inset: 0; background: #fff; -webkit-mask: var(--tick-mark) center / 100% 100% no-repeat; mask: var(--tick-mark) center / 100% 100% no-repeat; }
 .wo-stamp[data-kind="cross"] { background: var(--kutchi); }
 .wo-stamp[data-kind="cross"]::after { -webkit-mask-image: var(--cross-mark); mask-image: var(--cross-mark); }
 /* (the gold tick is the stamp's own look, kind "yes"; the cross and the no sign change it; its kind a data attribute, so no
    style for a card's own parts reaches it) */
 /* the no sign drawn as a "no" card's own corner sign, big */
-.wo-stamp[data-kind="no"] { background: #fff; }
-.wo-stamp[data-kind="no"]::after { background: var(--kutchi); -webkit-mask-image: var(--no-mark); mask-image: var(--no-mark); }
+.wo-stamp[data-kind="no"], .wm-mark[data-kind="no"] { background: #fff; }
+.wo-stamp[data-kind="no"]::after, .wm-mark[data-kind="no"]::after { background: var(--kutchi); -webkit-mask-image: var(--no-mark); mask-image: var(--no-mark); }
 /* (as it lands in the panel again, a wrong card's edge, if any were left, goes) */
 .ocard.lifted .icard { transition: border-color var(--wo-marks); }
 .ocard.lifted.landing .icard { border-color: transparent; }
@@ -405,7 +406,7 @@ button { padding: 0; cursor: pointer; }
 .wm { position: absolute; inset: 0; overflow: hidden; z-index: 30; background: var(--stone); animation: fade 350ms ease-out; transition: opacity 350ms; pointer-events: none !important; }
 .wm.out { opacity: 0; }
 .wm-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.wm-in > * { position: absolute; }
+.wm-in > *, .wm-part > * { position: absolute; }
 /* the frame: a phone camera's viewfinder, four thin white rounded corners closing in round the glass, then its flash fades */
 .wm-frame i { position: absolute; width: var(--wm-cs); height: var(--wm-cs); border: 0 solid #fff; filter: drop-shadow(0 0 var(--wm-corner-line) var(--wm-corner-shade)); transition: transform var(--wm-corner-ms) var(--wm-corner-ease); }
 .wm-frame i:nth-child(1) { left: 0; top: 0; border-width: var(--wm-corner-line) 0 0 var(--wm-corner-line); border-top-left-radius: var(--wm-cr); transform: translate(calc(-1 * var(--wm-corner-from)), calc(-1 * var(--wm-corner-from))); }
@@ -420,7 +421,8 @@ button { padding: 0; cursor: pointer; }
 .pop.wm-card { z-index: 2; padding: calc(var(--pw) * var(--wm-pad)) calc(var(--pw) * var(--wm-pad)) 0; transform-origin: var(--wm-grow-at); }
 .pop.wm-card .well { flex: none; width: 100%; height: calc(var(--pw) * var(--wm-pic-h)); }
 .pop.wm-card .well img { inset: var(--wm-pic-inset); width: calc(100% - 2 * var(--wm-pic-inset)); height: calc(100% - 2 * var(--wm-pic-inset)); }
-.pop.wm-card .ku { line-height: var(--wm-ku-line); margin-top: calc(var(--pw) * var(--wm-ku-top)); }
+/* (a card of several words, "dudh wagar ji chai", wraps balanced as the big card's do, its words never leaving the card) */
+.pop.wm-card .ku { line-height: var(--wm-ku-line); margin-top: calc(var(--pw) * var(--wm-ku-top)); white-space: normal; text-wrap: balance; }
 .pop.wm-card .en { margin-top: calc(var(--pw) * var(--wm-en-top)); }
 .pop.wm-card .en { font-size: max(var(--item-en), calc(var(--pw) * var(--pop-en-of-w))); }
 .pop.wm-card .rule { flex: none; width: calc(var(--pw) * var(--wm-rule-w)); height: var(--wm-rule-h); margin-top: calc(var(--pw) * var(--wm-gap)); background: linear-gradient(to right, transparent, var(--item-rule) 18%, var(--item-rule) 82%, transparent); }

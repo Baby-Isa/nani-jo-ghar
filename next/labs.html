@@ -9,7 +9,8 @@
   The labs: one page for grown-ups to start a round exactly as wanted, in place of typing the game's link by hand.
   It only builds the link (index.html?game=&level=&seed=&player=) and, for a new player who knows the words, that
   player's saved record (js/shared/progress.js); the game itself decides everything else. Its games, and the word
-  moments it plays by themselves (index.html?moment=): data/labs.json. The app wrapper's looks (app.html?style=),
+  moments it plays by themselves (index.html?moment=): data/labs.json, then each game's own (index.html?game=&moment=:
+  its settings' moments). The app wrapper's looks (app.html?style=),
   one link each: data/shell/themes.json.
 -->
 <style>
@@ -117,13 +118,19 @@
   }
   segment($("games"), labs.games, (g) => (pick.game = g.id), (g) => g.name);
   segment($("levels"), levels, (n) => (pick.level = n), String);
-  // a word moment by itself, shown by pictures alone (data/moments/): it starts at once
-  for (const m of labs.moments) {
+  // a word moment by itself: the kit's, shown by pictures alone (data/moments/), then each game's own (its settings'
+  // moments, every one, on or off in play), each starting at once and playing again at a tap, as often as wanted
+  const momentButton = (name, ask) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = m.name;
-    b.addEventListener("click", () => (location.href = `index.html?${new URLSearchParams({ moment: m.id })}`));
+    b.textContent = name;
+    b.addEventListener("click", () => (location.href = `index.html?${new URLSearchParams(ask)}`));
     $("moments").appendChild(b);
+  };
+  for (const m of labs.moments) momentButton(m.name, { moment: m.id });
+  for (const g of labs.games) {
+    const settings = await json(`data/games/${g.id}.json`);
+    for (const m of (settings.moments && settings.moments.list) || []) momentButton(`${g.name}: ${m.name}`, { game: g.id, moment: m.id });
   }
 
   // the app wrapper, one link for each of its looks (its own page: app.html)

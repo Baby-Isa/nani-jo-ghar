@@ -313,7 +313,7 @@
   }
  },
  "wordMoment": {
-  "_about": "Half and full cannot be shown by a picture of a thing, so they are shown once before the kitchen, while either word is still new to the child. act: what shows each word, the game's choice (the kitchen's pour: a kettle pours each glass to its measure; the kit's pictures, its sides drawn as data/moments/ files are; or none: no word moment). fills: how far each word's glass is poured. art: the scene's pictures. scene: the counter picture (the row its counter line is on, its shape, the span of it drawn across the play area, and the lowest the line may sit). vessel: the kettle (where its spout is in its picture, its width in glasses, and how far it is tipped back when not pouring). tea: where the tea's inside starts and ends in the full glass's picture.",
+  "_about": "Half and full cannot be shown by a picture of a thing, so they are shown once before the kitchen, while either word is still new to the child. act: what shows each word, the game's choice (the kitchen's pour: a kettle pours each glass to its measure; the kit's pictures, its sides drawn as data/moments/ files are; or none: no word moment). fills: how far each word's glass is poured. art: the scene's pictures (the counter they stand on is every word moment's: data/kit.json wordMoment.ground). vessel: the kettle (where its spout is in its picture, its width in glasses, and how far it is tipped back when not pouring). tea: where the tea's inside starts and ends in the full glass's picture.",
   "id": "word-moment-half-full",
   "act": "pour",
   "words": [
@@ -326,20 +326,10 @@
    "ph-full": 1
   },
   "art": {
-   "scene": "shared.word-moment.counter-wm",
    "empty": "shared.word-moment.glass-e2",
    "full": "shared.word-moment.glass-wr",
    "vessel": "shared.word-moment.kettle-tilted",
    "stream": "shared.word-moment.stream-chai-real"
-  },
-  "scene": {
-   "baseAt": 0.707,
-   "aspect": 1.5,
-   "span": [
-    0.2019,
-    0.8006
-   ],
-   "lineMax": 0.65
   },
   "vessel": {
    "spout": [
@@ -353,6 +343,109 @@
    "top": 0.0309,
    "bottom": 0.8909
   }
+ },
+ "moments": {
+  "_about": "Chai's word moments for easy opposites (Zafar, 11 and 12 Dec; the rule for every game: docs/curriculum/grammar-in-play.md 8 (a) 33: one a round, once ever, about four seconds, not skippable; the table on docs/games/chai.md, \"The word moment and the pour\"). Each is the kit's act with chai's pictures and the family's words: people (two of the family, one pulling the chai close, one pushing it away: js/shared/scenes/word-moment.people.js) or change (two glasses, a thing going into one and turned away from the other: word-moment.change.js). In play the half and full moment (wordMoment, above) comes first, then these in this order, one a round, each once ever, kept in the child's record as the half and full moment is. on: false switches one off in play (it still plays alone on the labs page). due: from a level on (from), and only in a round whose order opens with one of these lines of the lines map (opening): the first round its words arrive. Put and don't put, and with and without, name no opening: no order says \"don't put\" or \"without\" until the order's rework, so they play on the labs page only. Black, and sweet and unsweetened, wait for the order that says kari chai or mori chai (levels 3 and 4). When the two level-2 moments play is Zafar's to decide as he plays (docs/games/chai.md, to decide 14). Each card's words are a meaning the language engine builds, as a card's row (the Kutchi: docs/language/grammar-notes.md §73 to §76; Dudh wijij and elchi wagar ji chai are lines Mum is happy with, Zafar, 11 Dec). name: as the labs page shows it.",
+  "list": [
+   {
+    "id": "word-moment-want",
+    "name": "Want and don't want",
+    "on": true,
+    "due": { "from": 2 },
+    "act": "people",
+    "art": { "dish": "chai.card-full-chai" },
+    "sides": [
+     {
+      "who": "nana",
+      "art": { "pose": "char.nana.happy" },
+      "says": { "fn": "Need", "who": "p1", "thing": "n.tea" },
+      "register": "polite",
+      "card": { "fn": "Item", "kind": "phrase.want" },
+      "dish": "near",
+      "mark": "yes"
+     },
+     {
+      "who": "ma",
+      "art": { "pose": "char.ma.impatient" },
+      "says": { "fn": "NotNeed", "thing": "n.tea", "neg": "plain" },
+      "register": "polite",
+      "card": { "fn": "Item", "kind": "phrase.dont-want" },
+      "dish": "edge",
+      "mark": "no"
+     }
+    ]
+   },
+   {
+    "id": "word-moment-put",
+    "name": "Put and don't put",
+    "on": true,
+    "due": { "from": 2, "opening": [] },
+    "act": "change",
+    "art": { "vessel": "chai.card-full-tea", "thing": "shelf.milk-carton" },
+    "how": "pour",
+    "size": 0.95,
+    "sides": [
+     { "goes": "in", "art": { "after": "chai.card-full-chai" }, "register": "polite", "card": { "fn": "Clauses", "parts": [{ "fn": "Command", "verb": "v.put-in", "obj": "n.milk" }] } },
+     { "goes": "away", "register": "polite", "card": { "fn": "Clauses", "parts": [{ "fn": "Dont", "verb": "v.put-in", "obj": "n.milk" }] } }
+    ]
+   },
+   {
+    "id": "word-moment-black",
+    "name": "With milk and black",
+    "on": true,
+    "due": { "from": 3, "opening": ["ask-black"] },
+    "act": "change",
+    "art": { "vessel": "chai.card-full-tea", "thing": "shelf.milk-carton" },
+    "how": "pour",
+    "size": 0.95,
+    "sides": [
+     { "goes": "in", "art": { "after": "chai.card-full-chai" }, "card": { "fn": "MixedIn", "head": "n.tea", "x": "n.milk" } },
+     { "goes": "away", "card": { "fn": "Item", "kind": "n.black-tea" } }
+    ]
+   },
+   {
+    "id": "word-moment-sweet",
+    "name": "Sweet and unsweetened",
+    "on": true,
+    "due": { "from": 3, "opening": ["ask-unsweetened"] },
+    "act": "change",
+    "art": { "vessel": "chai.card-full-chai", "thing": "chai.teaspoon-sugar" },
+    "how": "dip",
+    "size": 1.25,
+    "into": 0.13,
+    "sides": [
+     { "goes": "in", "art": { "thingAfter": "chai.teaspoon-chai" }, "card": { "fn": "Item", "kind": "n.sweet-tea" } },
+     { "goes": "away", "card": { "fn": "Item", "kind": "n.unsweetened-tea" } }
+    ]
+   },
+   {
+    "id": "word-moment-without",
+    "name": "With and without",
+    "on": true,
+    "due": { "from": 3, "opening": [] },
+    "act": "change",
+    "parts": [
+     {
+      "art": { "vessel": "chai.card-full-tea", "thing": "shelf.milk-carton" },
+      "how": "pour",
+      "size": 0.95,
+      "sides": [
+       { "goes": "in", "art": { "after": "chai.card-full-chai" }, "card": { "fn": "MixedIn", "head": "n.tea", "x": "n.milk" } },
+       { "goes": "away", "card": { "fn": "Without", "head": "n.tea", "x": "n.milk" } }
+      ]
+     },
+     {
+      "art": { "vessel": "chai.card-full-chai", "thing": "kit.closeup-cardamom" },
+      "how": "drop",
+      "size": 0.42,
+      "sides": [
+       { "goes": "in", "card": { "fn": "MixedIn", "head": "n.tea", "x": "n.cardamom" } },
+       { "goes": "away", "card": { "fn": "Without", "head": "n.tea", "x": "n.cardamom" } }
+      ]
+     }
+    ]
+   }
+  ]
  },
  "lines": {
   "_about": "Chai's own lines, by slot: the lines map (its contract: js/shared/lines.rules.js). The Lines section of docs/games/chai.md is made from it; see there what each line is and when it is heard.",

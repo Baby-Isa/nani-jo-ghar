@@ -6,13 +6,19 @@
  * its word again. The old game's moment (old js/shared/word-moment.js, at its speed 0.75: old js/cook/ui.js:166) is
  * the reference for every size and time (data/kit.json wordMoment).
  *
- *   wordMomentView({ stage, say, kit, sounds, send, words, wordCardArt, act })   words: every word the moment may show
- *   act: { pictures() -> refs, draw({ pane, area, words, life, frames }) -> { slots, play() -> Promise } }
+ *   wordMomentView({ stage, say, kit, sounds, send, words, wordCardArt, act, pace? })   words: every word the moment may show
+ *   act: { pictures() -> refs, draw({ pane, area, words, life, frames }) -> { slots, play() -> Promise } | { parts } }
  *     life: the scene's lifetime (js/shared/life.js), frames: a frame-by-frame move on it; play: a task of that lifetime, so
  *     an act's play goes no further once the scene leaves, and what it started (a sound) it puts out in its `finally`
- *     slots: [{ word, cx, cy, w, h, cardW, hide(), picture?(well) }]  w, h: the shown thing's own drawn box (not its
- *     picture's empty margin: stage.thingBox), which the frame pads evenly; cardW: the word card's width for it (the act's
- *     own rule); picture: the act draws the thing into its card's picture as the scene showed it (else wordCardArt's)
+ *     slots: [{ word, cx, cy, w, h, cardW, hide(), picture?(well), art?, register? }]  w, h: the shown thing's own drawn box
+ *     (not its picture's empty margin: stage.thingBox), which the frame pads evenly; cardW: the word card's width for it (the
+ *     act's own rule); picture: the act draws the thing into its card's picture as the scene showed it (else art's, or
+ *     wordCardArt's). word: a word's id in the language engine, said and spelt by it alone, or a meaning, said as a card's
+ *     row (in its register, where the side names one)
+ *     parts: [{ el, slots, play() }] a moment shown in parts, one after another (the same pair said again in new words):
+ *     each part's things in its own element in the pane, the first shown, the rest hidden until their turn; each part
+ *     played and snapped, its cards staying a moment, then the next part taking its place
+ *   pace: times of the act's own in place of the kit's (data/kit.json wordMoment.brisk)
  */
 import { wordCardHtml, wireSpeaker, spaceWords } from "../kit/word-card.js";
 
@@ -23,8 +29,8 @@ const el = (tag, cls, parent) => {
   return e;
 };
 
-export function wordMomentView({ stage, say, kit, sounds, send, words, wordCardArt, act }) {
-  const K = kit.wordMoment;
+export function wordMomentView({ stage, say, kit, sounds, send, words, wordCardArt, act, pace = null }) {
+  const K = { ...kit.wordMoment, ...(pace || {}) };
   // (the stage's own clock, through the scene's lifetime: it stands still while the round is held behind the turn card;
   // every wait and frame-by-frame move, the act's too, ends as the scene leaves)
   let life = null;
@@ -50,7 +56,7 @@ export function wordMomentView({ stage, say, kit, sounds, send, words, wordCardA
     });
 
   return {
-    pictures: () => act.pictures().concat(words.map(wordCardArt)),
+    pictures: () => act.pictures().concat(words.map(wordCardArt)).filter(Boolean),
     enter(state, round, lifetime) {
       life = lifetime;
       const area = stage.size();
@@ -79,12 +85,16 @@ export function wordMomentView({ stage, say, kit, sounds, send, words, wordCardA
         const pad = K.framePad * s.h;
         return [s.w + 2 * pad, s.h + 2 * pad];
       };
-      const cs = K.corner * Math.min(...shown.slots.map((s) => Math.min(...frameOf(s))));
+      const parts = shown.parts || [{ ...shown, el: pane }];
+      const all = parts.flatMap((p) => p.slots);
+      const cs = K.corner * Math.min(...all.map((s) => Math.min(...frameOf(s))));
       const cr = Math.min(K.cornerCurve, K.cornerRound * cs);
-      // the cards stand on one line: centred on the things' middle height, each on its own thing's across
-      const lineY = shown.slots.reduce((t, s) => t + s.cy, 0) / shown.slots.length;
-      const snap = function* (s) {
-        const frame = el("div", "wm-frame", pane);
+      // a slot's card: its word as the engine says it alone, or its meaning as a card's row
+      const lineFor = (s) => (typeof s.word === "string" ? say.word(s.word) : say.line(s.word, { row: true, ...(s.register ? { register: s.register } : {}) }));
+      const snap = function* (s, part) {
+        // the cards of a part stand on one line: centred on its things' middle height, each on its own thing's across
+        const lineY = part.slots.reduce((t, x) => t + x.cy, 0) / part.slots.length;
+        const frame = el("div", "wm-frame", part.el);
         const [fw, fh] = frameOf(s);
         Object.assign(frame.style, { left: `${s.cx - fw / 2}px`, top: `${s.cy - fh / 2}px`, width: `${fw}px`, height: `${fh}px` });
         frame.style.setProperty("--wm-cs", `${cs}px`);
@@ -96,9 +106,9 @@ export function wordMomentView({ stage, say, kit, sounds, send, words, wordCardA
         sounds.play("shutter");
         frame.classList.add("flash");
         yield wait(K.shutterMs);
-        const line = say.word(s.word);
-        const card = el("div", "pop wm-card", pane);
-        card.innerHTML = wordCardHtml({ file, line, pic: wordCardArt(s.word), english: true, blurred: false, kit });
+        const line = lineFor(s);
+        const card = el("div", "pop wm-card", part.el);
+        card.innerHTML = wordCardHtml({ file, line, pic: s.art || wordCardArt(s.word), english: true, blurred: false, kit });
         // as tall as its insides, and shrunk until it fits the room's height (old word-moment.js:520-530)
         let cw = s.cardW;
         const sized = () => (card.style.setProperty("--pw", `${cw}px`), (card.style.width = `${cw}px`), spaceWords(card, kit), card.offsetHeight);
@@ -118,12 +128,25 @@ export function wordMomentView({ stage, say, kit, sounds, send, words, wordCardA
         yield wait(K.holdMs);
       };
 
+      // the next part takes the place of the one before: it fades in over it, its cards with it, as the one before goes
+      const fade = (e, from, to) => e.animate([{ opacity: from }, { opacity: to }], { duration: K.fadeMs, fill: "forwards" });
+      const swap = function* (was, part) {
+        part.el.style.visibility = "visible";
+        fade(part.el, 0, 1);
+        fade(was.el, 1, 0);
+        yield wait(K.fadeMs);
+        was.el.remove();
+      };
+
       // the moment plays once it is drawn and the scene opens; nothing ends it but its own last card (no tap skips it)
       play = function* () {
-        yield shown.play();
-        yield wait(K.lookMs);
-        for (const s of shown.slots) yield* snap(s);
-        yield wait(K.lingerMs);
+        for (const [i, part] of parts.entries()) {
+          if (i) yield* swap(parts[i - 1], part);
+          yield part.play();
+          yield wait(K.lookMs);
+          for (const s of part.slots) yield* snap(s, part);
+          yield wait(K.lingerMs);
+        }
         box.classList.add("out");
         yield wait(K.fadeMs);
         send({ type: "shown" });

@@ -15,22 +15,41 @@ export function checkRules({ lines }) {
 }
 
 /**
- * A word moment as a scene: its words are shown once, when due(round) says so (always, by itself: a labs page), and the
- * round has met it after.
+ * A word moment as a scene: of the moments it may show, the first one due (due(round): always, by itself on a labs page)
+ * that the child has not met is shown, once; the round has met it after. So one a round, once ever, in the list's order.
+ * pick(round): the moment it will show as the round starts, or null (none due: the scene is over as it starts).
  */
-export function momentRules({ id, words, due = () => true }) {
+export function momentRules({ id = null, words = [], due = () => true, moments = null }) {
+  const list = moments || (id ? [{ id, words, due }] : []);
+  const ids = list.map((m) => m.id);
+  if (new Set(ids).size !== ids.length) throw new Error(`word moments: two are called the same (${ids.join(", ")})`);
+  const pick = (round) => list.find((m) => !round.met[m.id] && m.due(round)) || null;
   const move = machine({ states: { showing: { shown: (s) => ({ state: { ...s, name: "done" } }), time: (s) => ({ state: s }) }, done: {} } });
   return {
     states: ["showing", "done"],
-    start: (round) => (id && !round.met[id] && due(round) ? { name: "showing", words, id } : { name: "done" }),
+    start: (round) => {
+      const m = pick(round);
+      return m ? { name: "showing", words: m.words, id: m.id } : { name: "done" };
+    },
     first: () => [{ type: "show" }],
     move,
+    pick,
     leave: (round, s) => (s.id ? { ...round, met: { ...round.met, [s.id]: true } } : round),
   };
 }
 
 /** A moment shown by the kit's pictures: its words are its sides', in order. */
 export const momentWords = (moment) => moment.sides.map((s) => s.word);
+
+/** A moment's parts: the same pair said again in new words, one after another (one part where it names none). */
+export const momentParts = (moment) => moment.parts || [moment];
+
+/** What a moment's cards say, in order: a word's id (the kit's pictures) or a meaning (its other acts). */
+export function momentCards(moment) {
+  const act = moment.act || "pictures";
+  if (act === "pictures") return momentWords(moment);
+  return momentParts(moment).flatMap((p) => p.sides.map((s) => s.card));
+}
 
 /**
  * The game's word moment as its settings name it, read here alone, by its rules and its screen alike: a game whose
@@ -47,19 +66,39 @@ export function wordMomentOf(settings) {
 }
 
 /**
- * The game's word moment: a word no picture can show is shown first, once, while it is still new to the child. Its act is
- * named in the game's settings ("none": the game has no word moment, and the scene is over as it starts); its words are
- * the settings' own, or its sides' where the kit's pictures show them.
+ * The game's other word moments (its settings' `moments`), those switched on, in their order: each a moment the kit's
+ * acts show (./word-moment.scene.js), with when it is due: from a level on, and, where it names them, only in a round whose
+ * order opens with one of these lines of its lines map (the first round its words arrive: Zafar, 11 Dec). One that names
+ * no opening line it can wait for (an empty list) is never due in play: it is shown on the labs page alone.
+ */
+export function gameMoments(settings) {
+  const list = (settings.moments && settings.moments.list) || [];
+  return list.filter((m) => m.on);
+}
+const dueOf = (m) => {
+  const { from = 1, opening = null } = m.due || {};
+  return (round) => round.level >= from && (!opening || round.order.for.some((p) => opening.includes(p.headline.id)));
+};
+
+/**
+ * The game's word moments: a word no picture can show is shown first, once, while it is still new to the child; then
+ * its moments for easy opposites, each before the first round its words arrive. One a round, once ever, the game's
+ * main moment first (its settings' wordMoment: "none", no such moment) and then its others in their order. Its words
+ * are the settings' own, or its sides' where the kit's pictures show them.
  */
 export function wordMomentRules({ settings }) {
   const wm = wordMomentOf(settings);
-  if (wm.act === "none") return momentRules({});
-  const words = wm.words;
-  const due = (round) => {
-    const asked = new Set(round.order.for.flatMap((p) => p.items.map((i) => i.word)));
-    return words.every((w) => asked.has(w)) && words.some((w) => (round.ladder[w] || 0) <= wm.newUntilStage);
-  };
-  return momentRules({ id: wm.id, words, due });
+  const list = [];
+  if (wm.act !== "none") {
+    const words = wm.words;
+    const due = (round) => {
+      const asked = new Set(round.order.for.flatMap((p) => p.items.map((i) => i.word)));
+      return words.every((w) => asked.has(w)) && words.some((w) => (round.ladder[w] || 0) <= wm.newUntilStage);
+    };
+    list.push({ id: wm.id, words, due });
+  }
+  for (const m of gameMoments(settings)) list.push({ id: m.id, words: momentCards(m), due: dueOf(m) });
+  return momentRules({ moments: list });
 }
 
 /** Well done: one praise from Nani, once every person's whole card is right (its "praise" slot empty: none, no time). */

@@ -1,7 +1,7 @@
 /*
  * The page's start. It names no game: the game comes from the address (?game=, ?level=), its settings name its
  * family, and the family hands the runner its list of scenes. ?moment=<id> plays one word moment by itself instead
- * (js/shared/moment-page.js), for the labs page; ?lab=<id> starts the game's round at a lab its family offers (the
+ * (js/shared/moment-page.js), for the labs page (with ?game=, that game's own); ?lab=<id> starts the game's round at a lab its family offers (the
  * kitchen's "wrong-order": js/kitchen/lab.rules.js). The way home (data/kit.json home) is leave(ended): a round ended
  * with "All games", or the cog's home part-way (handed to the family in parts).
  */
@@ -51,7 +51,7 @@ async function start() {
   frame.onResize(() => stage.hold(frame.upright()));
   // nothing is drawn or said before the fonts are in, the phone is on its side, and (on a phone) the first tap is made
   await frame.ready();
-  if (moment) return (await import("./shared/moment-page.js")).playMoment({ id: moment, kit, stage, say, life: sceneLife(page), onError: stopped });
+  if (moment) return (await import("./shared/moment-page.js")).playMoment({ id: moment, game: id, kit, stage, say, life: sceneLife(page), onError: stopped });
 
   const [settings, people] = await Promise.all([json(`data/games/${id}.json`), json("data/people.json")]);
   const family = settings.family;
