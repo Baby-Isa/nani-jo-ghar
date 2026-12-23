@@ -51,7 +51,6 @@ export function reviewView({ stage, kit, settings, game, people, ui, send, drawn
       const v = e.vessel;
       D.vessels[v].pan.show(lookOf(s, v));
       D.serving.set(v, settings.serving.art.empty);
-      D.hob.fire(v, "off");
       ui.cards.reopen(v);
     },
     "shown-the-way"(e, s) {

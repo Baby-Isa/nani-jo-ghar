@@ -93,9 +93,13 @@
     },
     "x": {
      "type": "NP"
+    },
+    "and": {
+     "type": "NP",
+     "optional": true
     }
    },
-   "en": "{head} with {x} in it",
+   "en": "{head} with {x} {and}",
    "elicit": [
     "tea with milk"
    ]
@@ -433,6 +437,14 @@
    "args": {
     "thing": {
      "type": "NP"
+    },
+    "neg": {
+     "type": "Neg",
+     "values": [
+      "agreeing",
+      "plain"
+     ],
+     "optional": true
     }
    },
    "en": "I don't want {thing}.",
@@ -496,12 +508,26 @@
     },
     "obj": {
      "type": "NP",
+     "list": true,
+     "optional": true
+    },
+    "where": {
+     "type": "PP",
+     "optional": true
+    },
+    "each": {
+     "type": "Conj",
+     "values": [
+      "conj.and"
+     ],
      "optional": true
     }
    },
-   "en": "{verb} {obj}!",
+   "en": "{verb} {obj} {where}!",
    "elicit": [
-    "Cut the onion. Knead the dough. Fry the samosa."
+    "Cut the onion. Knead the dough. Fry the samosa.",
+    "In it, put milk, two sugars, and cardamom. Put milk in his chai.",
+    "In it, put sugar, and honey, and cardamom. (each thing stressed)"
    ]
   },
   "DoIt": {
@@ -528,11 +554,16 @@
     },
     "obj": {
      "type": "NP"
+    },
+    "where": {
+     "type": "PP",
+     "optional": true
     }
    },
-   "en": "Don't {verb} {obj}.",
+   "en": "don't {verb} {obj} {where}.",
    "elicit": [
-    "Don't put sugar in. Don't use sugar."
+    "Don't put sugar in. Don't use sugar.",
+    "Don't put milk in my chai."
    ]
   },
   "DontVerb": {
@@ -1064,6 +1095,136 @@
    "elicit": [
     "I eat chapatis every day. (a man says it, a woman says it)"
    ]
+  },
+  "Joined": {
+   "cat": "Utt",
+   "args": {
+    "by": {
+     "type": "Link",
+     "values": [
+      "and",
+      "but",
+      "so"
+     ]
+    },
+    "x": {
+     "type": "Utt"
+    }
+   },
+   "en": "{by} {x}",
+   "elicit": [
+    "I want chai with cardamom, but don't put sugar in.",
+    "One sugar, and take care, don't put milk in.",
+    "… but unsweetened chai, so take care, don't put sugar in."
+   ]
+  },
+  "TakeCare": {
+   "cat": "Utt",
+   "args": {},
+   "en": "take care!",
+   "elicit": [
+    "Take care, don't put milk in. (to the one making the chai)"
+   ],
+   "core": {
+    "fn": "Command",
+    "verb": "v.put",
+    "obj": "n.care"
+   }
+  },
+  "WithInIt": {
+   "cat": "PP",
+   "args": {
+    "x": {
+     "type": "NP"
+    }
+   },
+   "en": "with {x}",
+   "elicit": [
+    "I want chai without milk, but with sugar."
+   ]
+  },
+  "AmountOf": {
+   "cat": "NP",
+   "args": {
+    "amount": {
+     "type": "A"
+    },
+    "unit": {
+     "type": "N"
+    },
+    "of": {
+     "type": "NP"
+    }
+   },
+   "en": "{amount} {unit} of {of}",
+   "elicit": [
+    "I want half a cup of chai. I want a full cup of chai."
+   ]
+  },
+  "AndThing": {
+   "cat": "NP",
+   "args": {
+    "x": {
+     "type": "NP"
+    }
+   },
+   "en": "and {x}",
+   "elicit": [
+    "chai with cardamom and milk"
+   ]
+  },
+  "TheyNeed": {
+   "cat": "Utt",
+   "args": {
+    "thing": {
+     "type": "NP"
+    }
+   },
+   "en": "He or she would like {thing}.",
+   "elicit": [
+    "I want black chai. He wants sweet chai with milk. (ordering for two)"
+   ],
+   "rows": [
+    "thing"
+   ],
+   "core": {
+    "fn": "PredDat",
+    "who": "p3",
+    "thing": "$thing",
+    "verb": "v.want"
+   }
+  },
+  "InMyChai": {
+   "cat": "PP",
+   "args": {},
+   "en": "in my chai",
+   "elicit": [
+    "Take care, don't put sugar in my chai."
+   ],
+   "core": {
+    "fn": "In",
+    "x": {
+     "fn": "PossPron",
+     "owner": "p1",
+     "thing": "n.tea"
+    }
+   }
+  },
+  "InTheirChai": {
+   "cat": "PP",
+   "args": {},
+   "en": "in his or her chai",
+   "elicit": [
+    "Take care, put milk in his chai. (and of her chai)"
+   ],
+   "core": {
+    "fn": "In",
+    "x": {
+     "fn": "PossPron",
+     "owner": "p3",
+     "thing": "n.tea"
+    }
+   }
   },
   "MyXHurts": {
    "cat": "Utt",

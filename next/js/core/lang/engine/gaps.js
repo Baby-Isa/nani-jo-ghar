@@ -9,7 +9,7 @@
  *
  * The English here is for grown-ups (Mum's sheet), from the data's own glosses and elicit sentences.
  */
-const ORDER = ["rule", "lexeme", "form", "feature", "audio"];
+const ORDER = ["rule", "lexeme", "form", "feature", "length", "audio"];
 
 export function gapReport(engine, needs, { ctx = {}, elicit = null, title = "What the engine can't say yet" } = {}) {
   const T = (elicit && elicit.templates) || {};

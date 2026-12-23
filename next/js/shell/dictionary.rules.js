@@ -7,7 +7,10 @@
  * has given for it. And a word a built game teaches (Zafar's lead, 7 Dec: a word the evening book has just shown must not
  * be "not in the word book"): the game already shows that word to the child, so it is here as the game shows it, with
  * only what the game itself shows (the word, its picture, its recording) and no sentence. Every other draft, and every
- * entry still to record, is left out, and joins by itself the day it is confirmed. This file reads ids, English and what is recorded; it never
+ * entry still to record, is left out, and joins by itself the day it is confirmed. A game's own card phrase is left out
+ * too, whatever else is true of it: the lexicon marks it with the game it belongs to (cardOf), and it is contextual to
+ * that game, not a word to look up (Zafar, 12 Dec: "those cards shouldn't be used in the dictionary"; black tea, sugarless
+ * tea and sweet tea are chai's). This file reads ids, English and what is recorded; it never
  * reads a word's Kutchi out of the lexicon onto a screen. The Kutchi a screen shows, and the Kutchi a search matches,
  * is the engine's own form, asked for through the one language door and handed in here as text by id.
  *
@@ -54,7 +57,7 @@ export function indexOf({ lexicon, clips, audio, wordArt = {}, book, taught = []
   for (const e of entries) for (const n of [e.id].concat(e.aliases || [])) if (!names.has(n)) names.set(n, e.id);
   const games = new Set(taught.map((n) => names.get(n)));
   const isConfirmed = (e) => e.status === "confirmed";
-  const listed = entries.filter((e) => e.pos !== "Phrase" && e.lemma && (isConfirmed(e) || games.has(e.id)));
+  const listed = entries.filter((e) => e.pos !== "Phrase" && e.lemma && !e.cardOf && (isConfirmed(e) || games.has(e.id)));
   const confirmed = listed.filter(isConfirmed);
   const mine = new Set(listed.map((e) => e.id));
   const sure = new Set(confirmed.map((e) => e.id));

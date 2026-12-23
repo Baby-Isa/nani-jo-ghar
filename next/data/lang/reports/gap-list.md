@@ -5,12 +5,12 @@ The minimum for step 4c (decision 38 c). **No frequency ranking and no simulator
 | | Cook | Clinic |
 |---|---|---|
 | Sentences and frames the engine cannot say yet | 2 | 41 |
-| Words with no Kutchi yet (English placeholders in the game today) | 26 | 253 |
+| Words with no Kutchi yet (English placeholders in the game today) | 26 | 252 |
 | A form of a word we know is missing (plural, 'with the …') | 0 | 1 |
 | Is it a he-word or a she-word? (the engine used the he-form, Mum's rule, and flags it) | 5 | 5 |
-| We know the word but have no recording of it | 89 | 32 |
+| We know the word but have no recording of it | 89 | 34 |
 
-Lines and words checked: Cook 248, clinic 395. A recording counts here if any take exists; 40 more words have a take that is not yet heard by Zafar in `lab/family-audio.html` (every clip is approved for the game and plays now; a store build needs every clip re-recorded and marked final: Zafar, 12 Nov).
+Lines and words checked: Cook 248, clinic 398. A recording counts here if any take exists; 40 more words have a take that is not yet heard by Zafar in `lab/family-audio.html` (every clip is approved for the game and plays now; a store build needs every clip re-recorded and marked final: Zafar, 12 Nov).
 
 Gaps are listed once, however many lines need them: closing a word closes it everywhere. The words and lines that exist only in the parked modes (dress, who, snap, tidy, find, monsoon, relations) are in the lexicon as to-record entries and are not repeated here.
 
@@ -178,7 +178,7 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
 41. Please record: "khape"
    - Needed by: cook line "I need {x}." (cook.line.need), with cook-chai (informal); cook line "I need {x}." (cook.line.need), with cook-maani (informal); cook line "I need {x}." (cook.line.need), with cook-dudh (informal) … (8 lines).
 42. Please record: "khapeto"
-   - Needed by: cook line "I need {x}." (cook.line.need), with cook-dudh (polite); cook line "I need {x}." (cook.line.need), with cook-khun (polite).
+   - Needed by: cook line "I need {x}." (cook.line.need), with cook-dudh (polite).
 43. Please record: "khapanta"
    - Needed by: cook line "I need {x}." (cook.line.need), with 2 ph-samosa (polite).
 44. Please record: "ne"
@@ -276,7 +276,7 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
 
 ## The clinic
 
-332 things to ask or record, from the lines and words the game uses today.
+333 things to ask or record, from the lines and words the game uses today.
 
 ### Sentences and frames the engine cannot say yet (41)
 
@@ -363,7 +363,7 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
 41. Please say these the way you would at home: "Cast: two turns" Ask: Round 4 Section G (the doctor's script).
    - Needed by: clinic line "Cast: {n} turns" (clinic.line.heal-knee-cast).
 
-### Words with no Kutchi yet (English placeholders in the game today) (253)
+### Words with no Kutchi yet (English placeholders in the game today) (252)
 
 1. How do you say "tummy"? Please say it in a short sentence, e.g. "bring me the tummy". Ask: G43.
    - Needed by: Clinic word "tummy" (body-tummy).
@@ -425,451 +425,449 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
    - Needed by: Clinic word "blue bottle" (med-blue).
 30. How do you say "syrup"? Please say it in a short sentence, e.g. "bring me the syrup". Ask: new.
    - Needed by: Clinic word "syrup" (med-syrup).
-31. How do you say "honey"? Please say it in a short sentence, e.g. "bring me the honey". Ask: new.
-   - Needed by: Clinic word "honey" (med-honey); Clinic word "honey" (clinic.item.honey); Clinic word "honey" (cl-honey).
-32. How do you say "cloth"? Please say it in a short sentence, e.g. "bring me the cloth". Ask: new.
+31. How do you say "cloth"? Please say it in a short sentence, e.g. "bring me the cloth". Ask: new.
    - Needed by: Clinic word "cloth" (clinic.item.cloth); Clinic word "cloth" (cl-cloth).
-33. How do you say "thread"? Please say it in a short sentence, e.g. "bring me the thread". Ask: new.
+32. How do you say "thread"? Please say it in a short sentence, e.g. "bring me the thread". Ask: new.
    - Needed by: Clinic word "thread" (clinic.item.thread); Clinic word "thread" (cl-thread).
-34. How do you say "needle"? Please say it in a short sentence, e.g. "bring me the needle". Ask: new.
+33. How do you say "needle"? Please say it in a short sentence, e.g. "bring me the needle". Ask: new.
    - Needed by: Clinic word "needle" (clinic.item.needle).
-35. How do you say "hammer"? Please say it in a short sentence, e.g. "bring me the hammer". Ask: new.
+34. How do you say "hammer"? Please say it in a short sentence, e.g. "bring me the hammer". Ask: new.
    - Needed by: Clinic word "hammer" (clinic.item.hammer).
-36. How do you say "X-ray"? Please say it in a short sentence, e.g. "bring me the X-ray". Ask: new.
+35. How do you say "X-ray"? Please say it in a short sentence, e.g. "bring me the X-ray". Ask: new.
    - Needed by: Clinic word "X-ray" (clinic.item.xray).
-37. How do you say "cast"? Please say it in a short sentence, e.g. "bring me the cast". Ask: new.
+36. How do you say "cast"? Please say it in a short sentence, e.g. "bring me the cast". Ask: new.
    - Needed by: Clinic word "cast" (clinic.item.cast).
-38. How do you say "crutches"? Please say it in a short sentence, e.g. "bring me the crutches". Ask: new.
+37. How do you say "crutches"? Please say it in a short sentence, e.g. "bring me the crutches". Ask: new.
    - Needed by: Clinic word "crutches" (clinic.item.crutches).
-39. How do you say "tweezers"? Please say it in a short sentence, e.g. "bring me the tweezers". Ask: new.
+38. How do you say "tweezers"? Please say it in a short sentence, e.g. "bring me the tweezers". Ask: new.
    - Needed by: Clinic word "tweezers" (clinic.item.tweezers); Clinic word "tweezers" (clinic.item.tool-tweezers).
-40. How do you say "cotton bud"? Please say it in a short sentence, e.g. "bring me the cotton bud". Ask: new.
+39. How do you say "cotton bud"? Please say it in a short sentence, e.g. "bring me the cotton bud". Ask: new.
    - Needed by: Clinic word "cotton bud" (clinic.item.cotton-bud); Clinic word "cotton bud" (cl-cotton-bud).
-41. How do you say "cotton"? Please say it in a short sentence, e.g. "bring me the cotton". Ask: new.
+40. How do you say "cotton"? Please say it in a short sentence, e.g. "bring me the cotton". Ask: new.
    - Needed by: Clinic word "cotton" (clinic.item.cotton).
-42. How do you say "bottle"? Please say it in a short sentence, e.g. "bring me the bottle". Ask: new.
+41. How do you say "bottle"? Please say it in a short sentence, e.g. "bring me the bottle". Ask: new.
    - Needed by: Clinic word "bottle" (clinic.item.bottle).
-43. How do you say "toothbrush"? Please say it in a short sentence, e.g. "bring me the toothbrush". Ask: new.
+42. How do you say "toothbrush"? Please say it in a short sentence, e.g. "bring me the toothbrush". Ask: new.
    - Needed by: Clinic word "toothbrush" (clinic.item.toothbrush).
-44. How do you say "comb"? Please say it in a short sentence, e.g. "bring me the comb". Ask: new.
+43. How do you say "comb"? Please say it in a short sentence, e.g. "bring me the comb". Ask: new.
    - Needed by: Clinic word "comb" (clinic.item.comb).
-45. How do you say "drill"? Please say it in a short sentence, e.g. "bring me the drill". Ask: new.
+44. How do you say "drill"? Please say it in a short sentence, e.g. "bring me the drill". Ask: new.
    - Needed by: Clinic word "drill" (clinic.item.drill).
-46. How do you say "filling"? Please say it in a short sentence, e.g. "bring me the filling". Ask: new.
+45. How do you say "filling"? Please say it in a short sentence, e.g. "bring me the filling". Ask: new.
    - Needed by: Clinic word "filling" (clinic.item.paste).
-47. How do you say "fan"? Please say it in a short sentence, e.g. "bring me the fan". Ask: new.
+46. How do you say "fan"? Please say it in a short sentence, e.g. "bring me the fan". Ask: new.
    - Needed by: Clinic word "fan" (clinic.item.fan).
-48. How do you say "the doctor’s syringe"? Please say it in a short sentence, e.g. "bring me the the doctor’s syringe". Ask: new.
+47. How do you say "the doctor’s syringe"? Please say it in a short sentence, e.g. "bring me the the doctor’s syringe". Ask: new.
    - Needed by: Clinic word "the doctor’s syringe" (clinic.item.syringe).
-49. How do you say "lollipop"? Please say it in a short sentence, e.g. "bring me the lollipop". Ask: new.
+48. How do you say "lollipop"? Please say it in a short sentence, e.g. "bring me the lollipop". Ask: new.
    - Needed by: Clinic word "lollipop" (clinic.item.lollipop).
-50. How do you say "pointer"? Please say it in a short sentence, e.g. "bring me the pointer". Ask: new.
+49. How do you say "pointer"? Please say it in a short sentence, e.g. "bring me the pointer". Ask: new.
    - Needed by: Clinic word "pointer" (clinic.item.pointer); Clinic word "pointer" (clinic.item.tool-pointer).
-51. How do you say "eye patch"? Please say it in a short sentence, e.g. "bring me the eye patch". Ask: new.
+50. How do you say "eye patch"? Please say it in a short sentence, e.g. "bring me the eye patch". Ask: new.
    - Needed by: Clinic word "eye patch" (clinic.item.patch); Clinic word "eye patch" (clinic.item.care-patch).
-52. How do you say "tub"? Please say it in a short sentence, e.g. "bring me the tub". Ask: new.
+51. How do you say "tub"? Please say it in a short sentence, e.g. "bring me the tub". Ask: new.
    - Needed by: Clinic word "tub" (clinic.item.tub).
-53. How do you say "spoon"? Please say it in a short sentence, e.g. "bring me the spoon". Ask: new.
+52. How do you say "spoon"? Please say it in a short sentence, e.g. "bring me the spoon". Ask: new.
    - Needed by: Clinic word "spoon" (clinic.item.spoon).
-54. How do you say "sticker"? Please say it in a short sentence, e.g. "bring me the sticker". Ask: new.
+53. How do you say "sticker"? Please say it in a short sentence, e.g. "bring me the sticker". Ask: new.
    - Needed by: Clinic word "sticker" (clinic.item.sticker).
-55. How do you say "eye drops"? Please say it in a short sentence, e.g. "bring me the eye drops". Ask: new.
+54. How do you say "eye drops"? Please say it in a short sentence, e.g. "bring me the eye drops". Ask: new.
    - Needed by: Clinic word "eye drops" (clinic.item.care-drops).
-56. How do you say "jug of hot water"? Please say it in a short sentence, e.g. "bring me the jug of hot water". Ask: new.
+55. How do you say "jug of hot water"? Please say it in a short sentence, e.g. "bring me the jug of hot water". Ask: new.
    - Needed by: Clinic word "jug of hot water" (clinic.item.jug-hot).
-57. How do you say "jug of cold water"? Please say it in a short sentence, e.g. "bring me the jug of cold water". Ask: new.
+56. How do you say "jug of cold water"? Please say it in a short sentence, e.g. "bring me the jug of cold water". Ask: new.
    - Needed by: Clinic word "jug of cold water" (clinic.item.jug-cold).
-58. How do you say "shampoo"? Please say it in a short sentence, e.g. "bring me the shampoo". Ask: new.
+57. How do you say "shampoo"? Please say it in a short sentence, e.g. "bring me the shampoo". Ask: new.
    - Needed by: Clinic word "shampoo" (clinic.item.shampoo).
-59. How do you say "jar"? Please say it in a short sentence, e.g. "bring me the jar". Ask: new.
+58. How do you say "jar"? Please say it in a short sentence, e.g. "bring me the jar". Ask: new.
    - Needed by: Clinic word "jar" (clinic.item.bug-jar).
-60. How do you say "wipe"? Please say it in a short sentence, e.g. "bring me the wipe". Ask: new.
+59. How do you say "wipe"? Please say it in a short sentence, e.g. "bring me the wipe". Ask: new.
    - Needed by: Clinic word "wipe" (cl-wipe).
-61. How do you say "beads"? Please say it in a short sentence, e.g. "bring me the beads". Ask: new.
+60. How do you say "beads"? Please say it in a short sentence, e.g. "bring me the beads". Ask: new.
    - Needed by: Clinic word "beads" (cl-beads).
-62. How do you say "dabs"? Please say it in a short sentence, e.g. "bring me the dabs". Ask: new.
+61. How do you say "dabs"? Please say it in a short sentence, e.g. "bring me the dabs". Ask: new.
    - Needed by: Clinic word "dabs" (cl-dabs).
-63. How do you say "stitches"? Please say it in a short sentence, e.g. "bring me the stitches". Ask: new.
+62. How do you say "stitches"? Please say it in a short sentence, e.g. "bring me the stitches". Ask: new.
    - Needed by: Clinic word "stitches" (cl-stitches).
-64. How do you say "wax"? Please say it in a short sentence, e.g. "bring me the wax". Ask: new.
+63. How do you say "wax"? Please say it in a short sentence, e.g. "bring me the wax". Ask: new.
    - Needed by: Clinic word "wax" (cl-wax).
-65. How do you say "jugs"? Please say it in a short sentence, e.g. "bring me the jugs". Ask: new.
+64. How do you say "jugs"? Please say it in a short sentence, e.g. "bring me the jugs". Ask: new.
    - Needed by: Clinic word "jugs" (cl-jugs).
-66. How do you say "splinters"? Please say it in a short sentence, e.g. "bring me the splinters". Ask: new.
+65. How do you say "splinters"? Please say it in a short sentence, e.g. "bring me the splinters". Ask: new.
    - Needed by: Clinic word "splinters" (cl-splinters).
-67. How do you say "big toe"? Please say it in a short sentence, e.g. "bring me the big toe". Ask: new.
+66. How do you say "big toe"? Please say it in a short sentence, e.g. "bring me the big toe". Ask: new.
    - Needed by: Clinic word "big toe" (cl-big-toe).
-68. How do you say "little toe"? Please say it in a short sentence, e.g. "bring me the little toe". Ask: new.
+67. How do you say "little toe"? Please say it in a short sentence, e.g. "bring me the little toe". Ask: new.
    - Needed by: Clinic word "little toe" (cl-little-toe).
-69. How do you say "up"? Please say it in a short sentence, e.g. "bring me the up". Ask: new.
+68. How do you say "up"? Please say it in a short sentence, e.g. "bring me the up". Ask: new.
    - Needed by: Clinic word "up" (tooth-up).
-70. How do you say "down"? Please say it in a short sentence, e.g. "bring me the down". Ask: new.
+69. How do you say "down"? Please say it in a short sentence, e.g. "bring me the down". Ask: new.
    - Needed by: Clinic word "down" (tooth-down).
-71. How do you say "brush"? Please say it in a short sentence, e.g. "bring me the brush". Ask: new.
+70. How do you say "brush"? Please say it in a short sentence, e.g. "bring me the brush". Ask: new.
    - Needed by: Clinic word "brush" (tooth-brush).
-72. Please say, the way you would at home: "drill the bad bits" Ask: new.
+71. Please say, the way you would at home: "drill the bad bits" Ask: new.
    - Needed by: Clinic word "drill the bad bits" (tooth-drill).
-73. Please say, the way you would at home: "fill it to the green" Ask: new.
+72. Please say, the way you would at home: "fill it to the green" Ask: new.
    - Needed by: Clinic word "fill it to the green" (tooth-fill).
-74. How do you say "pop"? Please say it in a short sentence, e.g. "bring me the pop". Ask: new.
+73. How do you say "pop"? Please say it in a short sentence, e.g. "bring me the pop". Ask: new.
    - Needed by: Clinic word "pop" (taste-pop).
-75. How do you say "spots"? Please say it in a short sentence, e.g. "bring me the spots". Ask: new.
+74. How do you say "spots"? Please say it in a short sentence, e.g. "bring me the spots". Ask: new.
    - Needed by: Clinic word "spots" (taste-spots).
-76. How do you say "soothing ointment"? Please say it in a short sentence, e.g. "bring me the soothing ointment". Ask: new.
+75. How do you say "soothing ointment"? Please say it in a short sentence, e.g. "bring me the soothing ointment". Ask: new.
    - Needed by: Clinic word "soothing ointment" (taste-ointment).
-77. Please say, the way you would at home: "give it" Ask: new.
+76. Please say, the way you would at home: "give it" Ask: new.
    - Needed by: Clinic word "give it" (taste-give).
-78. How do you say "the eye test"? Please say it in a short sentence, e.g. "bring me the the eye test". Ask: new.
+77. How do you say "the eye test"? Please say it in a short sentence, e.g. "bring me the the eye test". Ask: new.
    - Needed by: Clinic word "the eye test" (eye-test).
-79. Please say, the way you would at home: "take the temperature" Ask: new.
+78. Please say, the way you would at home: "take the temperature" Ask: new.
    - Needed by: Clinic word "take the temperature" (fever-temp).
-80. How do you say "window"? Please say it in a short sentence, e.g. "bring me the window". Ask: new.
+79. How do you say "window"? Please say it in a short sentence, e.g. "bring me the window". Ask: new.
    - Needed by: Clinic word "window" (fever-window).
-81. How do you say "ceiling fan"? Please say it in a short sentence, e.g. "bring me the ceiling fan". Ask: new.
+80. How do you say "ceiling fan"? Please say it in a short sentence, e.g. "bring me the ceiling fan". Ask: new.
    - Needed by: Clinic word "ceiling fan" (fever-ceiling-fan).
-82. How do you say "hand fan"? Please say it in a short sentence, e.g. "bring me the hand fan". Ask: new.
+81. How do you say "hand fan"? Please say it in a short sentence, e.g. "bring me the hand fan". Ask: new.
    - Needed by: Clinic word "hand fan" (fever-hand-fan).
-83. How do you say "heater"? Please say it in a short sentence, e.g. "bring me the heater". Ask: new.
+82. How do you say "heater"? Please say it in a short sentence, e.g. "bring me the heater". Ask: new.
    - Needed by: Clinic word "heater" (fever-heater).
-84. How do you say "open"? Please say it in a short sentence, e.g. "bring me the open". Ask: new.
+83. How do you say "open"? Please say it in a short sentence, e.g. "bring me the open". Ask: new.
    - Needed by: Clinic word "open" (fever-open).
-85. How do you say "close"? Please say it in a short sentence, e.g. "bring me the close". Ask: new.
+84. How do you say "close"? Please say it in a short sentence, e.g. "bring me the close". Ask: new.
    - Needed by: Clinic word "close" (fever-close).
-86. How do you say "switch on"? Please say it in a short sentence, e.g. "bring me the switch on". Ask: new.
+85. How do you say "switch on"? Please say it in a short sentence, e.g. "bring me the switch on". Ask: new.
    - Needed by: Clinic word "switch on" (fever-switch-on).
-87. How do you say "switch off"? Please say it in a short sentence, e.g. "bring me the switch off". Ask: new.
+86. How do you say "switch off"? Please say it in a short sentence, e.g. "bring me the switch off". Ask: new.
    - Needed by: Clinic word "switch off" (fever-switch-off).
-88. Please say, the way you would at home: "give" Ask: new.
+87. Please say, the way you would at home: "give" Ask: new.
    - Needed by: Clinic word "give" (fever-give).
-89. Please say, the way you would at home: "take back" Ask: new.
+88. Please say, the way you would at home: "take back" Ask: new.
    - Needed by: Clinic word "take back" (fever-take-away).
-90. How do you say "put on"? Please say it in a short sentence, e.g. "bring me the put on". Ask: new.
+89. How do you say "put on"? Please say it in a short sentence, e.g. "bring me the put on". Ask: new.
    - Needed by: Clinic word "put on" (fever-put-on).
-91. Please say, the way you would at home: "take off" Ask: new.
+90. Please say, the way you would at home: "take off" Ask: new.
    - Needed by: Clinic word "take off" (fever-take-off).
-92. Please say, the way you would at home: "fix it" Ask: new.
+91. Please say, the way you would at home: "fix it" Ask: new.
    - Needed by: Clinic word "fix it" (fever-fix).
-93. Please say, the way you would at home: "I'm too hot!" Ask: new.
+92. Please say, the way you would at home: "I'm too hot!" Ask: new.
    - Needed by: Clinic word "I'm too hot!" (fever-too-hot).
-94. Please say, the way you would at home: "I'm too cold!" Ask: new.
+93. Please say, the way you would at home: "I'm too cold!" Ask: new.
    - Needed by: Clinic word "I'm too cold!" (fever-too-cold).
-95. Please say, the way you would at home: "Still too hot!" Ask: new.
+94. Please say, the way you would at home: "Still too hot!" Ask: new.
    - Needed by: Clinic word "Still too hot!" (fever-still-hot).
-96. Please say, the way you would at home: "Still too cold!" Ask: new.
+95. Please say, the way you would at home: "Still too cold!" Ask: new.
    - Needed by: Clinic word "Still too cold!" (fever-still-cold).
-97. Please say, the way you would at home: "press it" Ask: new.
+96. Please say, the way you would at home: "press it" Ask: new.
    - Needed by: Clinic word "press it" (boing-press).
-98. How do you say "middle toe"? Please say it in a short sentence, e.g. "bring me the middle toe". Ask: new.
+97. How do you say "middle toe"? Please say it in a short sentence, e.g. "bring me the middle toe". Ask: new.
    - Needed by: Clinic word "middle toe" (foot-middle-toe).
-99. Please say, the way you would at home: "Ow!" Ask: new.
+98. Please say, the way you would at home: "Ow!" Ask: new.
    - Needed by: Clinic word "Ow!" (foot-ow); clinic line "Ow!" (clinic.line.tooth-ow).
-100. Please say, the way you would at home: "Take the wax out" Ask: new.
+99. Please say, the way you would at home: "Take the wax out" Ask: new.
    - Needed by: Clinic word "Take the wax out" (ear-wax-out).
-101. Please say, the way you would at home: "Which one did I say?" Ask: new.
+100. Please say, the way you would at home: "Which one did I say?" Ask: new.
    - Needed by: Clinic word "Which one did I say?" (ear-hear-q).
-102. How do you say "yellow"? Please say it in a short sentence, e.g. "bring me the yellow". Ask: new.
+101. How do you say "yellow"? Please say it in a short sentence, e.g. "bring me the yellow". Ask: new.
    - Needed by: Clinic word "yellow" (col-yellow).
-103. How do you say "lukewarm"? Please say it in a short sentence, e.g. "bring me the lukewarm". Ask: new.
+102. How do you say "lukewarm"? Please say it in a short sentence, e.g. "bring me the lukewarm". Ask: new.
    - Needed by: Clinic word "lukewarm" (feel-lukewarm).
-104. Please say, the way you would at home: "Thank you, I feel better!" Ask: to record.
+103. Please say, the way you would at home: "Thank you, I feel better!" Ask: to record.
    - Needed by: clinic line "Thank you, I feel better!" (clinic.line.thanks-better).
-105. Please say, the way you would at home: "Let's check everything." Ask: to record.
+104. Please say, the way you would at home: "Let's check everything." Ask: to record.
    - Needed by: clinic line "Let's check everything." (clinic.line.cl-all).
-106. Please say, the way you would at home: "Nothing wrong there." Ask: to record.
+105. Please say, the way you would at home: "Nothing wrong there." Ask: to record.
    - Needed by: clinic line "Nothing wrong there." (clinic.line.cl-fine).
-107. Please say, the way you would at home: "That's it!" Ask: to record.
+106. Please say, the way you would at home: "That's it!" Ask: to record.
    - Needed by: clinic line "That's it!" (clinic.line.cl-found); clinic line "That's it" (clinic.line.pipeline.thatsit).
-108. Please say, the way you would at home: "I don't feel well." Ask: to record.
+107. Please say, the way you would at home: "I don't feel well." Ask: to record.
    - Needed by: clinic line "I don't feel well." (clinic.line.cl-unwell); clinic line "I don't feel well" (clinic.line.pipeline.unwell-short).
-109. Please say, the way you would at home: "I don't know why." Ask: to record.
+108. Please say, the way you would at home: "I don't know why." Ask: to record.
    - Needed by: clinic line "I don't know why." (clinic.line.cl-dunno).
-110. Please say, the way you would at home: "Where does it hurt?" Ask: to record.
+109. Please say, the way you would at home: "Where does it hurt?" Ask: to record.
    - Needed by: clinic line "Where does it hurt?" (clinic.line.cl-where); clinic line "Where does it hurt?" (clinic.line.pipeline.where).
-111. Please say, the way you would at home: "Where?" Ask: to record.
+110. Please say, the way you would at home: "Where?" Ask: to record.
    - Needed by: clinic line "Where?" (clinic.line.cl-whereq).
-112. Please say, the way you would at home: "Ahh, this one." Ask: to record.
+111. Please say, the way you would at home: "Ahh, this one." Ask: to record.
    - Needed by: clinic line "Ahh, this one." (clinic.line.cl-this).
-113. Please say, the way you would at home: "Here?" Ask: to record.
+112. Please say, the way you would at home: "Here?" Ask: to record.
    - Needed by: clinic line "Here?" (clinic.line.cl-here).
-114. Please say, the way you would at home: "Nothing there. Where?" Ask: to record.
+113. Please say, the way you would at home: "Nothing there. Where?" Ask: to record.
    - Needed by: clinic line "Nothing there. Where?" (clinic.line.cl-nothere).
-115. Please say, the way you would at home: "Say it again?" Ask: to record.
+114. Please say, the way you would at home: "Say it again?" Ask: to record.
    - Needed by: clinic line "Say it again?" (clinic.line.cl-sayagain).
-116. Please say, the way you would at home: "That tickles!" Ask: to record.
+115. Please say, the way you would at home: "That tickles!" Ask: to record.
    - Needed by: clinic line "That tickles!" (clinic.line.cl-tickles); clinic line "That tickles!" (clinic.line.tickles).
-117. Please say, the way you would at home: "Nothing wrong there. What else?" Ask: to record.
+116. Please say, the way you would at home: "Nothing wrong there. What else?" Ask: to record.
    - Needed by: clinic line "Nothing wrong there. What else?" (clinic.line.cl-nothingwrong).
-118. Please say, the way you would at home: "That's it. Will you help me?" Ask: to record.
+117. Please say, the way you would at home: "That's it. Will you help me?" Ask: to record.
    - Needed by: clinic line "That's it. Will you help me?" (clinic.line.cl-thatsit).
-119. Please say, the way you would at home: "You first." Ask: to record.
+118. Please say, the way you would at home: "You first." Ask: to record.
    - Needed by: clinic line "You first." (clinic.line.cl-youfirst).
-120. Please say, the way you would at home: "Let me see." Ask: to record.
+119. Please say, the way you would at home: "Let me see." Ask: to record.
    - Needed by: clinic line "Let me see." (clinic.line.cl-letmesee).
-121. Please say, the way you would at home: "All better!" Ask: to record.
+120. Please say, the way you would at home: "All better!" Ask: to record.
    - Needed by: clinic line "All better!" (clinic.line.cl-allbetter).
-122. Please say, the way you would at home: "Well done, my helper." Ask: to record.
+121. Please say, the way you would at home: "Well done, my helper." Ask: to record.
    - Needed by: clinic line "Well done, my helper." (clinic.line.cl-welldone).
-123. Please say, the way you would at home: "I feel happy." Ask: to record.
+122. Please say, the way you would at home: "I feel happy." Ask: to record.
    - Needed by: clinic line "I feel happy." (clinic.line.feeling-happy).
-124. Please say, the way you would at home: "I feel sad." Ask: to record.
+123. Please say, the way you would at home: "I feel sad." Ask: to record.
    - Needed by: clinic line "I feel sad." (clinic.line.feeling-sad).
-125. Please say, the way you would at home: "I feel hot." Ask: to record.
+124. Please say, the way you would at home: "I feel hot." Ask: to record.
    - Needed by: clinic line "I feel hot." (clinic.line.feeling-hot).
-126. Please say, the way you would at home: "Say bye." Ask: to record.
+125. Please say, the way you would at home: "Say bye." Ask: to record.
    - Needed by: clinic line "Say bye." (clinic.line.cue-achija); clinic line "Say bye." (clinic.line.pipeline.saybye).
-127. How do you say "phrase.thank-you"? Please say it in a short sentence, e.g. "bring me the phrase.thank-you".
+126. How do you say "phrase.thank-you"? Please say it in a short sentence, e.g. "bring me the phrase.thank-you".
    - Needed by: clinic line "Thank you!" (clinic.line.goodbye-aabhar); clinic line "Thank you!" (clinic.line.pipeline.thanks).
-128. Please say, the way you would at home: "Say thank you to the doctor." Ask: to record.
+127. Please say, the way you would at home: "Say thank you to the doctor." Ask: to record.
    - Needed by: clinic line "Say thank you to the doctor." (clinic.line.cue-aabhar).
-129. Please say, the way you would at home: "Get well soon!" Ask: new.
+128. Please say, the way you would at home: "Get well soon!" Ask: new.
    - Needed by: clinic line "Get well soon!" (clinic.line.goodbye-getwell).
-130. Please say, the way you would at home: "Say get well soon." Ask: to record.
+129. Please say, the way you would at home: "Say get well soon." Ask: to record.
    - Needed by: clinic line "Say get well soon." (clinic.line.cue-getwell).
-131. Please say, the way you would at home: "A bump." Ask: to record.
+130. Please say, the way you would at home: "A bump." Ask: to record.
    - Needed by: clinic line "A bump." (clinic.line.ailment-knee-bump).
-132. Please say, the way you would at home: "A break. Clonk!" Ask: to record.
+131. Please say, the way you would at home: "A break. Clonk!" Ask: to record.
    - Needed by: clinic line "A break. Clonk!" (clinic.line.ailment-leg-break).
-133. Please say, the way you would at home: "Something in the ear!" Ask: to record.
+132. Please say, the way you would at home: "Something in the ear!" Ask: to record.
    - Needed by: clinic line "Something in the ear!" (clinic.line.ailment-seed-in-ear).
-134. Please say, the way you would at home: "A sugar bug!" Ask: to record.
+133. Please say, the way you would at home: "A sugar bug!" Ask: to record.
    - Needed by: clinic line "A sugar bug!" (clinic.line.ailment-sugar-bug).
-135. Please say, the way you would at home: "A cracked tooth." Ask: to record.
+134. Please say, the way you would at home: "A cracked tooth." Ask: to record.
    - Needed by: clinic line "A cracked tooth." (clinic.line.ailment-cracked-tooth).
-136. Please say, the way you would at home: "Sore spots on my tongue!" Ask: to record.
+135. Please say, the way you would at home: "Sore spots on my tongue!" Ask: to record.
    - Needed by: clinic line "Sore spots on my tongue!" (clinic.line.ailment-coated-tongue).
-137. Please say, the way you would at home: "A sore eye." Ask: to record.
+136. Please say, the way you would at home: "A sore eye." Ask: to record.
    - Needed by: clinic line "A sore eye." (clinic.line.ailment-sore-eye).
-138. Please say, the way you would at home: "Sore feet!" Ask: to record.
+137. Please say, the way you would at home: "Sore feet!" Ask: to record.
    - Needed by: clinic line "Sore feet!" (clinic.line.ailment-sore-feet).
-139. Please say, the way you would at home: "A thorn!" Ask: to record.
+138. Please say, the way you would at home: "A thorn!" Ask: to record.
    - Needed by: clinic line "A thorn!" (clinic.line.ailment-thorn).
-140. Please say, the way you would at home: "A fever." Ask: to record.
+139. Please say, the way you would at home: "A fever." Ask: to record.
    - Needed by: clinic line "A fever." (clinic.line.ailment-fever).
-141. Please say, the way you would at home: "The jab before the trip." Ask: to record.
+140. Please say, the way you would at home: "The jab before the trip." Ask: to record.
    - Needed by: clinic line "The jab before the trip." (clinic.line.ailment-jab).
-142. Please say, the way you would at home: "Does it hurt here?" Ask: to record.
+141. Please say, the way you would at home: "Does it hurt here?" Ask: to record.
    - Needed by: clinic line "Does it hurt here?" (clinic.line.pipeline.here).
-143. Please say, the way you would at home: "I don't feel well. I don't know why." Ask: to record.
+142. Please say, the way you would at home: "I don't feel well. I don't know why." Ask: to record.
    - Needed by: clinic line "I don't feel well. I don't know why." (clinic.line.pipeline.unwell).
-144. Please say, the way you would at home: "To the bench" Ask: to record.
+143. Please say, the way you would at home: "To the bench" Ask: to record.
    - Needed by: clinic line "To the bench" (clinic.line.pipeline.tobench).
-145. Please say, the way you would at home: "To the counter" Ask: to record.
+144. Please say, the way you would at home: "To the counter" Ask: to record.
    - Needed by: clinic line "To the counter" (clinic.line.pipeline.tocounter).
-146. Please say, the way you would at home: "Is everything okay now?" Ask: to record.
+145. Please say, the way you would at home: "Is everything okay now?" Ask: to record.
    - Needed by: clinic line "Is everything okay now?" (clinic.line.pipeline.okay-now).
-147. Please say, the way you would at home: "What will help?" Ask: to record.
+146. Please say, the way you would at home: "What will help?" Ask: to record.
    - Needed by: clinic line "What will help?" (clinic.line.pipeline.helps).
-148. Please say, the way you would at home: "Ask them how they feel" Ask: to record.
+147. Please say, the way you would at home: "Ask them how they feel" Ask: to record.
    - Needed by: clinic line "Ask them how they feel" (clinic.line.pipeline.whisper-ask).
-149. Please say, the way you would at home: "Who's next?" Ask: to record.
+148. Please say, the way you would at home: "Who's next?" Ask: to record.
    - Needed by: clinic line "Who's next?" (clinic.line.pipeline.why-waiting).
-150. Please say, the way you would at home: "Bring me..." Ask: to record.
+149. Please say, the way you would at home: "Bring me..." Ask: to record.
    - Needed by: clinic line "Bring me..." (clinic.line.pipeline.why-pharmacy).
-151. Please say, the way you would at home: "Let's have a look" Ask: to record.
+150. Please say, the way you would at home: "Let's have a look" Ask: to record.
    - Needed by: clinic line "Let's have a look" (clinic.line.pipeline.lookhere).
-152. Please say, the way you would at home: "Bring me these" Ask: to record.
+151. Please say, the way you would at home: "Bring me these" Ask: to record.
    - Needed by: clinic line "Bring me these" (clinic.line.pipeline.bring-these).
-153. Please say, the way you would at home: "How do you feel?" Ask: to record.
+152. Please say, the way you would at home: "How do you feel?" Ask: to record.
    - Needed by: clinic line "How do you feel?" (clinic.line.pipeline.howfeel).
-154. Please say, the way you would at home: "One more thing" Ask: to record.
+153. Please say, the way you would at home: "One more thing" Ask: to record.
    - Needed by: clinic line "One more thing" (clinic.line.pipeline.onemore).
-155. Please say, the way you would at home: "Found it" Ask: to record.
+154. Please say, the way you would at home: "Found it" Ask: to record.
    - Needed by: clinic line "Found it" (clinic.line.pipeline.found).
-156. Please say, the way you would at home: "Next" Ask: to record.
+155. Please say, the way you would at home: "Next" Ask: to record.
    - Needed by: clinic line "Next" (clinic.line.pipeline.next).
-157. Please say, the way you would at home: "Done" Ask: to record.
+156. Please say, the way you would at home: "Done" Ask: to record.
    - Needed by: clinic line "Done" (clinic.line.pipeline.done).
-158. Please say, the way you would at home: "Next patient" Ask: to record.
+157. Please say, the way you would at home: "Next patient" Ask: to record.
    - Needed by: clinic line "Next patient" (clinic.line.pipeline.nextpatient).
-159. Please say, the way you would at home: "Close the clinic" Ask: to record.
+158. Please say, the way you would at home: "Close the clinic" Ask: to record.
    - Needed by: clinic line "Close the clinic" (clinic.line.pipeline.close).
-160. Please say, the way you would at home: "Look at" Ask: to record.
+159. Please say, the way you would at home: "Look at" Ask: to record.
    - Needed by: clinic line "Look at" (clinic.line.pipeline.do-hand).
-161. Please say, the way you would at home: "Look in" Ask: to record.
+160. Please say, the way you would at home: "Look in" Ask: to record.
    - Needed by: clinic line "Look in" (clinic.line.pipeline.do-torch).
-162. Please say, the way you would at home: "Listen to" Ask: to record.
+161. Please say, the way you would at home: "Listen to" Ask: to record.
    - Needed by: clinic line "Listen to" (clinic.line.pipeline.do-stethoscope).
-163. Please say, the way you would at home: "The temperature:" Ask: to record.
+162. Please say, the way you would at home: "The temperature:" Ask: to record.
    - Needed by: clinic line "The temperature:" (clinic.line.pipeline.do-thermometer).
-164. Please say, the way you would at home: "Look at: your hand." Ask: to record.
+163. Please say, the way you would at home: "Look at: your hand." Ask: to record.
    - Needed by: clinic line "Look at: your hand." (clinic.line.pipeline.cue-tool-hand).
-165. Please say, the way you would at home: "Look in: the torch." Ask: to record.
+164. Please say, the way you would at home: "Look in: the torch." Ask: to record.
    - Needed by: clinic line "Look in: the torch." (clinic.line.pipeline.cue-tool-torch).
-166. Please say, the way you would at home: "Listen: the stethoscope." Ask: to record.
+165. Please say, the way you would at home: "Listen: the stethoscope." Ask: to record.
    - Needed by: clinic line "Listen: the stethoscope." (clinic.line.pipeline.cue-tool-stethoscope).
-167. Please say, the way you would at home: "The temperature: the thermometer." Ask: to record.
+166. Please say, the way you would at home: "The temperature: the thermometer." Ask: to record.
    - Needed by: clinic line "The temperature: the thermometer." (clinic.line.pipeline.cue-tool-thermometer).
-168. Please say, the way you would at home: "empty" Ask: to record.
+167. Please say, the way you would at home: "empty" Ask: to record.
    - Needed by: clinic line "empty" (clinic.line.pipeline.w-empty).
-169. Please say, the way you would at home: "that" Ask: to record.
+168. Please say, the way you would at home: "that" Ask: to record.
    - Needed by: clinic line "that" (clinic.line.pipeline.w-that).
-170. Please say, the way you would at home: "Say it" Ask: to record.
+169. Please say, the way you would at home: "Say it" Ask: to record.
    - Needed by: clinic line "Say it" (clinic.line.pipeline.cap-sayit).
-171. Please say, the way you would at home: "Ask them" Ask: to record.
+170. Please say, the way you would at home: "Ask them" Ask: to record.
    - Needed by: clinic line "Ask them" (clinic.line.pipeline.cap-askthem).
-172. Please say, the way you would at home: "Call them in" Ask: to record.
+171. Please say, the way you would at home: "Call them in" Ask: to record.
    - Needed by: clinic line "Call them in" (clinic.line.pipeline.cap-callthem).
-173. Please say, the way you would at home: "Bring them in" Ask: to record.
+172. Please say, the way you would at home: "Bring them in" Ask: to record.
    - Needed by: clinic line "Bring them in" (clinic.line.pipeline.bring-them-in).
-174. Please say, the way you would at home: "Ask where it hurts" Ask: to record.
+173. Please say, the way you would at home: "Ask where it hurts" Ask: to record.
    - Needed by: clinic line "Ask where it hurts" (clinic.line.pipeline.ask-where).
-175. Please say, the way you would at home: "Find where it hurts" Ask: to record.
+174. Please say, the way you would at home: "Find where it hurts" Ask: to record.
    - Needed by: clinic line "Find where it hurts" (clinic.line.pipeline.find-where).
-176. Please say, the way you would at home: "Check her over" Ask: to record.
+175. Please say, the way you would at home: "Check her over" Ask: to record.
    - Needed by: clinic line "Check her over" (clinic.line.pipeline.check-over).
-177. Please say, the way you would at home: "Use your hand" Ask: to record.
+176. Please say, the way you would at home: "Use your hand" Ask: to record.
    - Needed by: clinic line "Use your hand" (clinic.line.pipeline.use-hand).
-178. Please say, the way you would at home: "Use the torch" Ask: to record.
+177. Please say, the way you would at home: "Use the torch" Ask: to record.
    - Needed by: clinic line "Use the torch" (clinic.line.pipeline.use-torch).
-179. Please say, the way you would at home: "Use the stethoscope" Ask: to record.
+178. Please say, the way you would at home: "Use the stethoscope" Ask: to record.
    - Needed by: clinic line "Use the stethoscope" (clinic.line.pipeline.use-stethoscope).
-180. Please say, the way you would at home: "Use the thermometer" Ask: to record.
+179. Please say, the way you would at home: "Use the thermometer" Ask: to record.
    - Needed by: clinic line "Use the thermometer" (clinic.line.pipeline.use-thermometer).
-181. Please say, the way you would at home: "Pick how she feels" Ask: to record.
+180. Please say, the way you would at home: "Pick how she feels" Ask: to record.
    - Needed by: clinic line "Pick how she feels" (clinic.line.pipeline.pick-feel).
-182. Please say, the way you would at home: "Time for the jab" Ask: new.
+181. Please say, the way you would at home: "Time for the jab" Ask: new.
    - Needed by: clinic line "Time for the jab" (clinic.line.boing-jab-goal).
-183. Please say, the way you would at home: "Time for my jab." Ask: new.
+182. Please say, the way you would at home: "Time for my jab." Ask: new.
    - Needed by: clinic line "Time for my jab." (clinic.line.boing-why).
-184. Please say, the way you would at home: "I'll do it. You count!" Ask: new.
+183. Please say, the way you would at home: "I'll do it. You count!" Ask: new.
    - Needed by: clinic line "I'll do it. You count!" (clinic.line.boing-goal).
-185. Please say, the way you would at home: "Cold!" Ask: new.
+184. Please say, the way you would at home: "Cold!" Ask: new.
    - Needed by: clinic line "Cold!" (clinic.line.cold).
-186. Please say, the way you would at home: "Oop!" Ask: new.
+185. Please say, the way you would at home: "Oop!" Ask: new.
    - Needed by: clinic line "Oop!" (clinic.line.oop).
-187. Please say, the way you would at home: "A bow, like a shoelace!" Ask: new.
+186. Please say, the way you would at home: "A bow, like a shoelace!" Ask: new.
    - Needed by: clinic line "A bow, like a shoelace!" (clinic.line.bow).
-188. Please say, the way you would at home: "Look at that!" Ask: new.
+187. Please say, the way you would at home: "Look at that!" Ask: new.
    - Needed by: clinic line "Look at that!" (clinic.line.look).
-189. Please say, the way you would at home: "I fell over and scraped my arm." Ask: new.
+188. Please say, the way you would at home: "I fell over and scraped my arm." Ask: new.
    - Needed by: clinic line "I fell over and scraped my arm." (clinic.line.cut-why).
-190. Please say, the way you would at home: "Let's clean it and put plasters on." Ask: new.
+189. Please say, the way you would at home: "Let's clean it and put plasters on." Ask: new.
    - Needed by: clinic line "Let's clean it and put plasters on." (clinic.line.cut-goal).
-191. Please say, the way you would at home: "I'm telling you" Ask: new.
+190. Please say, the way you would at home: "I'm telling you" Ask: new.
    - Needed by: clinic line "I'm telling you" (clinic.line.ear-tell).
-192. Please say, the way you would at home: "Did you hear?" Ask: new.
+191. Please say, the way you would at home: "Did you hear?" Ask: new.
    - Needed by: clinic line "Did you hear?" (clinic.line.ear-didhear).
-193. Please say, the way you would at home: "You told me…" Ask: new.
+192. Please say, the way you would at home: "You told me…" Ask: new.
    - Needed by: clinic line "You told me…" (clinic.line.ear-youtold).
-194. Please say, the way you would at home: "A few more drops" Ask: new.
+193. Please say, the way you would at home: "A few more drops" Ask: new.
    - Needed by: clinic line "A few more drops" (clinic.line.ear-more-drops).
-195. Please say, the way you would at home: "My ear feels blocked." Ask: new.
+194. Please say, the way you would at home: "My ear feels blocked." Ask: new.
    - Needed by: clinic line "My ear feels blocked." (clinic.line.ear-why).
-196. Please say, the way you would at home: "Let's clean it." Ask: new.
+195. Please say, the way you would at home: "Let's clean it." Ask: new.
    - Needed by: clinic line "Let's clean it." (clinic.line.ear-goal).
-197. Please say, the way you would at home: "I can hear again!" Ask: new.
+196. Please say, the way you would at home: "I can hear again!" Ask: new.
    - Needed by: clinic line "I can hear again!" (clinic.line.ear-better).
-198. Please say, the way you would at home: "My left eye" Ask: new.
+197. Please say, the way you would at home: "My left eye" Ask: new.
    - Needed by: clinic line "My left eye" (clinic.line.side-left).
-199. Please say, the way you would at home: "My right eye" Ask: new.
+198. Please say, the way you would at home: "My right eye" Ask: new.
    - Needed by: clinic line "My right eye" (clinic.line.side-right).
-200. Please say, the way you would at home: "Cover the other eye" Ask: new.
+199. Please say, the way you would at home: "Cover the other eye" Ask: new.
    - Needed by: clinic line "Cover the other eye" (clinic.line.patch).
-201. Please say, the way you would at home: "The chart." Ask: new.
+200. Please say, the way you would at home: "The chart." Ask: new.
    - Needed by: clinic line "The chart." (clinic.line.chart).
-202. Please say, the way you would at home: "Arrr! A pirate!" Ask: new.
+201. Please say, the way you would at home: "Arrr! A pirate!" Ask: new.
    - Needed by: clinic line "Arrr! A pirate!" (clinic.line.arr).
-203. Please say, the way you would at home: "Hmmm... (squints)" Ask: new.
+202. Please say, the way you would at home: "Hmmm... (squints)" Ask: new.
    - Needed by: clinic line "Hmmm... (squints)" (clinic.line.squint).
-204. Please say, the way you would at home: "Ooh, cold!" Ask: new.
+203. Please say, the way you would at home: "Ooh, cold!" Ask: new.
    - Needed by: clinic line "Ooh, cold!" (clinic.line.blink).
-205. Please say, the way you would at home: "Squawk!" Ask: new.
+204. Please say, the way you would at home: "Squawk!" Ask: new.
    - Needed by: clinic line "Squawk!" (clinic.line.squawk).
-206. Please say, the way you would at home: "I can't see well." Ask: new.
+205. Please say, the way you would at home: "I can't see well." Ask: new.
    - Needed by: clinic line "I can't see well." (clinic.line.eye-why).
-207. Please say, the way you would at home: "Drops first, then let's test your eyes." Ask: new.
+206. Please say, the way you would at home: "Drops first, then let's test your eyes." Ask: new.
    - Needed by: clinic line "Drops first, then let's test your eyes." (clinic.line.eye-goal).
-208. Please say, the way you would at home: "I can see!" Ask: new.
+207. Please say, the way you would at home: "I can see!" Ask: new.
    - Needed by: clinic line "I can see!" (clinic.line.eye-better).
-209. Please say, the way you would at home: "The eye isn't right." Ask: new.
+208. Please say, the way you would at home: "The eye isn't right." Ask: new.
    - Needed by: clinic line "The eye isn't right." (clinic.line.intro-not-right).
-210. Please say, the way you would at home: "We will heal the eye." Ask: new.
+209. Please say, the way you would at home: "We will heal the eye." Ask: new.
    - Needed by: clinic line "We will heal the eye." (clinic.line.intro-heal).
-211. Please say, the way you would at home: "We'll use this medicine." Ask: new.
+210. Please say, the way you would at home: "We'll use this medicine." Ask: new.
    - Needed by: clinic line "We'll use this medicine." (clinic.line.intro-use).
-212. Please say, the way you would at home: "I feel hot... no, cold!" Ask: new.
+211. Please say, the way you would at home: "I feel hot... no, cold!" Ask: new.
    - Needed by: clinic line "I feel hot... no, cold!" (clinic.line.fever-why).
-213. Please say, the way you would at home: "Let's get you just right." Ask: new.
+212. Please say, the way you would at home: "Let's get you just right." Ask: new.
    - Needed by: clinic line "Let's get you just right." (clinic.line.fever-goal).
-214. Please say, the way you would at home: "Ahhh..." Ask: new.
+213. Please say, the way you would at home: "Ahhh..." Ask: new.
    - Needed by: clinic line "Ahhh..." (clinic.line.ahh).
-215. Please say, the way you would at home: "Brrr!" Ask: new.
+214. Please say, the way you would at home: "Brrr!" Ask: new.
    - Needed by: clinic line "Brrr!" (clinic.line.brr).
-216. Please say, the way you would at home: "Hee hee! That tickles!" Ask: new.
+215. Please say, the way you would at home: "Hee hee! That tickles!" Ask: new.
    - Needed by: clinic line "Hee hee! That tickles!" (clinic.line.tickle); clinic line "Hee hee! That tickles!" (clinic.line.giggle).
-217. Please say, the way you would at home: "Ow! There's a thorn!" Ask: new.
+216. Please say, the way you would at home: "Ow! There's a thorn!" Ask: new.
    - Needed by: clinic line "Ow! There's a thorn!" (clinic.line.ow).
-218. Please say, the way you would at home: "Phew!" Ask: new.
+217. Please say, the way you would at home: "Phew!" Ask: new.
    - Needed by: clinic line "Phew!" (clinic.line.phew).
-219. Please say, the way you would at home: "My left" Ask: new.
+218. Please say, the way you would at home: "My left" Ask: new.
    - Needed by: clinic line "My left" (clinic.line.side-left).
-220. Please say, the way you would at home: "My right" Ask: new.
+219. Please say, the way you would at home: "My right" Ask: new.
    - Needed by: clinic line "My right" (clinic.line.side-right).
-221. Please say, the way you would at home: "Ow, something's in my foot!" Ask: new.
+220. Please say, the way you would at home: "Ow, something's in my foot!" Ask: new.
    - Needed by: clinic line "Ow, something's in my foot!" (clinic.line.foot-why).
-222. Please say, the way you would at home: "Let's take the splinters out." Ask: new.
+221. Please say, the way you would at home: "Let's take the splinters out." Ask: new.
    - Needed by: clinic line "Let's take the splinters out." (clinic.line.foot-goal).
-223. Please say, the way you would at home: "Itchy, itchy! Something's in my hair!" Ask: new.
+222. Please say, the way you would at home: "Itchy, itchy! Something's in my hair!" Ask: new.
    - Needed by: clinic line "Itchy, itchy! Something's in my hair!" (clinic.line.itchy).
-224. Please say, the way you would at home: "Boing! In you go!" Ask: new.
+223. Please say, the way you would at home: "Boing! In you go!" Ask: new.
    - Needed by: clinic line "Boing! In you go!" (clinic.line.boing).
-225. Please say, the way you would at home: "Bubbles! Hee hee!" Ask: new.
+224. Please say, the way you would at home: "Bubbles! Hee hee!" Ask: new.
    - Needed by: clinic line "Bubbles! Hee hee!" (clinic.line.bubbles).
-226. Please say, the way you would at home: "Bye bye, beetle!" Ask: new.
+225. Please say, the way you would at home: "Bye bye, beetle!" Ask: new.
    - Needed by: clinic line "Bye bye, beetle!" (clinic.line.wave).
-227. Please say, the way you would at home: "Hic!" Ask: new.
+226. Please say, the way you would at home: "Hic!" Ask: new.
    - Needed by: clinic line "Hic!" (clinic.line.hic).
-228. Please say, the way you would at home: "Glug!" Ask: new.
+227. Please say, the way you would at home: "Glug!" Ask: new.
    - Needed by: clinic line "Glug!" (clinic.line.glug).
-229. Please say, the way you would at home: "Slurrrp... it's empty!" Ask: new.
+228. Please say, the way you would at home: "Slurrrp... it's empty!" Ask: new.
    - Needed by: clinic line "Slurrrp... it's empty!" (clinic.line.slurp).
-230. Please say, the way you would at home: "Oops! Splash!" Ask: new.
+229. Please say, the way you would at home: "Oops! Splash!" Ask: new.
    - Needed by: clinic line "Oops! Splash!" (clinic.line.splash).
-231. Please say, the way you would at home: "Mmmph! (cheeks full)" Ask: new.
+230. Please say, the way you would at home: "Mmmph! (cheeks full)" Ask: new.
    - Needed by: clinic line "Mmmph! (cheeks full)" (clinic.line.mmph).
-232. Please say, the way you would at home: "Boo!" Ask: new.
+231. Please say, the way you would at home: "Boo!" Ask: new.
    - Needed by: clinic line "Boo!" (clinic.line.boo).
-233. Please say, the way you would at home: "Eeek!" Ask: new.
+232. Please say, the way you would at home: "Eeek!" Ask: new.
    - Needed by: clinic line "Eeek!" (clinic.line.eek).
-234. Please say, the way you would at home: "Ha ha ha! All gone!" Ask: new.
+233. Please say, the way you would at home: "Ha ha ha! All gone!" Ask: new.
    - Needed by: clinic line "Ha ha ha! All gone!" (clinic.line.laugh).
-235. Please say, the way you would at home: "...hic! Still there!" Ask: new.
+234. Please say, the way you would at home: "...hic! Still there!" Ask: new.
    - Needed by: clinic line "...hic! Still there!" (clinic.line.back).
-236. Please say, the way you would at home: "My knee hurts." Ask: new.
+235. Please say, the way you would at home: "My knee hurts." Ask: new.
    - Needed by: clinic line "My knee hurts." (clinic.line.knee-why).
-237. Please say, the way you would at home: "Let's check it and bandage it." Ask: new.
+236. Please say, the way you would at home: "Let's check it and bandage it." Ask: new.
    - Needed by: clinic line "Let's check it and bandage it." (clinic.line.knee-goal).
-238. Please say, the way you would at home: "That feels better!" Ask: new.
+237. Please say, the way you would at home: "That feels better!" Ask: new.
    - Needed by: clinic line "That feels better!" (clinic.line.knee-better).
-239. Please say, the way you would at home: "My tongue is sore." Ask: new.
+238. Please say, the way you would at home: "My tongue is sore." Ask: new.
    - Needed by: clinic line "My tongue is sore." (clinic.line.taste-why).
-240. Please say, the way you would at home: "Let's soothe the sore spots." Ask: new.
+239. Please say, the way you would at home: "Let's soothe the sore spots." Ask: new.
    - Needed by: clinic line "Let's soothe the sore spots." (clinic.line.taste-goal).
-241. Please say, the way you would at home: "Hmm, not that one." Ask: new.
+240. Please say, the way you would at home: "Hmm, not that one." Ask: new.
    - Needed by: clinic line "Hmm, not that one." (clinic.line.taste-notthat).
-242. Please say, the way you would at home: "My tongue feels better!" Ask: new.
+241. Please say, the way you would at home: "My tongue feels better!" Ask: new.
    - Needed by: clinic line "My tongue feels better!" (clinic.line.taste-better).
-243. Please say, the way you would at home: "My tooth hurts." Ask: new.
+242. Please say, the way you would at home: "My tooth hurts." Ask: new.
    - Needed by: clinic line "My tooth hurts." (clinic.line.tooth-why).
-244. Please say, the way you would at home: "Let's brush, fix it and fill it." Ask: new.
+243. Please say, the way you would at home: "Let's brush, fix it and fill it." Ask: new.
    - Needed by: clinic line "Let's brush, fix it and fill it." (clinic.line.tooth-goal).
-245. Please say, the way you would at home: "It doesn't hurt now!" Ask: new.
+244. Please say, the way you would at home: "It doesn't hurt now!" Ask: new.
    - Needed by: clinic line "It doesn't hurt now!" (clinic.line.tooth-better).
-246. Please say, the way you would at home: "Ow! A chip!" Ask: new.
+245. Please say, the way you would at home: "Ow! A chip!" Ask: new.
    - Needed by: clinic line "Ow! A chip!" (clinic.line.tooth-chip).
-247. Please say, the way you would at home: "Too much!" Ask: new.
+246. Please say, the way you would at home: "Too much!" Ask: new.
    - Needed by: clinic line "Too much!" (clinic.line.tooth-toomuch).
-248. Please say, the way you would at home: "Burp!" Ask: new.
+247. Please say, the way you would at home: "Burp!" Ask: new.
    - Needed by: clinic line "Burp!" (clinic.line.burp).
-249. Please say, the way you would at home: "Ooh, my tummy! Too many sweets!" Ask: new.
+248. Please say, the way you would at home: "Ooh, my tummy! Too many sweets!" Ask: new.
    - Needed by: clinic line "Ooh, my tummy! Too many sweets!" (clinic.line.gurgle).
-250. Please say, the way you would at home: "Glug glug... ahh!" Ask: new.
+249. Please say, the way you would at home: "Glug glug... ahh!" Ask: new.
    - Needed by: clinic line "Glug glug... ahh!" (clinic.line.tummy-glug).
-251. Please say, the way you would at home: "Whoops! It's spilling!" Ask: new.
+250. Please say, the way you would at home: "Whoops! It's spilling!" Ask: new.
    - Needed by: clinic line "Whoops! It's spilling!" (clinic.line.tummy-splash).
-252. Please say, the way you would at home: "Ahhh, that's warm..." Ask: new.
+251. Please say, the way you would at home: "Ahhh, that's warm..." Ask: new.
    - Needed by: clinic line "Ahhh, that's warm..." (clinic.line.tummy-ahh).
-253. Please say, the way you would at home: "Much better!" Ask: new.
+252. Please say, the way you would at home: "Much better!" Ask: new.
    - Needed by: clinic line "Much better!" (clinic.line.better).
 
 ### A form of a word we know is missing (plural, 'with the …') (1)
@@ -890,7 +888,7 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
 5. One medicine, two medicines. (Or: "I'd like some medicine, please", said politely.) Ask: new.
    - Needed by: Clinic word "medicine" (boing-medicine); Clinic word "medicine" (boing-medicine), more than one.
 
-### We know the word but have no recording of it (32)
+### We know the word but have no recording of it (34)
 
 1. Please record: "matho"
    - Needed by: Clinic word "head" (body-head).
@@ -916,45 +914,49 @@ Gaps are listed once, however many lines need them: closing a word closes it eve
    - Needed by: Clinic word "right (side)" (side-right); Clinic word "right (side)" (cl-jamno); Clinic word "right (side)" (tooth-right).
 12. Please record: "lilo"
    - Needed by: Clinic word "green" (col-green); Clinic word "green" (green).
-13. Please record: "chando"
+13. Please record: "mudh"
+   - Needed by: Clinic word "honey" (med-honey); Clinic word "honey" (clinic.item.honey); Clinic word "honey" (cl-honey).
+14. Please record: "mudh"
+   - Needed by: Clinic word "honey" (med-honey), more than one; Clinic word "honey" (clinic.item.honey), more than one; Clinic word "honey" (cl-honey), more than one.
+15. Please record: "chando"
    - Needed by: Clinic word "drops (not sprinkle)" (clinic.item.drops); Clinic word "drops (not sprinkle)" (cl-drops).
-14. Please record: "chando"
+16. Please record: "chando"
    - Needed by: Clinic word "drops (not sprinkle)" (clinic.item.drops), more than one; Clinic word "drops (not sprinkle)" (cl-drops), more than one.
-15. Please record: "arre re"
+17. Please record: "arre re"
    - Needed by: Clinic word "oh dear!" (cl-arre).
-16. Please record: "achija"
+18. Please record: "achija"
    - Needed by: Clinic word "Bye!" (cl-achija); clinic line "Good! (bye)" (clinic.line.goodbye-achija).
-17. Please record: "hedo"
+19. Please record: "hedo"
    - Needed by: Clinic word "Hey!" (cl-hedo).
-18. Please record: "safarjan"
+20. Please record: "safarjan"
    - Needed by: Clinic word "apple" (cl-apple).
-19. Please record: "safarjan"
+21. Please record: "safarjan"
    - Needed by: Clinic word "apple" (cl-apple), more than one.
-20. Please record: "banai"
+22. Please record: "banai"
    - Needed by: Clinic word "make" (cl-make).
-21. Please record: "waaro"
+23. Please record: "waaro"
    - Needed by: Clinic word "with" (cl-waaro).
-22. Please record: "dawa"
+24. Please record: "dawa"
    - Needed by: Clinic word "medicine" (boing-medicine).
-23. Please record: "dawa"
+25. Please record: "dawa"
    - Needed by: Clinic word "medicine" (boing-medicine), more than one.
-24. Please record: "kuro"
+26. Please record: "kuro"
    - Needed by: clinic line "What's this?" (clinic.line.cl-whatsthis).
-25. Please record: "ai"
+27. Please record: "ai"
    - Needed by: clinic line "What's this?" (clinic.line.cl-whatsthis).
-26. Please record: "pela"
+28. Please record: "pela"
    - Needed by: clinic line "First {x}" (clinic.line.lang.first), with cook-maani; clinic line "First {a}, and then {b}" (clinic.line.pipeline.bring2); clinic line "I need {a} first, and then {rest}" (clinic.line.pipeline.needOrder) … (4 lines).
-27. Please record: "ne"
+29. Please record: "ne"
    - Needed by: clinic line "and {x}" (clinic.line.lang.and), with cook-maani.
-28. Please record: "fare"
+30. Please record: "fare"
    - Needed by: clinic line "{x} times" (clinic.line.lang.times).
-29. Please record: "muke thandi peti"
+31. Please record: "muke thandi peti"
    - Needed by: clinic line "I feel cold." (clinic.line.feeling-cold).
-30. Please record: "daar"
+32. Please record: "daar"
    - Needed by: clinic line "First {a}, and then {b}" (clinic.line.pipeline.bring2); clinic line "I need {a} first, and then {rest}" (clinic.line.pipeline.needOrder); clinic line "First {a}, then {b}" (clinic.line.heal-ear-pluck2).
-31. Please record: "muke"
+33. Please record: "muke"
    - Needed by: clinic line "I need {a}" (clinic.line.pipeline.need1) (informal); clinic line "I need {a}" (clinic.line.pipeline.need1) (polite); clinic line "I need {a}, and {rest}" (clinic.line.pipeline.needN) (informal) … (5 lines).
-32. Please record: "khape"
+34. Please record: "khape"
    - Needed by: clinic line "I need {a}" (clinic.line.pipeline.need1) (informal); clinic line "I need {a}, and {rest}" (clinic.line.pipeline.needN) (informal); clinic line "I need {a} first, and then {rest}" (clinic.line.pipeline.needOrder).
 
 ## Placeholders in a game's data that the engine can already say

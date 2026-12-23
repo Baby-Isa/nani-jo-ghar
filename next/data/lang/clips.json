@@ -2096,6 +2096,16 @@
    "cell": "*"
   },
   {
+   "clip": "oho-b",
+   "lex": "intj.oh-no",
+   "cell": "*"
+  },
+  {
+   "clip": "oho-c",
+   "lex": "intj.oh-no",
+   "cell": "*"
+  },
+  {
    "clip": "nana-muke-ambo-dino",
    "meaning": "GaveTo(pn.nana,p1,n.mango)"
   },
@@ -2740,10 +2750,6 @@
    "meaning": "Need(p1,Item(n.milk))|polite|"
   },
   {
-   "clip": "hakro-khun",
-   "meaning": "Item(n.sugar,1)"
-  },
-  {
    "clip": "nana-sathe",
    "meaning": "With(Item(pn.nana,number=pl))"
   },
@@ -2870,6 +2876,14 @@
   {
    "clip": "chulo-bar",
    "meaning": "Command(v.light,n.stove)"
+  },
+  {
+   "clip": "chulo-wisai-chad",
+   "meaning": "DoIt(v.turn-off,n.stove)"
+  },
+  {
+   "clip": "chulo-wisai-chad-exclaimed",
+   "meaning": "DoIt(v.turn-off,n.stove)"
   },
   {
    "clip": "wadhi-bakuli-je-andar",

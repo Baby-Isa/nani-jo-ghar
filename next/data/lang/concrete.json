@@ -7,7 +7,8 @@
     "number": "{n.number|$number|sg}",
     "person": "p3",
     "lex": "{kind.lex}",
-    "agreeNumber": "{kind.agreeNumber}"
+    "agreeNumber": "{kind.agreeNumber}",
+    "counted": "{n.number}"
    },
    "slots": [
     {
@@ -33,7 +34,86 @@
     }
    ],
    "status": "confirmed",
-   "src": "grammar-notes §2, §4 (hakro ambo, ba amba), §40 (wadho chokro), §41 (wadhe chokre sathe)"
+   "src": "grammar-notes §2, §4 (hakro ambo, ba amba), §40 (wadho chokro), §41 (wadhe chokre sathe)",
+   "exceptions": [
+    {
+     "only": {
+      "$mods": [
+       "a.black,a.unsweetened",
+       "a.black,ph-mori",
+       "ph-kari,a.unsweetened",
+       "ph-kari,ph-mori",
+       "ph-black,a.unsweetened",
+       "ph-black,ph-mori"
+      ]
+     },
+     "slots": [
+      {
+       "arg": "n",
+       "cell": "{gender}"
+      },
+      {
+       "arg": "with",
+       "via": "WithFood"
+      },
+      {
+       "lex": "a.unsweetened",
+       "cell": "{gender}.{number}.{case}"
+      },
+      {
+       "lex": "a.black",
+       "cell": "{gender}.{number}.{case}"
+      },
+      {
+       "arg": "kind",
+       "cell": "{number}.{case}"
+      },
+      {
+       "arg": "without",
+       "via": "WithoutFood"
+      }
+     ],
+     "status": "confirmed",
+     "src": "grammar-notes §74 (Zafar, 11 Dec 2026, the later answers: 'go with mori kari'; the recording at 24:22 said kari mori)"
+    },
+    {
+     "only": {
+      "$mods": [
+       "a.sweet,a.black",
+       "a.sweet,ph-kari",
+       "a.sweet,ph-black"
+      ]
+     },
+     "slots": [
+      {
+       "arg": "n",
+       "cell": "{gender}"
+      },
+      {
+       "arg": "with",
+       "via": "WithFood"
+      },
+      {
+       "lex": "a.black",
+       "cell": "{gender}.{number}.{case}"
+      },
+      {
+       "lex": "a.sweet",
+       "cell": "{gender}.{number}.{case}"
+      },
+      {
+       "arg": "kind",
+       "cell": "{number}.{case}"
+      },
+      {
+       "arg": "without",
+       "via": "WithoutFood"
+      }
+     ],
+     "status": "confirmed",
+     "src": "grammar-notes §73 (Mum with Zafar, 11 Dec 2026, the chai voice note, 18:10 (K21: hakri kari mithi chai), 18:59 (K23: Muke kari mithi chai khapeti))"
+    }
+   ]
   },
   "Of": {
    "feats": {
@@ -122,6 +202,10 @@
      "arg": "x"
     },
     {
+     "arg": "and",
+     "via": "AndThing"
+    },
+    {
      "lex": "post.mixed-in"
     },
     {
@@ -130,11 +214,12 @@
     }
    ],
    "status": "confirmed",
-   "src": "grammar-notes §6 (dudh waari chai: said of chai only)",
+   "src": "grammar-notes §6 (dudh waari chai: said of chai only); §73 (11 Dec: K12, K13, K15 elchi waari chai, dudh waari chai; K19 17:14, two things joined by ne before waari), §74 (Zafar, written: waari throughout, for any thing)",
    "exceptions": [
     {
      "only": {
-      "x.number": [
+      "x.counted": [
+       "sg",
        "pl"
       ]
      },
@@ -142,10 +227,28 @@
      "ask": [
       "L9"
      ],
-     "english": "{head} with {x}",
+     "english": "{head} with {x} {and}",
      "what": "a counted thing in chai (not '{x} waari chai')",
-     "src": "grammar-notes §6 (two sugars is not ba khun waari chai: Muke chai me ba khun khapeti)"
+     "src": "grammar-notes §6 (two sugars is not ba khun waari chai: Muke chai me ba khun khapeti); a thing with any number, one included"
+    },
+    {
+     "only": {
+      "and.counted": [
+       "sg",
+       "pl"
+      ]
+     },
+     "status": "unknown",
+     "ask": [
+      "L9"
+     ],
+     "english": "{head} with {x} {and}",
+     "what": "a counted thing in chai (not '{x} waari chai')",
+     "src": "grammar-notes §6 (two sugars is not ba khun waari chai: Muke chai me ba khun khapeti); a thing with any number, one included"
     }
+   ],
+   "notes": [
+    "Two things join with ne before waari (elchi ne dudh waari chai): the second is the argument and. There is no third: more than two things before chai were not said (§74). A counted thing is never waari (§6), first or second: it is listed on its own (Hakri khun) or said with put (…, pan ba khun wijij)."
    ]
   },
   "Without": {
@@ -180,7 +283,18 @@
     }
    ],
    "status": "draft",
-   "src": "grammar-notes §10 (dudh wagar ji chai); whether ji agrees with the dish is open (dungri wagar ji daar, daar's gender unknown: L36)"
+   "src": "grammar-notes §10 (dudh wagar ji chai); whether ji agrees with the dish is open (dungri wagar ji daar, daar's gender unknown: L36)",
+   "exceptions": [
+    {
+     "only": {
+      "head.lex": [
+       "n.tea"
+      ]
+     },
+     "status": "confirmed",
+     "src": "grammar-notes §10 (dudh wagar ji chai, khun wagar ji chai); §73 (11 Dec: K16 13:44, K17 16:13); §74 (Zafar, written: [x] wagar ji is a form for any thing; khun wagar ji chai exists)"
+    }
+   ]
   },
   "WithFood": {
    "slots": [
@@ -568,7 +682,36 @@
    "status": "confirmed",
    "src": "grammar-notes §11 (muke khun nati khape; informally khun nati khape), §24 B1 (muke nato khape: nato he, nati she)",
    "notes": [
-    "A bare na is rude when turning something down (§11, rule G7): the polite no is the phrase na, muke na khape. Very informally just khun na (NoItem)."
+    "A bare na is rude when turning something down (§11, rule G7): the polite no is the phrase na, muke na khape. Very informally just khun na (NoItem).",
+    "Two spoken ways, both kept as said (§74): the agreeing nato / nati (the default) and the plain na (neg: \"plain\": Muke dudh na khape, with muke only). The word moment's no is the plain one, Muke chai na khape, against Muke chai khapeti (Zafar, 11 Dec, §74); its snap words are khapeti and na khape (phrase.dont-want)."
+   ],
+   "exceptions": [
+    {
+     "only": {
+      "$neg": [
+       "plain"
+      ]
+     },
+     "slots": [
+      {
+       "lex": "pron.p1",
+       "cell": "dat"
+      },
+      {
+       "arg": "thing"
+      },
+      {
+       "lex": "neg.not",
+       "cell": "-"
+      },
+      {
+       "lex": "v.want",
+       "cell": "informal"
+      }
+     ],
+     "status": "confirmed",
+     "src": "grammar-notes §73 K3 (Zafar, 11 Dec 1:16: Muke dudh na khape); §74 (Zafar, 11 Dec, written: na khape for every thing; the word moment: Muke chai na khape); §24 B1 (muke na khape)"
+    }
    ]
   },
   "Where": {
@@ -640,6 +783,9 @@
    "variants": {
     "informal": [
      {
+      "arg": "where"
+     },
+     {
       "arg": "obj"
      },
      {
@@ -648,6 +794,9 @@
      }
     ],
     "polite": [
+     {
+      "arg": "where"
+     },
      {
       "arg": "obj"
      },
@@ -660,9 +809,97 @@
    "defaultVariant": "informal",
    "mark": "!",
    "status": "confirmed",
-   "src": "grammar-notes §38 (the bare commands to a child: atto gund, samosa waar, samosa tar, chulo bar, paani bhari chad), §12; to an elder §21 (hida acho), §27 B48 (Jaldi karo!)",
+   "src": "grammar-notes §38 (the bare commands to a child: atto gund, samosa waar, samosa tar, chulo bar, paani bhari chad), §12; to an elder §21 (hida acho), §27 B48 (Jaldi karo!); §73 (11 Dec: Dhyan rakhij; inji chai me dudh wijij; Ba chai banai), §65 (munji chai me ba khun wijij)",
+   "exceptions": [
+    {
+     "only": {
+      "verb.lex": [
+       "v.put-in"
+      ]
+     },
+     "variants": {
+      "informal": [
+       {
+        "arg": "where"
+       },
+       {
+        "arg": "obj",
+        "list": {
+         "between": [
+          {
+           "punct": ","
+          },
+          {
+           "arg": "each"
+          }
+         ],
+         "last": [
+          {
+           "punct": ","
+          },
+          {
+           "lex": "conj.and"
+          }
+         ],
+         "said": [
+          3
+         ],
+         "ask": [
+          "G-JOIN-45"
+         ]
+        }
+       },
+       {
+        "arg": "verb",
+        "cell": "imp.informal"
+       }
+      ],
+      "polite": [
+       {
+        "arg": "where"
+       },
+       {
+        "arg": "obj",
+        "list": {
+         "between": [
+          {
+           "punct": ","
+          },
+          {
+           "arg": "each"
+          }
+         ],
+         "last": [
+          {
+           "punct": ","
+          },
+          {
+           "lex": "conj.and"
+          }
+         ],
+         "said": [
+          3
+         ],
+         "ask": [
+          "G-JOIN-45"
+         ]
+        }
+       },
+       {
+        "arg": "verb",
+        "cell": "imp.polite"
+       }
+      ]
+     },
+     "status": "confirmed",
+     "src": "grammar-notes §73 (Zafar, 11 Dec, written: Inme dudh, khun, ne elchi wijij; K30 24:22: inji chai me dudh wijij), §65 (munji chai me ba khun wijij); §77 (Zafar, 12 Dec, written: Inme khun, mudh, ne elchi wijij; and, for emphasis, Inme khun, ne mudh, ne elchi wijij)"
+    }
+   ],
    "notes": [
-    "A command to an elder asks for the verb's imp.polite form: only ach / acho and kar / karo are known so far (the others are a form gap asking C142-C151)."
+    "A command to an elder asks for the verb's imp.polite form: only ach / acho and kar / karo are known so far (the others are a form gap asking C142-C151).",
+    "In an order (11 Dec, §73) the 'please' forms wijij and rakhij are in the same cell: Dhyan rakhij (TakeCare); Dudh wijij. Where to put it comes first (where: munji chai me, inji chai me, inme), then the thing or things, then the verb.",
+    "A list of things is the put-in command's only: a comma between and ', ne' before the last (Zafar, 11 Dec, written: Inme dudh, khun, ne elchi wijij; 12 Dec: Inme khun, mudh, ne elchi wijij). For emphasis, 'same as English', ne is said again before every thing after the first: Inme khun, ne mudh, ne elchi wijij (Zafar, 12 Dec, §77): the meaning says so with each: \"conj.and\". Other commands do not read each.",
+    "Both ways were written with three things only (the list's said: [3]). Two and four are built by the same join, their words flagged draft, with a length gap that asks G-JOIN-45 (§75, For Mum next time 3) and does not block the line."
    ]
   },
   "DoIt": {
@@ -703,6 +940,9 @@
    "variants": {
     "informal": [
      {
+      "arg": "where"
+     },
+     {
       "arg": "obj"
      },
      {
@@ -714,6 +954,9 @@
      }
     ],
     "polite": [
+     {
+      "arg": "where"
+     },
      {
       "arg": "obj"
      },
@@ -729,7 +972,10 @@
    "defaultVariant": "informal",
    "mark": "!",
    "status": "confirmed",
-   "src": "grammar-notes §12 (khun na wij, khun na wapur, watu na kar: with a thing, na sits between the thing and the verb)"
+   "src": "grammar-notes §12 (khun na wij, khun na wapur, watu na kar: with a thing, na sits between the thing and the verb); §73 (11 Dec: Dudh na wijij, K4, K7; munji chai me dudh na wijij, K30)",
+   "notes": [
+    "In an order the 'please' form (11 Dec, §73): Dudh na wijij; with where to put it first: munji chai me khun na wijij (where: In my chai). Two don'ts are two of these, the second after ne (Joined), in the order of the special words (§74)."
+   ]
   },
   "DontVerb": {
    "variants": {
@@ -755,7 +1001,10 @@
    "defaultVariant": "informal",
    "mark": "!",
    "status": "confirmed",
-   "src": "grammar-notes §12 (ad na, hal na, bol na, bhaj na: with no thing, na follows the verb; na first is the sharp warning, see DontNow)"
+   "src": "grammar-notes §12 (ad na, hal na, bol na, bhaj na: with no thing, na follows the verb; na first is the sharp warning, see DontNow); §74 (Zafar, 11 Dec, written: Bhulij na, don't forget)",
+   "notes": [
+    "Bhulij na, don't forget, is a phrase Zafar gave (11 Dec, §74). No game line says it: the repeat of half or full was dropped, and as the lead-in of chai's orders it was ruled and reversed on 12 Dec (§76); the lead-in is Dhyan rakhij (TakeCare)."
+   ]
   },
   "DontNow": {
    "slots": [
@@ -1164,7 +1413,7 @@
    ],
    "mark": ".",
    "status": "confirmed",
-   "src": "Zafar 15 Nov, decision 42 (1); grammar-notes §6 (ne before each item of a list), §7 (pela X, ne poi Y: one sentence with a comma)"
+   "src": "Zafar 15 Nov, decision 42 (1); grammar-notes §6 (ne before each item of a list), §7 (pela X, ne poi Y: one sentence with a comma); §73 (11 Dec: Hakri khun. Dhyan rakhij, dudh na wijij. Hakri khun, ne dhyan rakhij, dudh na wijij.)"
   },
   "FirstThen": {
    "slots": [
@@ -1351,6 +1600,159 @@
    "notes": [
     "Draft, one thing only: §72 gives one sentence. Two things wait on Zafar's tick of K14 (Muke dudh ne khun khani achi de, pantry-kutchi-to-confirm.md); three or more on L29.",
     "The asking form (will you bring …? khanyetchi dinde, K4, K34) is not in this rule: told, not asked."
+   ]
+  },
+  "Joined": {
+   "slots": [
+    {
+     "lex": "conj.and"
+    },
+    {
+     "arg": "x"
+    }
+   ],
+   "only": {
+    "$by": [
+     "and",
+     "but",
+     "so"
+    ]
+   },
+   "onlyAsk": [
+    "new (the joiner is always named: and, but or so)"
+   ],
+   "status": "confirmed",
+   "src": "grammar-notes §73 (11 Dec: K9 9:33 and K11 8:54, … ne khun na wijij; K23 18:59, Hakri khun, ne dhyan rakhij; Zafar, written: … khapeti, ne khun na wijij); §6 (ne)",
+   "notes": [
+    "A second part of a sentence, after a comma (a part of Clauses): ne before a second don't or put, and before 'take care' after a listed thing (K23); pan before a don't (K12), a put with its counted thing (pan ba khun wijij: Zafar, 11 Dec, §74), a with (K17) or the special word's chai (K14); to before 'take care' in the 'but …, so take care' order (K14) and the two-person order (K30). Which joiner goes where is the caller's (§74: each form keeps the one it was said with).",
+    "The caller's rules for now, with chai's lines map as their future home (the lead, 12 Dec): which joiner each form takes, and at most two things before chai. The engine's own, from data: mori before kari (Item), and no counted thing before waari (MixedIn, WithInIt)."
+   ],
+   "exceptions": [
+    {
+     "only": {
+      "$by": [
+       "but"
+      ]
+     },
+     "slots": [
+      {
+       "lex": "conj.but"
+      },
+      {
+       "arg": "x"
+      }
+     ],
+     "status": "confirmed",
+     "src": "grammar-notes §73 (11 Dec: K12 10:55, … pan khun na wijij; K17 16:13, … pan khun waari; K14 12:10, … pan mori chai); §74 (Zafar, 11 Dec, the later answers: pan ba khun wijij, but put two sugars, for anything counted)"
+    },
+    {
+     "only": {
+      "$by": [
+       "so"
+      ]
+     },
+     "slots": [
+      {
+       "lex": "conj.so"
+      },
+      {
+       "arg": "x"
+      }
+     ],
+     "status": "confirmed",
+     "src": "grammar-notes §73 (11 Dec: K14 12:10 and K30 24:22, … to dhyan rakhij); §74 (Zafar, written: the three joiners)"
+    }
+   ]
+  },
+  "WithInIt": {
+   "slots": [
+    {
+     "arg": "x"
+    },
+    {
+     "lex": "post.mixed-in"
+    }
+   ],
+   "status": "confirmed",
+   "src": "grammar-notes §73 (11 Dec: K17 16:13, 16:37: Muke dudh wagar ji chai khapeti, pan khun waari)",
+   "notes": [
+    "MixedIn with the chai not named again. Said of chai only.",
+    "Kept as Mum said it (K17). A counted thing after 'but' is said with its number and 'put' instead: …, pan ba khun wijij (Zafar, 11 Dec, §74), which is Joined by 'but' around a Command; sugar is always counted in the game, so its game form is that one."
+   ],
+   "exceptions": [
+    {
+     "only": {
+      "x.counted": [
+       "sg",
+       "pl"
+      ]
+     },
+     "status": "unknown",
+     "ask": [
+      "L9"
+     ],
+     "english": "with {x}",
+     "what": "a counted thing in chai (not '{x} waari')",
+     "src": "grammar-notes §6 (two sugars is not ba khun waari chai); a thing with any number, one included"
+    }
+   ]
+  },
+  "AndThing": {
+   "slots": [
+    {
+     "lex": "conj.and"
+    },
+    {
+     "arg": "x",
+     "case": "{case}"
+    }
+   ],
+   "status": "confirmed",
+   "src": "grammar-notes §73 (11 Dec: K19 17:14, two things joined by ne before waari), §6 (ne)",
+   "notes": [
+    "MixedIn's second thing: elchi ne dudh waari chai."
+   ]
+  },
+  "AmountOf": {
+   "feats": {
+    "gender": "{of.gender|unit.gender}",
+    "number": "{of.number|sg}",
+    "person": "p3",
+    "lex": "{of.lex|unit.lex}",
+    "agreeNumber": "{of.agreeNumber}"
+   },
+   "slots": [
+    {
+     "arg": "amount",
+     "cell": "{unit.gender}.sg.dir"
+    },
+    {
+     "arg": "unit",
+     "cell": "sg.dir"
+    },
+    {
+     "arg": "of",
+     "case": "{case}",
+     "required": true
+    }
+   ],
+   "only": {
+    "unit.lex": [
+     "n.cup"
+    ],
+    "amount.lex": [
+     "a.adh",
+     "a.whole"
+    ]
+   },
+   "onlyAsk": [
+    "new (half or a whole of something other than a cup: not said)"
+   ],
+   "status": "confirmed",
+   "src": "grammar-notes §73 (11 Dec: K1, K2 0:38: Muke adh cup chai khapeti, Muke aako cup chai khapeti; Zafar, written: Muke adh cup kari chai khapeti), §74 (half or full cup always first); §24 B4-B5 (adh, aako cup)",
+   "notes": [
+    "The want agrees with the chai, not the cup (khapeti): the phrase takes its gender from what it is an amount of. The amount alone (adh cup, aako cup: §24 B4-B5) is the cup with its describing word (Item).",
+    "At most two things before chai (an amount, a thing with waari, a special word): the caller's rule (§74), not checked here; its future home is chai's lines map."
    ]
   },
   "GaveTo": {

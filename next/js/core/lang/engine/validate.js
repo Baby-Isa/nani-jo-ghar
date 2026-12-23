@@ -8,8 +8,9 @@
  * Errors: an entry with no source; a word with no Kutchi that is not flagged to-record; a to-record word that
  * carries a Kutchi form (a guess: G1); unknown part of speech, status, paradigm or feature value; a reserved
  * (hyp) feature value in use; a form key naming a value no feature has; a confirmed or draft cell with nothing
- * to make or no source; a rule naming a word, argument or meaning that doesn't exist; an unknown rule with no
- * question to settle it; a clip row whose recording doesn't exist or doesn't say the form it is indexed for.
+ * to make or no source; a rule naming a word, argument or meaning that doesn't exist (in its slots, and in the slots
+ * that join a list); a list's `said` that is not a list of lengths, or has no question for the other lengths; an unknown
+ * rule with no question to settle it; a clip row whose recording doesn't exist or doesn't say the form it is indexed for.
  */
 import { createLinearizer } from "./linearize.js";
 import { norm } from "../../voice-clips.js";
@@ -204,9 +205,16 @@ export function validate(data, { audio = null } = {}) {
       if (x.status === "unknown" && !(x.ask && x.ask.length)) err(w, "an unknown exception must name the questions that settle it (ask)");
       for (const k of Object.keys(x.only || {})) checkRefs(w, `{${k}}`);
     }
-    const allSlots = (r.variants ? Object.values(r.variants).flat() : r.slots || []).concat(...(r.exceptions || []).map((x) => (x.variants ? Object.values(x.variants).flat() : x.slots || [])));
-    if (!allSlots.length) err(where, "no slots");
+    const ownSlots = (r.variants ? Object.values(r.variants).flat() : r.slots || []).concat(...(r.exceptions || []).map((x) => (x.variants ? Object.values(x.variants).flat() : x.slots || [])));
+    if (!ownSlots.length) err(where, "no slots");
+    // the slots that join a list (list.between, list.last) are slots like any other
+    const allSlots = ownSlots.concat(ownSlots.flatMap((s) => (s.list ? [].concat(s.list.between || [], s.list.last || []) : [])));
     for (const s of allSlots) {
+      if (s.list && s.list.said != null) {
+        // the lengths the family said: any other length is built as a draft that asks, so the question must be named
+        if (!(Array.isArray(s.list.said) && s.list.said.length && s.list.said.every((n) => Number.isInteger(n) && n >= 2))) err(where, "list.said is the list's lengths the family said: whole numbers from 2");
+        else if (!(s.list.ask && s.list.ask.length)) err(where, "a list said only at some lengths must name the question that settles the others (list.ask)");
+      }
       if (s.punct) {
         if (!(params.punctuation || []).includes(s.punct)) err(where, `punctuation "${s.punct}" is not in params.punctuation`);
         continue;

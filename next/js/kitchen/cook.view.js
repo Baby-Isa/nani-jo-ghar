@@ -14,7 +14,7 @@ import { cookLights } from "./cook.lights.js";
 import { rowMayHold, hiddenWord, TAKE_BACK } from "./cook.rules.js";
 import { createCountPills } from "./count-pills.js";
 import { reviewView } from "./review.view.js";
-import { lineOf } from "../shared/lines.rules.js";
+import { lineOf, takeOf } from "../shared/lines.rules.js";
 
 export function cookView({ stage, say, kit, kitchen, settings, lines, steps, game, people, ui, send, peek, ctxOf, picOf, roundLife }) {
   const G = game.rules;
@@ -48,10 +48,13 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
     return G.look(x.emptied ? G.reset() : x.dish, { fire: f.fire, heat: f.heat, lo: k.lo, hi: k.hi, boilAt: bubbleAt(k), rate: k.rate }, ctxOf(s, v));
   };
 
-  /** A slot's line from the game's lines map, for a thing (where it is about one), as the language engine says it. */
-  const slotLine = (slot, item) => {
+  /**
+   * A slot's line from the game's lines map, for a thing (where it is about one), as the language engine says it; where the
+   * family has recorded it more than once, in the n-th of its takes (the first unless asked).
+   */
+  const slotLine = (slot, item, n = 0) => {
     const line = lineOf(lines, slot, { item, word: settings.words });
-    return line ? say.line(line.meaning) : null;
+    return line ? say.line(line.meaning, { take: takeOf(line, n) }) : null;
   };
   /** A thing's word alone, its "word" slot's line (none where the slot is empty). */
   const wordLine = (item) => {
@@ -141,7 +144,7 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
       life.wait(C.pointMs).then(() => D.shelf.glow(e.item, false));
     },
     lit(e) {
-      D.hob.fire(e.vessel, "high");
+      D.hob.fire(e.vessel, true);
       ui.sounds.play("knob", { under: true });
       life.wait(C.flameAfterMs).then(() => ui.sounds.play("flame", { under: true }));
     },
@@ -158,8 +161,9 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
     green() {
       ui.sounds.play("green");
     },
-    "turned-down"(e, s) {
-      D.hob.fire(e.vessel, "low");
+    // the stove turned off in the green: its flames go out (the hob is only on or off: Zafar, 12 Dec)
+    "turned-off"(e, s) {
+      D.hob.fire(e.vessel, false);
       // the boil settles to calm tea, so the tea poured is the tea the child sees, seen going from boiling through half to calm
       // (Zafar, 21 Nov: "from boiling to semi-boiling to calm ... slow enough that you can see the transition", never in the way
       // of a tap): the pan, its ring and the boil's sound together over the kitchen's calmMs; the steam's last wisps drift away on their own.
@@ -170,12 +174,20 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
       D.serving.undim();
       ui.sounds.play("knob");
     },
+    // her call to turn the stove off, once more as the green runs out, in Mum's second take; never over another line
+    "call-again"() {
+      const line = slotLine("turn-off", null, 1);
+      if (line) say.speak(line, { ifIdle: true });
+    },
     over(e, s) {
-      D.hob.fire(e.vessel, "off");
+      D.hob.fire(e.vessel, false);
       D.hob.ring(e.vessel, null);
       D.hob.steam(e.vessel, false);
       D.hob.puffs(e.vessel);
       ui.sounds.play("puff");
+      // Nani's sound for it, after any line being said: a different take each time, and not the same first one every round
+      const oho = slotLine("boil-over", null, ui.round.seed + e.nth);
+      if (oho) say.speak(oho);
       D.vessels[e.vessel].pan.show(lookOf(s, e.vessel));
       afterLoss(s, e.vessel);
     },
@@ -230,7 +242,6 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
           box: D.vessels[v].box,
           pan: D.vessels[v].pan,
           serving: D.serving,
-          hob: D.hob,
           frames: e.frames,
           parts: e.parts,
           set: e.look,
@@ -238,22 +249,18 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
           shape: settings.motion.carry,
           glassFrame: (n) => G.glassFrame(A, e.look, n),
           restRef: G.glass(dish, A, settings.serving.rest) || settings.serving.art.empty,
-          left: !e.last,
           onPouring: (on) => ui.sounds.loop(settings.sounds.pouring, on),
           onBack: () => (D.vessels[v].pan.show(lookOf(peek() || s, v)), D.hob.chosen((peek() || s).chosen)),
         }))
       );
     },
-    closed(e, s) {
+    closed(e) {
       const v = e.vessel;
-      // (a pan poured to its last is spent: its fire goes off)
-      const full = s.vessels[v].fire.fire === "spent";
       // (a task of the scene's lifetime, as the pour is: a scene ended before its turn comes, the round left mid-pour,
       // asks nothing of a lifetime that is over)
       chain = chain.then(() =>
         life.go(function* () {
           ui.cards.served(v);
-          if (full) D.hob.fire(v, "off");
           // (the drop is the spot's and falls to its end; its sounds and twinkle follow it only while this scene stands)
           const dropped = D.serving.drop(v);
           life.go(function* () {
@@ -295,10 +302,9 @@ export function cookView({ stage, say, kit, kitchen, settings, lines, steps, gam
       // every line Nani can say in this scene, its clips decoded now rather than as each step opens
       for (const slot of steps) if (slot !== "use") lineFor({ line: slot });
       row.flat().forEach((item) => lineFor({ line: "use", item }));
-      for (const slot of ["not-yet", "no"]) {
-        const line = lineOf(lines, slot);
-        if (line) say.warm(line.meaning);
-      }
+      for (const slot of ["not-yet", "no"]) slotLine(slot);
+      // (her boil-over sound in each of its takes, and her call's second take: whichever is said is ready)
+      for (const slot of ["boil-over", "turn-off"]) (lineOf(lines, slot) || { takes: [] }).takes.forEach((t, n) => slotLine(slot, null, n));
       stage.clear("worktop");
       stage.show("worktop");
       const view = { s: stage.scaleOf("worktop"), top: stage.topOf("worktop"), left: 0, right: stage.sheet.w };

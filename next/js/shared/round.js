@@ -8,7 +8,9 @@
  *   pictureHidden(kit, round, word) -> whether a word's card blurs its picture this round
  *   wordStage({ earned, tried }, wordId) -> "new" | "learning" | "known"     (a round carries both: the order's rules read it)
  *   newRound({ game, settings, people, level, seed, player, ladder, met, today, best, earned, tried, card, lines }) -> round      today: the day, as text (a greeting is due on the day's first meeting)
- *       settings.order: who orders and what each can ask for, by level (the game's settings file)
+ *       settings.order: who orders and what each can ask for, by level (the game's settings file). An ask is drawn in
+ *       the list's order, and may depend on those drawn before it: its `when` (the lines map's, over { ask, word }: not
+ *       holding, it is not asked: no, none, nothing), and a pick's choice written { is, when } is one only where it holds
  *       people: the family, by id (data/people.json)
  *       ladder: the child's word ladder as the round starts, { wordId: stage }
  *       earned, tried: the words whose shelf pill is earned, and those picked right at least once, { wordId: true }
@@ -19,7 +21,7 @@
  *   round.touches: the kit's ledger of touches (./kit/touches.rules.js), empty as the round starts, filled by the scenes
  */
 
-import { lineOf } from "./lines.rules.js";
+import { lineOf, whenHolds } from "./lines.rules.js";
 
 export function chanceFrom(holder) {
   return function chance() {
@@ -58,17 +60,25 @@ function shuffle(list, chance) {
   return a;
 }
 
-/** One ask for one person, drawn from what the level allows: no person has a usual order (Zafar, 24 Nov). */
-function drawAsk(ask, level, chance) {
+/**
+ * One ask for one person, drawn from what the level allows: no person has a usual order (Zafar, 24 Nov). `facts`: what
+ * this person already asks ({ ask, word }), for an ask or a choice that goes only with some of it (its `when`); an ask
+ * that does not go with it is not asked, and spends none of the round's chance.
+ */
+function drawAsk(ask, level, chance, facts) {
   const rule = atLevel(ask.byLevel, level);
-  if (rule == null) return ask.kind === "yesno" ? false : ask.kind === "count" ? 0 : null;
+  if (rule == null || !whenHolds(ask.when, facts)) return ask.kind === "yesno" ? false : ask.kind === "count" ? 0 : null;
   if (ask.kind === "yesno") return chance() < rule.chance;
   if (ask.kind === "count") {
     const [lo, hi] = rule.range;
     const n = lo + Math.floor(chance() * (hi - lo + 1));
     return rule.none && chance() < rule.none ? 0 : n;
   }
-  if (ask.kind === "pick") return rule.pick[Math.floor(chance() * rule.pick.length)];
+  if (ask.kind === "pick") {
+    const isRule = (x) => x !== null && typeof x === "object";
+    const open = rule.pick.filter((x) => !isRule(x) || whenHolds(x.when, facts)).map((x) => (isRule(x) ? x.is : x));
+    return open.length ? open[Math.floor(chance() * open.length)] : null;
+  }
   throw new Error(`round: unknown kind of ask "${ask.kind}"`);
 }
 
@@ -112,7 +122,7 @@ export function newRound({ game, settings, people, level, seed, player = {}, lad
       const asks = {};
       for (const ask of o.asks) {
         const t = teach[ask.id][seat];
-        asks[ask.id] = t !== undefined ? t : drawAsk(ask, level, chance);
+        asks[ask.id] = t !== undefined ? t : drawAsk(ask, level, chance, { ask: asks, word: settings.words });
       }
       const c = card(asks, { level, words: settings.words });
       // the order's opening is the map's: its form by what this person asks for, and the row it names lands with it

@@ -1151,9 +1151,6 @@
     "fru-08"
    ],
    "ask": {
-    "word": [
-     "new"
-    ],
     "gender": [
      "new"
     ]
@@ -1726,7 +1723,9 @@
     "grammar-notes §10"
    ],
    "notes": [
-    "A fixed expression: chai has its own words for 'no milk' (grammar-notes §10); kari agrees with chai."
+    "A fixed expression: chai has its own words for 'no milk' (grammar-notes §10); kari agrees with chai.",
+    "A card word (Zafar, 11 Dec, §74): the known special word's own row in the order card, English 'black tea', in place of dudh na.",
+    "Contextual to the chai game: a card there, never a dictionary word (Zafar, 12 Dec 2026, written: 'those cards shouldn't be used in the dictionary, they're contextual to the chai game'; grammar-notes §74, §77)."
    ],
    "history": [
     {
@@ -1734,7 +1733,8 @@
      "change": "heard from Mum (A4)",
      "src": "grammar-notes §10"
     }
-   ]
+   ],
+   "cardOf": "chai"
   },
   {
    "id": "n.blanket",
@@ -2280,9 +2280,9 @@
    "lemma": "elchi",
    "gloss": "cardamom",
    "glossPl": "cardamoms",
-   "status": "draft",
+   "status": "confirmed",
    "src": [
-    "data/cook.json words.spi-10: content master",
+    "data/cook.json words.spi-10: Mum 12 Nov 2026 (docs/language/grammar-notes.md §64, 23:29: hakri elchi; §67, 40:53: itli elchi) and 11 Dec 2026 (§73, K12 10:55 and K13 11:30: elchi waari chai); the content master's word before that",
     "data/content.json words.spi-10: sindhi-cognate (class handout / content master; never confirmed by Mum)"
    ],
    "aliases": [
@@ -2711,11 +2711,6 @@
    "aliases": [
     "ph-children"
    ],
-   "ask": {
-    "word": [
-     "new"
-    ]
-   },
    "open": [
     {
      "q": "One child: the form of bucha (not said).",
@@ -2724,7 +2719,7 @@
    ],
    "history": [
     {
-     "date": "2026-10-05",
+     "date": "2026-11-17",
      "change": "was an English placeholder, to record",
      "src": "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: Towate kitla bucha ayn, how many kids do you have?; read by Mum, who sent only corrections: Zafar, 17 Nov)"
     }
@@ -4676,9 +4671,9 @@
    "lemma": "aadu",
    "gloss": "ginger",
    "glossPl": "gingers",
-   "status": "draft",
+   "status": "confirmed",
    "src": [
-    "data/cook.json words.veg-14: content master",
+    "data/cook.json words.veg-14: Mum 12 Nov 2026 (docs/language/grammar-notes.md §64, 22:25: hakro aadu; §67, 40:55: itlo aadu); the content master's word before that",
     "data/content.json words.veg-14: sindhi-cognate (class handout / content master; never confirmed by Mum)"
    ],
    "aliases": [
@@ -5100,17 +5095,12 @@
     "body-head",
     "clinic.pipeline.part.head"
    ],
-   "ask": {
-    "word": [
-     "G42"
-    ]
-   },
    "notes": [
     "A he-word: munjo agrees with it (§54). Zafar wrote mutho; the plural is not said."
    ],
    "history": [
     {
-     "date": "2026-10-05",
+     "date": "2026-11-17",
      "change": "was an English placeholder, to record",
      "src": "grammar-notes §68-§69 (Mum, 17 Nov 2026, by message, 17:37: munjo matho dukheto, my head hurts)"
     }
@@ -5252,26 +5242,42 @@
   {
    "id": "n.honey",
    "pos": "N",
-   "gender": null,
+   "gender": "he",
+   "lemma": "mudh",
    "gloss": "honey",
    "glossPl": "honeys",
-   "status": "to-record",
+   "forms": {
+    "*": "mudh"
+   },
+   "status": "confirmed",
    "src": [
     "data/clinic.json words.med-honey: placeholder",
     "data/clinic.json items.honey: the pharmacy tray's placeholder (English, to record)",
     "data/clinic/lang.json words.cl-honey: English placeholder (to record): a word the clinic's lines use with no Kutchi yet",
-    "data/clinic/heal/taste.json words.cl-honey: no source given"
+    "data/clinic/heal/taste.json words.cl-honey: no source given",
+    "grammar-notes §74 (Zafar, 11 Dec 2026, written: 'hunny (\"mudh\")', beside saffron kesar and lemon limu; mudh waari chai works)",
+    "grammar-notes §77 (Zafar, 12 Dec 2026, written: 'Madh is male.'; asked whether that is honey, mudh: 'yes you understood correctly, \"Mudh\"')"
    ],
    "aliases": [
     "med-honey",
     "clinic.item.honey",
     "cl-honey"
    ],
-   "ask": {
-    "word": [
-     "new"
-    ]
-   }
+   "notes": [
+    "A he-word (Zafar, 12 Dec, §77). Only the gender was given: hakro mudh (one honey) and Muke mudh khapeto (the agreeing want) are the engine's rule from it (§1), said by nobody yet (recording sheet G-NOUN-136)."
+   ],
+   "history": [
+    {
+     "date": "2026-12-11",
+     "change": "was an English placeholder, to record",
+     "src": "grammar-notes §74 (Zafar, 11 Dec 2026, written: 'hunny (\"mudh\")', beside saffron kesar and lemon limu; mudh waari chai works)"
+    },
+    {
+     "date": "2026-12-12",
+     "change": "gender: not said -> he",
+     "src": "grammar-notes §77 (Zafar, 12 Dec 2026, written: 'Madh is male.'; 'yes you understood correctly, \"Mudh\"')"
+    }
+   ]
   },
   {
    "id": "n.hot-water-bottle",
@@ -6378,6 +6384,11 @@
      "date": "2026-09-26",
      "change": "was an English placeholder",
      "src": "data/stations/mishkaki-grill.json words.ph-mixed: Mum 26 Sept (Section B, B18; docs/language/grammar-notes.md §25): mixed, the English word"
+    },
+    {
+     "date": "2026-11-17",
+     "change": "English for more than one: \"mixed\": the grown-ups' English (the bulb, Mum's sheet) has no plural of mixed: 'two skewers of mixed', never 'mixeds'",
+     "src": "SH-52 (the sheet review; in build/lang/hand/loans.mjs since the carry-over from the old repository, 17 Nov 2026)"
     }
    ],
    "loan": "en"
@@ -8648,7 +8659,7 @@
   {
    "id": "n.sugar",
    "pos": "N",
-   "gender": "he",
+   "gender": "she",
    "paradigm": "noun.invariant",
    "lemma": "khun",
    "gloss": "sugar",
@@ -8671,7 +8682,15 @@
     ]
    },
    "notes": [
-    "gender: Mum 12 Nov 2026 (Round 6 sitting, docs/language/grammar-notes.md §64, hakro khun; hakri chamchi khun is the she-word teaspoon, 19:46, 18:49)"
+    "gender: Zafar 11 Dec 2026 (docs/language/grammar-notes.md §74: 'sugar itself is female'; hakri khun, heard six times in the 11 Dec voice note, §73; with khun nati khape, §11, and itli khun, §67). It replaces Mum's hakro khun of 12 Nov (§64, 19:46), which had made it a he-word",
+    "A she-word: hakri khun, muke khun nati khape, itli khun (Zafar, 11 Dec, §74: 'one sugar' is short for one teaspoon of sugar, and 'sugar itself is female')."
+   ],
+   "history": [
+    {
+     "date": "2026-12-11",
+     "change": "gender: he -> she (Mum's hakro khun of 12 Nov, §64, is replaced; her take hakro-khun is kept, detached, to re-record as hakri khun)",
+     "src": "grammar-notes §74 (Zafar, 11 Dec 2026, written: 'sugar itself is female'; hakri khun, heard at 7:41, 18:28, 18:33, 18:49 and 18:59)"
+    }
    ]
   },
   {
@@ -8692,6 +8711,34 @@
      "new"
     ]
    }
+  },
+  {
+   "id": "n.sweet-tea",
+   "pos": "N",
+   "gender": "she",
+   "gloss": "sweet tea",
+   "glossPl": "sweet teas",
+   "parts": [
+    {
+     "lex": "a.sweet",
+     "cell": "she.{cell}"
+    },
+    {
+     "lex": "n.tea",
+     "cell": "{cell}"
+    }
+   ],
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §64 (Mum, 12 Nov 2026, 45:42-46:37: muke mithi chai khapeti)",
+    "grammar-notes §73 (Mum with Zafar, 11 Dec 2026, the chai voice note, 17:59 (K20: Muke hakri mithi chai khapeti), 18:59 (K23: Muke kari mithi chai khapeti), 23:09 (K48: … mithi chai khapeti))"
+   ],
+   "notes": [
+    "A fixed expression, as kari chai and mori chai (§10): mithi agrees with chai. The words are Mum's.",
+    "A card in chai, with kari chai and mori chai (Zafar, 12 Dec, written: 'Mithi chai can be card used in the game along with Kari and mori'; the lead had proposed it on 11 Dec, when Zafar named only those two as item cards: §74). Its English, 'sweet tea', is the lead's, not his.",
+    "Contextual to the chai game: a card there, never a dictionary word (Zafar, 12 Dec 2026, written: 'those cards shouldn't be used in the dictionary, they're contextual to the chai game'; grammar-notes §74, §77)."
+   ],
+   "cardOf": "chai"
   },
   {
    "id": "n.sweets",
@@ -10020,8 +10067,8 @@
    "id": "n.unsweetened-tea",
    "pos": "N",
    "gender": "she",
-   "gloss": "unsweetened tea",
-   "glossPl": "unsweetened teas",
+   "gloss": "sugarless tea",
+   "glossPl": "sugarless teas",
    "parts": [
     {
      "lex": "a.unsweetened",
@@ -10035,7 +10082,24 @@
    "status": "confirmed",
    "src": [
     "grammar-notes §10"
-   ]
+   ],
+   "notes": [
+    "A card word (Zafar, 11 Dec, §74): the known special word's own row in the order card, English 'sugarless tea', in place of khun na.",
+    "Contextual to the chai game: a card there, never a dictionary word (Zafar, 12 Dec 2026, written: 'those cards shouldn't be used in the dictionary, they're contextual to the chai game'; grammar-notes §74, §77)."
+   ],
+   "history": [
+    {
+     "date": "2026-12-11",
+     "change": "English: \"unsweetened tea\" -> \"sugarless tea\": the card's English, his word",
+     "src": "grammar-notes §74 (Zafar, 11 Dec 2026, the later answers: 'if you translate the English, it will say … sugarless tea')"
+    },
+    {
+     "date": "2026-12-11",
+     "change": "English for more than one: \"sugarless teas\": the card's English, his word",
+     "src": "grammar-notes §74 (Zafar, 11 Dec 2026, the later answers: 'if you translate the English, it will say … sugarless tea')"
+    }
+   ],
+   "cardOf": "chai"
   },
   {
    "id": "n.vegetable",
@@ -10795,7 +10859,7 @@
    "lemma": "adh",
    "say": "udd",
    "gloss": "half (of an amount: adh cup)",
-   "status": "draft",
+   "status": "confirmed",
    "src": [
     "grammar-notes §24 B4",
     "data/cook.json words.ph-half: Zafar 25 Sept, phonetic; confirmed by Mum 26 Sept (A8 and Section B recording, docs/language/grammar-notes.md §24, B4): adh for amounts (half a cup). A half portion is ardo / ardi (agrees with gender), not used in Cook yet",
@@ -10809,10 +10873,11 @@
    "notes": [
     "adh for amounts (half a cup of milk); ardo / ardi for a half portion."
    ],
-   "open": [
+   "history": [
     {
-     "q": "Sources disagree on the status: \"draft\" (data/clinic/heal/hic.json) vs \"confirmed\" (hand: grammar-notes prose; data/cook.json). Using \"draft\" for now.",
-     "src": "step 4b importers (clash list)"
+     "date": "2026-12-11",
+     "change": "status: adh for an amount is Mum's (26 Sept) and is said first in the 11 Dec note (Muke adh cup chai khapeti); the clinic's hiccup file gives its copy no source",
+     "src": "grammar-notes §73 (K1, Zafar 0:38; Zafar, 11 Dec, written: Muke adh cup kari chai khapeti), §24 B4"
     }
    ]
   },
@@ -11095,11 +11160,6 @@
     "ph-green",
     "ph-col-green"
    ],
-   "ask": {
-    "word": [
-     "E61"
-    ]
-   },
    "history": [
     {
      "date": "2026-10-05",
@@ -11165,14 +11225,9 @@
    "aliases": [
     "clinic.pipeline.feeling.happy"
    ],
-   "ask": {
-    "word": [
-     "new"
-    ]
-   },
    "history": [
     {
-     "date": "2026-10-05",
+     "date": "2026-11-17",
      "change": "was an English placeholder, to record",
      "src": "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: au Raji aiya, I'm happy; read by Mum, who sent only corrections: Zafar, 17 Nov)"
     }
@@ -11224,14 +11279,9 @@
    "aliases": [
     "ph-hungry"
    ],
-   "ask": {
-    "word": [
-     "new"
-    ]
-   },
    "history": [
     {
-     "date": "2026-10-05",
+     "date": "2026-11-17",
      "change": "was an English placeholder, to record",
      "src": "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: Au bukhi aiya, I'm (very) hungry; read by Mum, who sent only corrections: Zafar, 17 Nov)"
     }
@@ -11712,7 +11762,8 @@
     "grammar-notes §64-§67, 12 Nov 40:45-41:06 (e chai itli khun wij; e chai itlo dudh wij)"
    ],
    "notes": [
-    "With khun Mum says itli though khun is a he-word (hakro khun, 19:46): perhaps the spoons (chamchi) she means. For Zafar's ear."
+    "With khun Mum says itli: khun is a she-word (Zafar, 11 Dec 2026, grammar-notes §74: hakri khun; the hakro khun heard on 12 Nov at 19:46 is superseded), so itli khun agrees.",
+    "Mum's itli khun (12 Nov, 40:45) agrees: khun is a she-word (Zafar, 11 Dec, §74), not a he-word as §64 had it."
    ]
   },
   {
@@ -11807,7 +11858,8 @@
     "ph-mori"
    ],
    "notes": [
-    "use: Only in mori chai (the Chai tray, Zafar 29 Sept): a cup ordered by its name, its card's rows say what that means (khun na)"
+    "use: Only in mori chai (the Chai tray, Zafar 29 Sept): a cup ordered by its name, its card's rows say what that means (khun na)",
+    "Side by side with kari, mori comes first: mori kari chai (Zafar, 11 Dec, §74: 'go with mori kari'; Mum's recording at 24:22 said kari mori). The order is the engine's (Item), whichever way round a caller lists the two."
    ],
    "open": [
     {
@@ -12527,6 +12579,35 @@
    ]
   },
   {
+   "id": "v.forget",
+   "pos": "V",
+   "lemma": "bhulij",
+   "gloss": "forget",
+   "forms": {
+    "imp.polite": {
+     "t": "bhulij",
+     "status": "confirmed",
+     "src": "grammar-notes §74 (Zafar, 11 Dec 2026, written: bhulij na)"
+    },
+    "imp.informal": {
+     "status": "unknown",
+     "ask": [
+      "new"
+     ],
+     "src": "grammar-notes §75 (only bhulij, the 'please' form, was written; the bare word was not said)"
+    }
+   },
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §74 (Zafar, 11 Dec 2026, written: 'bhulij na, kali adh cup' / 'bhulij na, akho cup': don't forget, only half a cup; don't forget, whole cup)",
+    "grammar-notes §76 (Zafar, 12 Dec 2026: Bhulij na before every put ruled, then reversed the same day)"
+   ],
+   "notes": [
+    "Known only in bhulij na (don't forget), the 'please' form like wijij and rakhij; the bare command to a child was not said.",
+    "A phrase Zafar gave, said by no game line and not on the recording sheet to record: the repeat of half or full (Bhulij na, kali adh cup; Bhulij na, aako cup) was dropped (11 Dec, the later answers, §74), and as the lead-in before a put it was ruled and reversed on 12 Dec (§76: 'take care is more of a present tense word … don't forget is future tense'). The lead-in is Dhyan rakhij."
+   ]
+  },
+  {
    "id": "v.fry",
    "pos": "V",
    "lemma": "tar",
@@ -13038,11 +13119,9 @@
      "src": "grammar-notes §38 I18 (⚠)"
     },
     "imp.polite": {
-     "status": "unknown",
-     "ask": [
-      "C142-C151"
-     ],
-     "src": "grammar-notes §38 (only the bare commands to a child were said); the elder's form is asked in Round 5 C142-C151"
+     "t": "rakhij",
+     "status": "confirmed",
+     "src": "grammar-notes §73 (Mum with Zafar, 11 Dec 2026, the chai voice note, 7:41, 9:33, 11:30, 18:59, 24:22: Dhyan rakhij, take care); grammar-notes §74 (Zafar, 11 Dec 2026, written: Dhyan rakhij)"
     }
    },
    "status": "confirmed",
@@ -13053,7 +13132,9 @@
     "lexicon.md §6.1 (I1-I35 3:57)"
    ],
    "notes": [
-    "table mathe rakhi chad (put it on the table)"
+    "table mathe rakhi chad (put it on the table)",
+    "rakhij is the 'please' form, as wijij (§65): Dhyan rakhij, take care, said to the one making the chai (11 Dec, §73); Dhyan rakh! is the bare one to a child (§27 B49). Whether it is also the command to an elder is still asked (C142-C151).",
+    "Dhyan rakhij is the lead-in before every put and don't put of chai's orders (11 Dec); Bhulij na in its place was ruled and reversed on 12 Dec (§76)."
    ],
    "history": [
     {
@@ -13091,7 +13172,8 @@
    ],
    "notes": [
     "wijij is the 'please put' form (kept in the polite cell: whether it is also the command to an elder is still asked, C142-C151) a customer says to the cook (Mum, 12 Nov §65); wij alone is the short answer ('do I put it in?' 'wij', 41:31).",
-    "wij already in §9; chad = \"leave it / finish it\" helper"
+    "wij already in §9; chad = \"leave it / finish it\" helper",
+    "In an order (11 Dec, §73): Dudh na wijij, don't put milk; Dudh wijij, put milk; munji chai me, inji chai me or inme (in it) comes first."
    ]
   },
   {
@@ -13542,19 +13624,49 @@
   {
    "id": "v.turn-off",
    "pos": "V",
+   "lemma": "wisai",
    "gloss": "turn off",
-   "status": "to-record",
+   "forms": {
+    "conj": {
+     "t": "wisai",
+     "status": "confirmed",
+     "src": "grammar-notes §77 (Mum with Zafar, 12 Dec 2026, the voice note on chai's last decisions, 2:53, 2:57, 3:03: before chad); spelling: grammar-notes §77 (Zafar, 12 Dec 2026, written: 'chulo wisai chad')"
+    },
+    "imp.informal": {
+     "status": "unknown",
+     "ask": [
+      "G-CMD-18"
+     ],
+     "src": "grammar-notes §78 (heard only before chad; the bare command was not said)"
+    },
+    "imp.polite": {
+     "status": "unknown",
+     "ask": [
+      "C142-C151"
+     ],
+     "src": "grammar-notes §38 (only the bare commands to a child were said); the elder's form is asked in Round 5 C142-C151"
+    }
+   },
+   "status": "confirmed",
    "src": [
-    "data/home-proto.json words.ph-turn-off: an English placeholder, to record (Zafar 1 Nov: the family says close (bund) for a light; for a tap, ask Mum)"
+    "data/home-proto.json words.ph-turn-off: an English placeholder, to record (Zafar 1 Nov: the family says close (bund) for a light; for a tap, ask Mum)",
+    "grammar-notes §77 (Mum with Zafar, 12 Dec 2026, the voice note on chai's last decisions, 2:53: wisai chad, 'it's turn off'; 2:57 and 3:03: chulo wisai chad, said plainly and exclaimed)",
+    "grammar-notes §77 (Zafar, 12 Dec 2026, written: 'chulo wisai chad')"
    ],
    "aliases": [
     "ph-turn-off"
    ],
-   "ask": {
-    "word": [
-     "new"
-    ]
-   }
+   "notes": [
+    "Heard only before chad: wisai chad, turn it off; chulo wisai chad, turn off the stove (§77). Entered as the form before chad, as wiji in wiji chad and kadhi in kadhi chad (§38): that reading of the two words is the builder's, not Mum's own. The bare command, the 'please' form and the elder's were not said.",
+    "Of a light too (the voice note, 2:43: 'we use the word for turn off in the same way you turn off a light as well'); the home game's placeholder noted on 1 Nov that the family says close (bund) for a light. Both are kept as said; which it is for a light, and for a tap, is asked (G-CMD-18)."
+   ],
+   "history": [
+    {
+     "date": "2026-12-12",
+     "change": "was an English placeholder, to record",
+     "src": "grammar-notes §77 (Mum with Zafar, 12 Dec 2026, the voice note on chai's last decisions, 2:53: wisai chad, 'it's turn off'; 2:57 and 3:03: chulo wisai chad, said plainly and exclaimed)"
+    }
+   ]
   },
   {
    "id": "v.turn-on",
@@ -14385,7 +14497,8 @@
     "grammar-notes §72 (Zafar, 4 Dec: pan is both 'but' and 'also', replacing his pun for 'but', 22 Nov)"
    ],
    "notes": [
-    "The same word as pan, also (adv.also). Zafar's pun (22 Nov) is replaced."
+    "The same word as pan, also (adv.also). Zafar's pun (22 Nov) is replaced.",
+    "Joins a second part to an order (11 Dec, §73): …, pan khun na wijij (K12); …, pan khun waari (K17); …, pan mori chai (K14); and, for a counted thing, …, pan ba khun wijij (but put two sugars: Zafar, 11 Dec, §74)."
    ]
   },
   {
@@ -14420,6 +14533,23 @@
    ],
    "notes": [
     "ke when asking (conj.or); ka when telling (§72)."
+   ]
+  },
+  {
+   "id": "conj.so",
+   "pos": "Conj",
+   "lemma": "to",
+   "gloss": "so (and so, therefore)",
+   "forms": {
+    "-": "to"
+   },
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §73 (Mum with Zafar, 11 Dec 2026, the chai voice note, 12:10 (K14: pan mori chai, to dhyan rakhij), 24:22 (K30: … khapeti, to dhyan rakhij))",
+    "grammar-notes §74 (Zafar, 11 Dec 2026, written: question 9: the three joiners and where each goes)"
+   ],
+   "notes": [
+    "Before 'take care' in the 'but …, so take care' order and in the two-person order (§74); after a listed thing it is ne, and after a plain want sentence nothing."
    ]
   },
   {
@@ -14598,6 +14728,22 @@
    "status": "confirmed",
    "src": [
     "grammar-notes §70 (Mum, 17 Nov 2026, WhatsApp 18:25-18:56: alai = a + lai; a is you to an elder, lai is for)"
+   ]
+  },
+  {
+   "id": "adv.in-it",
+   "pos": "Adv",
+   "lemma": "inme",
+   "gloss": "inside it",
+   "forms": {
+    "-": "inme"
+   },
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §74 (Zafar, 11 Dec 2026, written: 'Muke chai khapeti. Inme (inside it put) dudh, khun, ne elchi wijij')"
+   ],
+   "notes": [
+    "First in the sentence: Inme dudh, ba khun, ne elchi wijij (in it, put milk, two sugars, and cardamom)."
    ]
   },
   {
@@ -14973,7 +15119,7 @@
      "src": "grammar-notes §11 (khun nati khape; spelling confirmed by Zafar)"
     }
    },
-   "status": "draft",
+   "status": "confirmed",
    "src": [
     "grammar-notes §11, §12",
     "rule G5 (no = na)",
@@ -14987,17 +15133,16 @@
    "notes": [
     "na agrees with the thing wanted in the full refusal: nato (he), nati (she) (§24 B1, §11)."
    ],
-   "open": [
-    {
-     "q": "Sources disagree on the status: \"draft\" (data/clinic/heal/eye.json) vs \"confirmed\" (4a seed (grammar-notes, cited per entry); data/cook.json). Using \"draft\" for now.",
-     "src": "step 4b importers (clash list)"
-    }
-   ],
    "history": [
     {
      "date": "2026-09-26",
      "change": "was nar (Zafar 25 Sept, phonetic)",
      "src": "data/cook.json words.ph-no: Mum 26 Sept (A8 and Section B recording, docs/language/grammar-notes.md §24, B1): na, not nar (nar = look). The polite whole sentence is muke na khape (nato / nati agree)"
+    },
+    {
+     "date": "2026-12-11",
+     "change": "status: na is said throughout the 11 Dec note (Muke dudh na khape; Dudh na wijij; Khun na wijij) and was Mum's from 26 Sept (na, not nar); the clinic's eye file gives its copy no source, which is no evidence against it",
+     "src": "grammar-notes §73 (K3 and K4, Zafar 1:16; K7, Mum 7:41; K8, Mum 8:06), §11, §12, §24 B1"
     }
    ]
   },
@@ -17121,6 +17266,28 @@
    ]
   },
   {
+   "id": "phrase.dont-want",
+   "pos": "Phrase",
+   "gloss": "don't want",
+   "parts": [
+    {
+     "lex": "neg.not",
+     "cell": "-"
+    },
+    {
+     "lex": "v.want",
+     "cell": "informal"
+    }
+   ],
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §74 (Zafar, 11 Dec 2026, the later answers: 'change to Muke chai na khape, to contrast with the other person saying muke chai khapeti'; the snap words khapeti and na khape)"
+   ],
+   "notes": [
+    "The word moment's snap word for don't want: the plain na, as in Muke chai na khape (§74)."
+   ]
+  },
+  {
    "id": "phrase.drill-the-bad-bits",
    "pos": "Phrase",
    "gloss": "drill the bad bits",
@@ -19003,18 +19170,13 @@
    "aliases": [
     "clinic.line.feeling-cold"
    ],
-   "ask": {
-    "word": [
-     "to record"
-    ]
-   },
    "notes": [
     "Cold is thandi, not tundi (Mum, 17:27). peti is 'falling': the cold falls on me (§70); peti is also a suitcase, a different word.",
     "not analysed into words yet: thandi, peti are not in the lexicon (build/lang/phrases.mjs)"
    ],
    "history": [
     {
-     "date": "2026-10-05",
+     "date": "2026-11-17",
      "change": "was an English placeholder, to record",
      "src": "grammar-notes §68-§69 (Mum, 17 Nov 2026, by message, 17:29: Muke thandi peti (not penti), I am feeling / finding it cold)"
     }
@@ -19449,17 +19611,12 @@
    "aliases": [
     "party-proto.line.feel-hungry"
    ],
-   "ask": {
-    "word": [
-     "to record"
-    ]
-   },
    "notes": [
     "not analysed into words yet: bukh, lagi are not in the lexicon (build/lang/phrases.mjs)"
    ],
    "history": [
     {
-     "date": "2026-10-05",
+     "date": "2026-11-17",
      "change": "was an English placeholder, to record",
      "src": "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: Mukhe bukhlagi ai; read by Mum, who sent only corrections: Zafar, 17 Nov)"
     }
@@ -19666,17 +19823,12 @@
    "aliases": [
     "party-proto.line.feel-tired"
    ],
-   "ask": {
-    "word": [
-     "to record"
-    ]
-   },
    "notes": [
     "not analysed into words yet: thakirai is not in the lexicon (build/lang/phrases.mjs)"
    ],
    "history": [
     {
-     "date": "2026-10-05",
+     "date": "2026-11-17",
      "change": "was an English placeholder, to record",
      "src": "grammar-notes §68-§69 (Zafar's notes, 17 Nov 2026: au tuki-rai aiya; read by Mum, who sent only corrections: Zafar, 17 Nov); with Mum's corrected root (grammar-notes §69)"
     }
@@ -25502,6 +25654,24 @@
      "to record"
     ]
    }
+  },
+  {
+   "id": "phrase.want",
+   "pos": "Phrase",
+   "gloss": "want",
+   "parts": [
+    {
+     "lex": "v.want",
+     "cell": "pres.she.sg"
+    }
+   ],
+   "status": "confirmed",
+   "src": [
+    "grammar-notes §74 (Zafar, 11 Dec 2026, the later answers: 'The snap words are khapeti and na khape'; Muke chai khapeti)"
+   ],
+   "notes": [
+    "The word moment's snap word for want: the she-form, as in Muke chai khapeti (chai is a she-word)."
+   ]
   },
   {
    "id": "phrase.wash-the-glass-wash-the-cup",

@@ -8,7 +8,11 @@
  *       the child's own form (kar dos / kar dis, grammar notes §32); with no gender known the engine reports a gap, never a guess
  *       wait(ms): the round's clock (the stage's, which stands still while the round is held), for the pause between words
  *       voice: data/kit.json `voice`; in a page with sound, the family's clips play through the Web Audio player with it
- *   say.line(meaning, { register?, voice?, elder?, row?, by? }) -> Line      by: "child", a line the child says
+ *   say.line(meaning, { register?, voice?, elder?, row?, by?, take? }) -> Line      by: "child", a line the child says
+ *       take: the family's recording to say the line with (its id in data/family-audio.json), where the family has
+ *       recorded the same words more than once and whoever says the line chooses among them (a line's `takes`,
+ *       ./lines.rules.js): it replaces the engine's own choice only where the engine says the whole line from one take and
+ *       the take named says the very same words; a take that is no recording, or says other words, stops plainly
  *       Line: { ok, text, en, pieces: [{ t, kind: "k"|"e"|null, word?, guess? }], plan, gaps, key, meaning, tokens }
  *       tokens: the engine's words and marks in order, [{ t, word, mark }], as the plan's clips count them
  *       guess: the word's form is a guess (a defaulted gender), so no recording of a longer stretch may say it
@@ -20,14 +24,14 @@
  *       more than it (Mum's whole-line take) its start is reckoned from the clip's length, by the letters said before it
  *   say.stop()      say.busy()      say.gaps() -> every gap met so far      say.path
  *   say.hold(on)    the voice pauses where it is (the round held behind the turn card) and goes on from there
- *   say.warm(meaning)   a line's clips fetched and decoded now, for a line said later
+ *   say.warm(meaning, opts?)   a line's clips fetched and decoded now, for a line said later (opts as say.line's)
  *   norm(text)   a recording's text as it is matched (for the checks, which read the recordings list themselves)
  */
 import { loadEngine } from "../core/lang/index.js";
 import { createVoice, deviceSpeak } from "../core/voice.js";
-import { voicePath } from "../core/voice-clips.js";
+import { voicePath, chooseClip, norm } from "../core/voice-clips.js";
 
-export { norm } from "../core/voice-clips.js";
+export { norm };
 import { webAudioPlayer } from "../core/voice-player.js";
 
 /**
@@ -65,8 +69,26 @@ export async function createSay({ voice: settings = null, player = null, path = 
     return ctx;
   }
 
+  /**
+   * The line's clips with the take asked for. The engine builds the line and plans its clips first, as ever; the take only
+   * changes which of the family's recordings of those same words is played, so no recording can say what the engine did not
+   * build. Where the path may not play the take (a store build, a take not yet marked OK) the engine's plan stands.
+   */
+  function withTake(result, take, whose) {
+    const plan = result.clipPlan;
+    if (!take) return plan;
+    const said = norm(result.tokens.filter((tk) => !tk.punct).map((tk) => tk.t).join(" "));
+    const takes = engine.index.takesById(take);
+    if (!takes.length) throw new Error(`say: no family recording is called "${take}"`);
+    const same = takes.filter((e) => norm(e.kutchi) === said);
+    if (!same.length) throw new Error(`say: the take "${take}" says "${takes[0].kutchi}", not "${result.text}"`);
+    if (plan.length !== 1 || !plan[0].file) return plan;
+    const clip = chooseClip(same, { path: thePath, speaker: whose });
+    return clip ? [{ ...plan[0], source: clip.source, file: clip.file, clip: clip.id }] : plan;
+  }
+
   /** The engine's result as a line. A Kutchi word with no recording is read by the device while testing, never in a store build. */
-  function lineOf(result, meaning, { row = false } = {}) {
+  function lineOf(result, meaning, { row = false, take = null, voice: whose = null } = {}) {
     const lex = (id) => engine.linearizer.lexOf(id);
     let pieces = result.segments.map((s) => ({ t: s.t, kind: s.lang, ...(s.w ? { word: s.w } : {}), ...(s.gap ? { gap: true } : {}) }));
     let text = result.text;
@@ -83,7 +105,7 @@ export async function createSay({ voice: settings = null, player = null, path = 
     const guessed = result.tokens.filter((tk) => !tk.punct).map((tk) => !!tk.defaulted);
     let w = 0;
     pieces = pieces.map((p) => (p.kind && guessed[w++] ? { ...p, guess: true } : p));
-    const plan = result.clipPlan.map((c) => {
+    const plan = withTake(result, take, whose).map((c) => {
       if (c.file || c.lang === "e") return c;
       const tk = result.tokens[c.tokens[0]];
       const entry = tk && tk.lex ? lex(tk.lex) : null;

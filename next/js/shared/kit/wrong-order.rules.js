@@ -9,8 +9,10 @@
  *
  *   faultsOf(items, tally) -> [{ id, word, kind, want, got }]
  *       items: the card's rows as the order gives them ({ id, word, no, said }); tally: the game's count of the dish,
- *       { rows: { [id]: { want, got } }, extra: [{ word, n }] }; kind: right | missed | few | many | extra; an extra
- *       with a "no" row for it is that row's (id), any other extra has none (id null)
+ *       { rows: { [id]: { want, got } }, extra: [{ word, n, against? }] }; kind: right | missed | few | many | extra; an
+ *       extra with a "no" row for it is that row's (id), any other extra has none (id null); against: the row such a
+ *       thing is counted against, or the rows, where it stands in more than one's place (rowsAgainst reads either)
+ *   rowsAgainst(fault | extra) -> [row id]   the rows a thing nobody asked for is counted against (none: [])
  *   playOf(items, faults, made) -> { shown, slots, steps }   what the card plays, for the view only to draw:
  *       made: the dish as made, [{ row, word, n, meaning }] (the game's): each thing that went in once, a count as one card,
  *       with the row it answers (null: nobody asked for it), in the card's order
@@ -50,6 +52,8 @@ export function faultsOf(items, tally) {
   });
   return out.concat(tally.extra.filter((x) => x.n > 0).map((x) => ({ id: null, word: x.word, kind: "extra", want: 0, got: x.n, against: x.against || null })));
 }
+
+export const rowsAgainst = (x) => [].concat(x.against || []);
 
 export const isRight = (faults) => faults.every((f) => f.kind === "right");
 

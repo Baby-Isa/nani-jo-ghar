@@ -1,7 +1,7 @@
 {
  "_about": "The stove-top kitchen's own numbers, the same for every kitchen game. notYetEveryMs, noEveryMs: Nani's 'not yet' (a knob before the green) and her 'no' (a wrong thing refused) are not said again within this long; a 'no' asked for while she speaks is said straight after, never dropped.",
  "heat": {
-  "_about": "greenRate: from the green on, the heat climbs at this share of the level's rate. overResetMs: how long a spoiled vessel shows before it starts again. holdAt: where in the green a first-time player's heat waits (share of the band). bubbleLead: the boil shows this many seconds before the green, never under bubbleMin. near: the knob is the step from this far below the green. calmMs: a boil settling to calm as the heat is turned down, through half, its heat ring and its sound going with it, never in the way of a tap (Zafar, 21 Nov: \"from boiling to semi-boiling to calm ... slow enough that you can see the transition\"; 0.4 s, then \"an extra 0.1 seconds longer\", Zafar, 21 Nov).",
+  "_about": "greenRate: from the green on, the heat climbs at this share of the level's rate. overResetMs: how long a spoiled vessel shows before it starts again. holdAt: where in the green a first-time player's heat waits (share of the band). bubbleLead: the boil shows this many seconds before the green, never under bubbleMin. near: the knob is the step from this far below the green. calmMs: a boil settling to calm as the stove is turned off, through half, its heat ring and its sound going with it, never in the way of a tap (Zafar, 21 Nov: \"from boiling to semi-boiling to calm ... slow enough that you can see the transition\"; 0.4 s, then \"an extra 0.1 seconds longer\", Zafar, 21 Nov).",
   "greenRate": 0.5,
   "overResetMs": 1100,
   "holdAt": 0.5,
@@ -13,8 +13,15 @@
  },
  "notYetEveryMs": 1500,
  "noEveryMs": 1500,
+ "offCall": {
+  "_about": "Nani's call to turn the stove off (lines turn-off), said at the very start of the green, never before it (Zafar, 12 Dec: \"if someone does it straight away as soon as they hear it and it doesn't work, that's going to be a frustrating experience\"). again: whether Mum's exclaimed take is said after the plain one, timed to end as the green ends, and only at a level whose green holds both with at least gapMs between them (Zafar, 12 Dec: \"Record how long each one says. Record how long the green is ... if you say the first one at the beginning of the green, the last one ending at the end of the green, and if the gap is ... less than 0.6 of a second, or less than 0.7 of a second ... then don't do it\"). Off until he has seen the measured gaps: switched on, it is said at levels 1 and 2 and not at 3 or 4 (gaps of about 2.55, 1.44, 0.44 and 0.11 s). saidMs: from the call to the end of the plain take's last sound; againMs: from the exclaimed take's start to the end of its last sound (each as the voice plays it, the silence at its ends cut: data/kit.json voice.trim; the plain take 0.04 s of lead and 0.96 s of speech, the exclaimed one 0.04 s and 0.85 s). Never said while the first-time wait holds the heat in the green (that green has no end to end with), nor over another line.",
+  "again": false,
+  "gapMs": 650,
+  "saidMs": 1000,
+  "againMs": 890
+ },
  "lines": {
-  "_about": "The kitchen's lines, by slot, for every game of the family (the lines map: js/shared/lines.rules.js): Nani's lines for the cook scene's steps. use: put this thing in (\"$item\" is the thing), for any thing the game has no line of its own for. Picking the next vessel shows that vessel's next line, said only with the pick's stuck help, never as it opens (old js/cook/stations/chai-tray.js:393-409); a control's call comes at its step's moment (lights), together with its first light (old js/cook/coach.js:800-840; values.md:82-83).",
+  "_about": "The kitchen's lines, by slot, for every game of the family (the lines map: js/shared/lines.rules.js): Nani's lines for the cook scene's steps, and her sound as a vessel boils over. use: put this thing in (\"$item\" is the thing), for any thing the game has no line of its own for. Picking the next vessel shows that vessel's next line, said only with the pick's stuck help, never as it opens (old js/cook/stations/chai-tray.js:393-409); a control's call comes at its step's moment (lights), together with its first light (old js/cook/coach.js:800-840; values.md:82-83). turn-off's takes: Mum's plain take, the call itself, then her exclaimed one, said only as the call said again (offCall). boil-over's takes: said in turn, a different one each time.",
   "use": [
    {
     "id": "use",
@@ -35,14 +42,25 @@
     "meaning": { "fn": "Command", "verb": "v.light", "obj": "n.stove" }
    }
   ],
-  "turn-down": [
+  "turn-off": [
    {
-    "id": "turn-down",
-    "moment": "cooking: turn it down",
+    "id": "turn-off",
+    "moment": "cooking: turn the stove off",
     "who": "Nani",
-    "why": "Nani: turn it down, as the heat reaches the green",
+    "why": "Nani: turn off the stove, said at the very start of the green, never before it; the hob is only on or off (Zafar, 12 Dec; it replaces \"slow kar\")",
     "teaches": [{ "row": 1, "role": "secondary" }],
-    "meaning": { "fn": "Exclaim", "x": "cook.line.guide-slow" }
+    "meaning": { "fn": "DoIt", "verb": "v.turn-off", "obj": "n.stove" },
+    "takes": ["chulo-wisai-chad", "chulo-wisai-chad-exclaimed"]
+   }
+  ],
+  "boil-over": [
+   {
+    "id": "boil-over",
+    "moment": "cooking: the pan boils over",
+    "who": "Nani",
+    "why": "Nani's oho as a pan boils over, the wrong-order card's sound, in one of Mum's three takes, mixed (Zafar, 12 Dec: \"just use the Nani's uh-oh when it's overboiled\"; \"You can mix it up sometimes\"); never a \"too much\" line",
+    "meaning": { "fn": "Exclaim", "x": "intj.oh-no" },
+    "takes": ["oho", "oho-b", "oho-c"]
    }
   ]
  },
@@ -61,8 +79,7 @@
   ],
   "knobOff": "kit.knob#off",
   "knobOn": "kit.knob#on",
-  "flameHigh": "chai.flame-high",
-  "flameLow": "chai.flame-low",
+  "flame": "chai.flame-high",
   "servingTray": "serve.tray"
  },
  "layout": {
@@ -96,7 +113,6 @@
   "flameOfRim": 1.164,
   "flameOfPitch": 0.46,
   "flameSrc": 245,
-  "flameLow": 0.92,
   "band": {
    "top": 630,
    "base": 818,
@@ -131,7 +147,7 @@
   "pillFloor": 896
  },
  "hob": {
-  "_about": "How the hob draws the heat and the knob. ring: the ring on the vessel's rim, each layer as [width, colour, strength]; sweep: the heat so far (gold, red past the green); dot: the hand at its end. knob: its angle when off, high and low, and how long it and the flames take to change.",
+  "_about": "How the hob draws the heat and the knob. ring: the ring on the vessel's rim, each layer as [width, colour, strength]; sweep: the heat so far (gold, red past the green); dot: the hand at its end. knob: its angle when off and on (the hob is only ever one or the other: Zafar, 12 Dec), and how long it and the flames take to change.",
   "ring": {
    "outer": [
     19,
@@ -160,8 +176,7 @@
   },
   "knob": {
    "off": 0,
-   "high": 90,
-   "low": 135,
+   "on": 90,
    "ms": 261,
    "flameMs": 361,
    "flame": 0.95

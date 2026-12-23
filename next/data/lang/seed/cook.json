@@ -24,9 +24,9 @@
   "cook-khun": {
    "kutchi": "khun",
    "english": "sugar",
-   "gender": "he",
+   "gender": "she",
    "src": "zafar-24sep",
-   "_gender": "Mum 12 Nov 2026 (Round 6 sitting, docs/language/grammar-notes.md §64, hakro khun; hakri chamchi khun is the she-word teaspoon, 19:46, 18:49)"
+   "_gender": "Zafar 11 Dec 2026 (docs/language/grammar-notes.md §74: 'sugar itself is female'; hakri khun, heard six times in the 11 Dec voice note, §73; with khun nati khape, §11, and itli khun, §67). It replaces Mum's hakro khun of 12 Nov (§64, 19:46), which had made it a he-word"
   },
   "cook-atto": {
    "kutchi": "atto",
@@ -115,7 +115,7 @@
    "kutchi": "aadu",
    "english": "ginger",
    "gender": "he",
-   "src": "content master",
+   "src": "Mum 12 Nov 2026 (docs/language/grammar-notes.md §64, 22:25: hakro aadu; §67, 40:55: itlo aadu); the content master's word before that",
    "_gender": "Mum 12 Nov 2026 (Round 6 sitting, docs/language/grammar-notes.md §64, hakro aadu, 22:25)"
   },
   "fru-02": {
@@ -152,7 +152,7 @@
    "kutchi": "elchi",
    "english": "cardamom",
    "gender": "she",
-   "src": "content master",
+   "src": "Mum 12 Nov 2026 (docs/language/grammar-notes.md §64, 23:29: hakri elchi; §67, 40:53: itli elchi) and 11 Dec 2026 (§73, K12 10:55 and K13 11:30: elchi waari chai); the content master's word before that",
    "_gender": "Mum 12 Nov 2026 (Round 6 sitting, docs/language/grammar-notes.md §64, hakri elchi, 23:29)"
   },
   "spi-16": {

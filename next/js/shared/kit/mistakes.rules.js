@@ -14,7 +14,7 @@
  *       played); none for any other ruling (a refused pick's cost reaches its own places as it is touched)
  *   placesReached(items, tallyIn, tallyOut) -> [{ key, filler }]   the kit's one answer to "which places does this thing
  *       reach", read alike for the play order and for what it costs, so the two never disagree: each card row whose count
- *       differs with the thing in (tallyIn) and without it (tallyOut), and, for a thing nobody asked for, the row it is
+ *       differs with the thing in (tallyIn) and without it (tallyOut), and, for a thing nobody asked for, each row it is
  *       counted against and its own word's place (./wrong-order.rules.js strayPlace, the one maker of that place)
  *   dishTouches is the only door to what a dish's things cost: what follows is its own, kept in this file (thingCost,
  *   placesAtLook), so no caller can reach a dish's touches but through it.
@@ -38,7 +38,7 @@
  * comes with the ruling, so no caller can say "no" and forget it.
  */
 import { atLevel } from "../round.js";
-import { faultsOf, strayPlace } from "./wrong-order.rules.js";
+import { faultsOf, strayPlace, rowsAgainst } from "./wrong-order.rules.js";
 
 export function ruling({ kit, level, wrong, n, once, items, tallyIn, tallyNow }) {
   if (n >= (once ? 1 : kit.levels.mostOfOne)) return { said: "full", cost: [], reach: [] };
@@ -62,21 +62,21 @@ export function placesReached(items, tallyIn, tallyOut) {
   const strays = [...new Set(tallyIn.extra.concat(tallyOut.extra).map((x) => x.word))]
     .filter((word) => nOf(tallyIn, word) !== nOf(tallyOut, word))
     .map((word) => tallyIn.extra.concat(tallyOut.extra).find((x) => x.word === word));
-  strays.forEach((x) => x.against && !rows.includes(x.against) && rows.push(x.against));
+  strays.forEach((x) => rowsAgainst(x).forEach((row) => !rows.includes(row) && rows.push(row)));
   const onCard = items.filter((it) => rows.includes(it.id)).map((it) => ({ key: it.word, filler: it.id }));
   return onCard.concat(strays.map(strayPlace));
 }
 
 function placesAtLook(items, faults) {
   return items
-    .map((it) => ({ key: it.word, filler: it.id, right: faults.some((f) => f.id === it.id && f.kind === "right") && !faults.some((f) => f.id === null && f.against === it.id) }))
+    .map((it) => ({ key: it.word, filler: it.id, right: faults.some((f) => f.id === it.id && f.kind === "right") && !faults.some((f) => f.id === null && rowsAgainst(f).includes(it.id)) }))
     .concat(faults.filter((f) => f.id === null).map((f) => ({ ...strayPlace(f), right: false })));
 }
 
 function wrongPlaces(items, tally) {
   const faults = faultsOf(items, tally);
   // a row given too many, a "no" row given its thing, or a row a thing nobody asked for is counted against
-  const rows = faults.flatMap((f) => (f.id === null ? [f.against] : f.kind === "many" || f.kind === "extra" ? [f.id] : []));
+  const rows = faults.flatMap((f) => (f.id === null ? rowsAgainst(f) : f.kind === "many" || f.kind === "extra" ? [f.id] : []));
   const onCard = items.filter((it) => rows.includes(it.id)).map((it) => ({ key: it.word, filler: it.id }));
   return onCard.concat(faults.filter((f) => f.id === null).map(strayPlace));
 }

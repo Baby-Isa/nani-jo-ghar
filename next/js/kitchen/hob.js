@@ -1,10 +1,11 @@
 /*
  * The hob: its picture, and for each burner the flames, the knob, the person's face on the front strip, and the ring
- * that shows the heat on the vessel itself (never a separate timer). It draws what the heat rule says; it decides nothing.
+ * that shows the heat on the vessel itself (never a separate timer). A burner is only ever on or off: off, its flames are
+ * out (Zafar, 12 Dec). It draws what the heat rule says; it decides nothing.
  *
  *   const hob = createHob({ stage, kitchen, plan, people, onKnob, onFace, life })
  *       life: the cook scene's lifetime (js/shared/life.js): its taps, steam, puffs and moves end with the scene
- *   hob.fire(v, "off" | "high" | "low")      hob.ring(v, heat | null, k)      hob.ringOut(v, ms)      hob.wiggleKnob(v) -> Promise
+ *   hob.fire(v, on)      hob.ring(v, heat | null, k)      hob.ringOut(v, ms)      hob.wiggleKnob(v) -> Promise
  *   hob.steam(v, on)      hob.puffs(v)      hob.overflow(v, u | null)      hob.chosen(v | null)      hob.stepBack()      hob.knobBox(v) / hob.vesselBox(v)
  *   hobRefs({ kitchen, steamArt, people }) -> { draw, then }: the pictures it draws with, and the steam it shows later
  */
@@ -12,7 +13,7 @@ const hex = (c) => parseInt(c.slice(1), 16);
 
 export const hobRefs = ({ kitchen, steamArt, people }) => {
   const A = kitchen.art;
-  return { draw: [A.hob[people.length - 1], A.knobOff, A.knobOn, A.flameHigh, A.flameLow].concat(people.map((p) => p.face)), then: steamArt };
+  return { draw: [A.hob[people.length - 1], A.knobOff, A.knobOn, A.flame].concat(people.map((p) => p.face)), then: steamArt };
 };
 
 export function createHob({ stage, kitchen, plan, people, steamArt, onKnob, onFace, life }) {
@@ -35,8 +36,7 @@ export function createHob({ stage, kitchen, plan, people, steamArt, onKnob, onFa
   const flameScale = plan.flame / k.flameSrc;
 
   const burners = plan.vessels.map((v, i) => {
-    const high = stage.picture(flames, A.flameHigh, { x: v.x, y: v.y, scale: flameScale, alpha: 0 });
-    const low = stage.picture(flames, A.flameLow, { x: v.x, y: v.y, scale: flameScale * k.flameLow, alpha: 0 });
+    const flame = stage.picture(flames, A.flame, { x: v.x, y: v.y, scale: flameScale, alpha: 0 });
     const mark = stage.graphics(marks);
     const face = stage.image(things, stage.badge(people[i].face), { x: v.face.x, y: v.face.y, w: k.badge });
     const knobOff = stage.picture(things, A.knobOff, { x: v.knob.x, y: v.knob.y, w: k.knob });
@@ -44,7 +44,7 @@ export function createHob({ stage, kitchen, plan, people, steamArt, onKnob, onFa
     const ring = stage.graphics(rings);
     life.onTap({ obj: knobOff.obj }, () => onKnob(i));
     life.onTap({ obj: face.obj }, () => onFace(i));
-    return { v, high, low, mark, face, knobOff, knobOn, ring, wiggling: false, steam: null };
+    return { v, flame, mark, face, knobOff, knobOn, ring, wiggling: false, steam: null };
   });
 
   /** One wisp: it fades in as it rises, then drifts and fades away. */
@@ -99,15 +99,14 @@ export function createHob({ stage, kitchen, plan, people, steamArt, onKnob, onFa
       };
       next();
     },
-    /** The knob turns and the flames follow; nothing flickers. */
-    fire(i, how) {
+    /** The knob turns on or off and the flames follow, lit or out; nothing flickers. */
+    fire(i, on) {
       const b = burners[i];
-      b.knobOff.to({ angle: KNOB[how] }, KNOB.ms, "back");
-      b.knobOn.to({ angle: KNOB[how] - 90, alpha: how === "off" ? 0 : 1 }, KNOB.ms, "back");
-      b.high.to({ alpha: how === "high" ? KNOB.flame : 0 }, KNOB.flameMs);
-      b.low.to({ alpha: how === "low" ? KNOB.flame : 0 }, KNOB.flameMs);
+      const angle = on ? KNOB.on : KNOB.off;
+      b.knobOff.to({ angle }, KNOB.ms, "back");
+      b.knobOn.to({ angle: angle - 90, alpha: on ? 1 : 0 }, KNOB.ms, "back");
+      b.flame.to({ alpha: on ? KNOB.flame : 0 }, KNOB.flameMs);
     },
-    flamesOut: (i, ms) => (burners[i].high.to({ alpha: 0 }, ms), burners[i].low.to({ alpha: 0 }, ms)),
     /** The ring on the vessel's rim: a clock from twelve, its green band, the sweep so far and the hand's dot. */
     ring(i, heat, hk) {
       const b = burners[i];

@@ -13,8 +13,9 @@
  *        path: "store"|"test", phrases: bool }   (path: voice-clips.js's voicePath; phrases, Mum's whole takes: on)
  *
  * RESULT: { ok, text, en, tokens, segments, rows, clipPlan, drafts, gaps, key, trace }
- *   ok      false when any word, form or rule is missing (gaps of kind lexeme, form, rule); audio and feature gaps
- *           alone keep ok true (a feature gap means Mum's default gender was used, and is always reported)
+ *   ok      false when any word, form or rule is missing (gaps of kind lexeme, form, rule); audio, feature and length
+ *           gaps alone keep ok true (a feature gap means Mum's default gender was used, a length gap that a list was
+ *           built at a length the family has not said: both are always reported)
  *   tokens  {t, lang: "k"|"e", lex, cell, status, src, gap?, defaulted?, placeholder?, punct?}
  *   segments Cook's segment shape ({t, lang: "k"|"e"|null, w?, gap?, draft?}), spaces and punctuation as lang null;
  *           a placeholder is lang "e" with `gap` (shown grey-italic, flagged "to record": rule G2)

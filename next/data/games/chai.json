@@ -8,6 +8,7 @@
   "leaves": "cook-chai",
   "milk": "cook-dudh",
   "sugar": "cook-khun",
+  "honey": "n.honey",
   "half": "ph-half",
   "full": "ph-full",
   "black": "ph-kari",
@@ -18,7 +19,7 @@
   ]
  },
  "order": {
-  "_about": "Who orders and what each can ask for, by level: every ask drawn at random for each person from what the level allows. No person has a usual order (Zafar, 24 Nov: the orders stay as they are, each level's rules for making them kept).",
+  "_about": "Who orders and what each can ask for, by level: every ask drawn at random for each person from what the level allows, in this list's order, one that goes only with some of what is already asked saying so (when; a pick's choice as { is, when }: js/shared/round.js). No person has a usual order (Zafar, 24 Nov: the orders stay as they are, each level's rules for making them kept). Honey, saffron and lemon (Zafar, 9 and 11 Dec): honey and saffron from level 1, lemon from level 3; honey takes sugar's place, so sugar is not asked with it; saffron only with milk; lemon only with no milk; one spice at most, so never lemon and saffron in one chai.",
   "speaker": "each",
   "dish": "cook-chai",
   "noLast": true,
@@ -66,7 +67,22 @@
     ]
    },
    {
+    "id": "honey",
+    "_about": "Honey in sugar's place (Zafar, 11 Dec): about half of level 1's orders, where one sugar is the only other choice, and a quarter from level 2, so how many sugars is still asked most of the time. The chances are the builder's, for Zafar to set.",
+    "kind": "yesno",
+    "byLevel": [
+     {
+      "chance": 0.5
+     },
+     {
+      "chance": 0.25
+     }
+    ]
+   },
+   {
     "id": "sugar",
+    "_about": "Never asked with honey: not a number of it, nor a \"no sugar\"",
+    "when": { "ask.honey": false },
     "kind": "count",
     "byLevel": [
      {
@@ -87,19 +103,44 @@
    },
    {
     "id": "spice",
+    "_about": "One thing put in with the chai, or none, each choice as likely as the others: saffron from level 1 and only with milk, lemon from level 3 and only with no milk (Zafar, 9 Dec: \"Saffron always with milk\"; \"lemon only with black tea\")",
     "kind": "pick",
     "byLevel": [
      {
       "pick": [
-       null
+       null,
+       { "is": "n.saffron", "when": { "ask.milk": true } }
       ]
      },
      {
       "pick": [
        null,
        "spi-10",
-       "veg-14"
+       "veg-14",
+       { "is": "n.saffron", "when": { "ask.milk": true } }
       ]
+     },
+     {
+      "pick": [
+       null,
+       "spi-10",
+       "veg-14",
+       { "is": "n.saffron", "when": { "ask.milk": true } },
+       { "is": "n.lemon", "when": { "ask.milk": false } }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "with",
+    "_about": "Whether the order's opening names the thing put in (\"chai with cardamom\"): from level 2. At level 1 every thing is listed alone under the plain opening (the forms' ladder: Zafar, 11 Dec)",
+    "kind": "yesno",
+    "byLevel": [
+     {
+      "chance": 0
+     },
+     {
+      "chance": 1
      }
     ]
    },
@@ -176,7 +217,7 @@
   ]
  },
  "row": {
-  "_about": "The bottom row: two fixed groups, then the spices (what was asked for, with the level's decoys from the pool, shuffled). The lookalike stands beside the sugar's own jar at the levels that have one. always: the things every dish needs, asked for or not. once: the things that go into a pan once, the water, the milk and the tea (Zafar, 19 Nov); every other thing goes in up to the kit's most of one (data/kit.json levels.mostOfOne). spoon: which of the game's spoons a kind of thing travels on.",
+  "_about": "The bottom row: two fixed groups, then the spices (what was asked for, with the level's decoys from the pool, shuffled). poolFrom: the level a thing joins the pool at, where that is not the first (the lemon: Zafar, 9 Dec, \"Lemon stays as 3\"); honey and saffron are decoys from level 1 when no order asks for them. The lookalike stands beside the sugar's own jar at the levels that have one. always: the things every dish needs, asked for or not. once: the things that go into a pan once, the water, the milk and the tea (Zafar, 19 Nov), and the honey, which is asked for with no number (Zafar, 11 Dec); every other thing goes in up to the kit's most of one (data/kit.json levels.mostOfOne). spoon: which of the game's spoons a kind of thing travels on.",
   "groups": [
    [
     "cook-paani",
@@ -192,8 +233,14 @@
    "veg-14",
    "veg-13",
    "spi-02",
-   "spi-05"
+   "spi-05",
+   "n.honey",
+   "n.saffron",
+   "n.lemon"
   ],
+  "poolFrom": {
+   "n.lemon": 3
+  },
   "lookalike": "spi-16",
   "most": 7,
   "how": {
@@ -208,7 +255,8 @@
   "once": [
    "cook-paani",
    "cook-dudh",
-   "cook-chai"
+   "cook-chai",
+   "n.honey"
   ],
   "spoon": {
    "sugar": "sugar",
@@ -249,7 +297,6 @@
    "lift": 1.07,
    "gap": 0.12,
    "arc": 24,
-   "flamesOutMs": 160,
    "swapAt": 0.2,
    "backAt": 0.6,
    "holdRoom": 1.04,
@@ -314,10 +361,10 @@
     "id": "ask-spice",
     "moment": "the order: its opening",
     "who": "each person ordering",
-    "when": { "ask.spice": true },
+    "when": { "ask.spice": true, "ask.with": true },
     "lands": "spice",
     "register": "polite",
-    "why": "the order's opening when a spice is asked for: the spice named in it, its card popping on its own word",
+    "why": "the order's opening when a thing is asked with the chai, from level 2 (cardamom, ginger, saffron, lemon): the thing named in it, its card popping on its own word",
     "teaches": [{ "row": 3, "role": "secondary" }],
     "meaning": { "fn": "Need", "who": "p1", "thing": { "fn": "MixedIn", "head": "$word.dish", "x": { "fn": "Item", "kind": "$ask.spice" } } }
    },
@@ -325,12 +372,12 @@
     "id": "ask-half",
     "moment": "the order: its opening",
     "who": "each person ordering",
-    "when": [{ "ask.amount": "$word.half", "ask.named": false }, { "ask.amount": "$word.half", "ask.milk": true, "ask.sugar": true }],
+    "when": [{ "ask.amount": "$word.half", "ask.named": false }, { "ask.amount": "$word.half", "ask.milk": true, "ask.sugar": true }, { "ask.amount": "$word.half", "ask.milk": true, "ask.honey": true }],
     "lands": "amount",
     "register": "polite",
-    "why": "the order's opening when half a glass is asked for, and the order names no kind or is milky and sweet: half named in it",
-    "teaches": [{ "row": 3, "role": "secondary" }, { "row": 19, "role": "primary" }],
-    "meaning": { "fn": "Need", "who": "p1", "thing": { "fn": "Item", "kind": "$word.dish", "mods": ["$word.half"] } }
+    "why": "the order's opening when half a glass is asked for, and the order names no kind or is milky and sweet (with sugar or with honey): half a cup named in it (\"we've decided that you should say cup\": Zafar and Mum, 11 Dec)",
+    "teaches": [{ "row": 3, "role": "secondary" }, { "row": 19, "role": "secondary" }],
+    "meaning": { "fn": "Need", "who": "p1", "thing": { "fn": "AmountOf", "amount": "$word.half", "unit": "n.cup", "of": "$word.dish" } }
    },
    {
     "id": "ask-black",
@@ -346,9 +393,9 @@
     "id": "ask-unsweetened",
     "moment": "the order: its opening",
     "who": "each person ordering",
-    "when": { "ask.named": true, "ask.sugar": false },
+    "when": { "ask.named": true, "ask.sugar": false, "ask.honey": false },
     "register": "polite",
-    "why": "the order's opening for unsweetened chai, named (from level 3)",
+    "why": "the order's opening for unsweetened chai, named (from level 3); never an order with honey, which is sweet",
     "teaches": [{ "row": 3, "role": "secondary" }],
     "meaning": { "fn": "Need", "who": "p1", "thing": { "fn": "Item", "kind": "$word.dish", "mods": ["$word.unsweet"] } }
    },
@@ -374,7 +421,7 @@
     "id": "card-thing",
     "moment": "the order: each thing, as its card pops",
     "who": "each person ordering",
-    "why": "a thing asked for, said as its card pops (milk, cardamom, ginger), and a thing as it went in on the wrong-order card",
+    "why": "a thing asked for, said as its card pops (milk, honey, cardamom, ginger; at level 1 saffron too), and a thing as it went in on the wrong-order card",
     "meaning": { "fn": "Item", "kind": "$thing" }
    },
    {
@@ -390,7 +437,7 @@
     "moment": "the order: each thing, as its card pops",
     "who": "each person ordering",
     "why": "half or full, its card at the row's end, \"that's when they need to see it (before they pour)\" (Zafar, 18 Nov)",
-    "teaches": [{ "row": 19, "role": "primary", "level": 4 }],
+    "teaches": [{ "row": 19, "role": "secondary", "level": 4 }],
     "meaning": { "fn": "Amt", "x": "$amount" }
    },
    {
@@ -517,6 +564,24 @@
     "level": 2
    },
    {
+    "id": "n.honey",
+    "role": "primary",
+    "level": 1,
+    "why": "honey in sugar's place: which of the two decides the cup from level 1 (Zafar, 11 Dec)"
+   },
+   {
+    "id": "n.saffron",
+    "role": "primary",
+    "level": 1,
+    "why": "saffron or none, from level 1; always with milk (Zafar, 9 Dec)"
+   },
+   {
+    "id": "n.lemon",
+    "role": "primary",
+    "level": 3,
+    "why": "lemon, only in chai with no milk (Zafar, 9 Dec)"
+   },
+   {
     "id": "a.black",
     "role": "primary",
     "level": 3,
@@ -530,13 +595,21 @@
    },
    {
     "id": "a.adh",
-    "role": "primary",
-    "level": 4
+    "role": "secondary",
+    "level": 4,
+    "why": "half: practised here, tested in baking (Zafar, 12 Dec); the pour gives it away"
    },
    {
     "id": "a.whole",
-    "role": "primary",
-    "level": 4
+    "role": "secondary",
+    "level": 4,
+    "why": "full: practised here, tested in baking (Zafar, 12 Dec); the pour gives it away"
+   },
+   {
+    "id": "n.cup",
+    "role": "tertiary",
+    "level": 4,
+    "why": "half a cup, in the order's opening (\"we've decided that you should say cup\": Zafar and Mum, 11 Dec)"
    },
    {
     "id": "n.tea",
@@ -594,12 +667,7 @@
     "level": 1
    },
    {
-    "id": "adv.slow",
-    "role": "secondary",
-    "level": 1
-   },
-   {
-    "id": "v.do",
+    "id": "v.turn-off",
     "role": "secondary",
     "level": 1
    },
@@ -720,7 +788,10 @@
    "veg-13": "kit.spoonful-garlic",
    "spi-16": "kit.spoonful-salt",
    "spi-02": "kit.spoonful-cumin-seeds",
-   "spi-05": "kit.spoonful-mustard-seeds"
+   "spi-05": "kit.spoonful-mustard-seeds",
+   "n.honey": "kit.spoonful-honey",
+   "n.saffron": "kit.spoonful-saffron",
+   "n.lemon": "kit.spoonful-lemon"
   },
   "served": "served.chai",
   "dishCard": "chai.card-full-chai",

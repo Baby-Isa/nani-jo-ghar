@@ -3,12 +3,12 @@
  * place on the serving spot; the game's mechanic empties the vessel inside its box; the kit fills the dish through
  * the frames the game names; the box is carried back. Nothing tips and no stream is drawn.
  *
- *   life.go(carry({ stage, life, plan, i, box, pan, serving, hob, frames, parts, set, t, shape, glassFrame, restRef, left }))
+ *   life.go(carry({ stage, life, plan, i, box, pan, serving, frames, parts, set, t, shape, glassFrame, restRef }))
  *       a task of the cook scene's lifetime (js/shared/life.js): the scene's end stops the carry where it is
  *       frames: [first, last] frame numbers of this pour; parts: how many of the dish's parts it moves (the pour's length);
  *       set: which of the game's sets of frames
  */
-export function* carry({ stage, life, plan, i, box, pan, serving, hob, frames, parts, set, t, shape, glassFrame, restRef, left, onPouring, onBack }) {
+export function* carry({ stage, life, plan, i, box, pan, serving, frames, parts, set, t, shape, glassFrame, restRef, onPouring, onBack }) {
   const LIFT = shape.lift;
   const GAP = 1 + shape.gap;
   const top = stage.layer("worktop", "carried");
@@ -19,7 +19,6 @@ export function* carry({ stage, life, plan, i, box, pan, serving, hob, frames, p
   const viewTop = stage.topOf("worktop");
   const above = { x: dish.x, y: dish.y - d };
   const hold = above.y - plan.rimR * LIFT * shape.holdRoom > viewTop + shape.margin ? above : { x: dish.x - d, y: dish.y };
-  hob.flamesOut(i, shape.flamesOutMs);
   box.raise(top);
   const o = box.obj;
   const st = { p: 0 };
@@ -79,7 +78,6 @@ export function* carry({ stage, life, plan, i, box, pan, serving, hob, frames, p
     "cubicIn"
   );
   box.raise(stage.layer("worktop", "vessels"));
-  if (left) hob.fire(i, "low");
   serving.settle(i);
   yield pan.dip();
 }

@@ -139,7 +139,7 @@
     "id": "not-yet",
     "moment": "cooking: the knob too early",
     "who": "Nani",
-    "why": "Nani's \"not yet\": the knob turned down before the green",
+    "why": "Nani's \"not yet\": the knob turned before the green",
     "meaning": { "fn": "Exclaim", "x": "phrase.not-now" }
    }
   ],
@@ -262,6 +262,21 @@
   "spi-05": {
    "art": "shelf.mustard-seeds-jar",
    "closeup": "kit.closeup-mustard-seeds",
+   "size": "S"
+  },
+  "n.honey": {
+   "art": "shelf.honey-jar",
+   "closeup": "kit.closeup-honey",
+   "size": "S"
+  },
+  "n.saffron": {
+   "art": "shelf.saffron-jar",
+   "closeup": "kit.closeup-saffron",
+   "size": "S"
+  },
+  "n.lemon": {
+   "art": "shelf.lemon-jar",
+   "closeup": "kit.closeup-lemon",
    "size": "S"
   }
  },

@@ -4,7 +4,9 @@
  * Every word id and number comes in through `ctx` from the settings file; none is written here.
  *
  *   context(settings, { ask, level }) -> ctx    everything below reads the settings only through this
- *   ctx: { ask, words, level, halves, rest, foamShare, milkInWater, sinkSecs, sinkHalf }       ask: one person's { milk, sugar, spice, named, amount }
+ *   ctx: { ask, words, level, halves, rest, foamShare, milkInWater, sinkSecs, sinkHalf }       ask: one person's { milk, honey, sugar, spice, named, amount }
+ *       (honey is asked in sugar's place, never with it, one spoonful and no number; the spice is one thing put in with the
+ *       chai: a spice, saffron or lemon)
  *       halves: the pours a glass takes to be full (half is one); rest: the pour's frame each number of halves poured
  *       rests on; foamShare: past the green, the share of milky chai's rise that foams before it spills; milkInWater: how milky
  *       water with milk and no leaves yet shows
@@ -45,6 +47,14 @@ const teaOf = (x) => (x.milk ? "milky" : "black");
 export const newDish = () => ({ water: 0, leaves: 0, milk: 0, sugar: 0, lookalike: 0, spices: [], spoons: [], poured: 0, closed: false, empty: false });
 export const reset = newDish;
 
+/**
+ * The things this person asked for one spoonful of, each with the row of the card it fills: the thing put in with the
+ * chai, and honey.
+ */
+const spoonfuls = ({ ask, words: w }) => [].concat(ask.spice ? { row: "spice", word: ask.spice } : [], ask.honey ? { row: "honey", word: w.honey } : []);
+/** The sweetener's row on this person's card: honey's, sugar's, or the "no sugar". */
+const sweetRow = (ask) => (ask.honey ? "honey" : ask.sugar > 0 ? "sugar" : "no-sugar");
+
 /** How many pours the glass takes to hold what was asked: half is one, full is two; where no amount is asked one tap fills it. */
 const poursAsked = (ctx) => (ctx.ask.amount === ctx.words.half ? 1 : ctx.halves);
 const kindOf = (item, ctx) => {
@@ -68,20 +78,22 @@ export function card(ask, { words }) {
   const items = [row("water", w.water, item(w.water), { said: false }), row("leaves", w.leaves, item(w.leaves), { said: false })];
   if (ask.spice) items.push(row("spice", ask.spice, item(ask.spice)));
   if (ask.milk) items.push(row("milk", w.milk, item(w.milk)));
-  if (ask.sugar > 0) items.push(row("sugar", w.sugar, item(w.sugar, { n: ask.sugar }), { n: ask.sugar }));
+  // (honey stands where the sugar would, with no number: Zafar, 11 Dec)
+  if (ask.honey) items.push(row("honey", w.honey, item(w.honey)));
+  else if (ask.sugar > 0) items.push(row("sugar", w.sugar, item(w.sugar, { n: ask.sugar }), { n: ask.sugar }));
   // (half or full is seen only as the glass is poured, so it comes last, before the pour: Zafar, 18 Nov; its card ticks
   // as the dish is served)
   if (ask.amount) items.push(row("amount", ask.amount, { fn: "Amt", x: ask.amount }, { atServe: true }));
   if (!ask.milk) items.push(row("no-milk", w.milk, { fn: "NoItem", x: item(w.milk) }, { no: true }));
-  if (ask.sugar === 0) items.push(row("no-sugar", w.sugar, { fn: "NoItem", x: item(w.sugar) }, { no: true }));
+  if (ask.sugar === 0 && !ask.honey) items.push(row("no-sugar", w.sugar, { fn: "NoItem", x: item(w.sugar) }, { no: true }));
   return { items, dishCard: { fn: "Item", kind: w.dish, n: 1 }, dishWord: w.dish };
 }
 
 const refuse = (dish, item, why) => ({ dish, events: [{ type: "refused", item, why }] });
 
 /**
- * Is this thing, now, a wrong thing or a wrong amount for this person: not asked for (an unasked spice, the lookalike,
- * milk or sugar asked as "no"), or one more of a counted thing than was asked.
+ * Is this thing, now, a wrong thing or a wrong amount for this person: not asked for (an unasked spice or honey, the
+ * lookalike, milk or sugar asked as "no", sugar where honey was asked), or one more of a counted thing than was asked.
  */
 export function wrongNow(dish, item, ctx) {
   const kind = kindOf(item, ctx);
@@ -89,7 +101,7 @@ export function wrongNow(dish, item, ctx) {
   if (kind === "milk") return !ask.milk;
   if (kind === "sugar") return dish.sugar >= ask.sugar;
   if (kind === "lookalike") return true;
-  if (kind === "spice") return item !== ask.spice || dish.spices.includes(item);
+  if (kind === "spice") return !spoonfuls(ctx).some((x) => x.word === item) || dish.spices.includes(item);
   return false;
 }
 
@@ -179,15 +191,17 @@ export function next(dish, ctx, fire) {
   if (!dish.leaves) return { use: w.leaves };
   if (ask.spice && !dish.spices.includes(ask.spice)) return { use: ask.spice };
   if (ask.milk && !dish.milk) return { use: w.milk };
+  if (ask.honey && !dish.spices.includes(w.honey)) return { use: w.honey };
   if (dish.sugar < ask.sugar) return { use: w.sugar };
   return { fire: true };
 }
 
 /**
  * The dish counted against the card, the game's one answer about it: for each of the card's rows how many were asked and
- * how many went in (the amount in halves poured); what went in that no row asks for, with the row it costs (an unasked
- * jar the spice, the lookalike the sugar: the asked spice is known only when it was chosen, with nothing unasked beside
- * it); the thing's own word is filed under its own "not asked" side, never that row's (the kit's strayPlace). Whether the dish is right, and each row's fault, are the kit's (js/shared/kit/wrong-order.rules.js dishCheck); whether
+ * how many went in (the amount in halves poured); what went in that no row asks for, with the rows it costs: an unasked
+ * jar every jar that was asked for (the asked thing is known only when it was chosen, with nothing unasked beside it);
+ * the lookalike, honey nobody asked for and sugar where honey was asked, the sweetener's row (honey is a jar too, so
+ * unasked it costs both); the thing's own word is filed under its own "not asked" side, never that row's (the kit's strayPlace). Whether the dish is right, and each row's fault, are the kit's (js/shared/kit/wrong-order.rules.js dishCheck); whether
  * a row's first try was lost is the kit's ledger's (js/shared/kit/touches.rules.js).
  */
 export function tally(dish, ctx) {
@@ -198,14 +212,19 @@ export function tally(dish, ctx) {
     leaves: { want: 1, got: dish.leaves },
     spice: { want: 1, got: ask.spice ? spoonsOf(ask.spice) : 0 },
     milk: { want: 1, got: dish.milk },
+    honey: { want: 1, got: ask.honey ? spoonsOf(w.honey) : 0 },
     sugar: { want: ask.sugar, got: dish.sugar },
     amount: { want: poursAsked(ctx), got: dish.poured },
     "no-milk": { want: 0, got: dish.milk },
     "no-sugar": { want: 0, got: dish.sugar },
   };
-  const unasked = [...new Set(dish.spoons)].filter((id) => id !== ask.spice && id !== w.sugar && id !== w.lookalike);
-  const extra = unasked.map((id) => ({ word: id, n: spoonsOf(id), against: "spice" }));
-  if (dish.lookalike) extra.push({ word: w.lookalike, n: dish.lookalike, against: ask.sugar > 0 ? "sugar" : "no-sugar" });
+  const asked = spoonfuls(ctx).map((x) => x.word);
+  const unasked = [...new Set(dish.spoons)].filter((id) => !asked.includes(id) && id !== w.sugar && id !== w.lookalike);
+  const jars = spoonfuls(ctx).map((x) => x.row);
+  const extra = unasked.map((id) => ({ word: id, n: spoonsOf(id), against: id === w.honey ? jars.concat(sweetRow(ask)) : jars }));
+  if (dish.lookalike) extra.push({ word: w.lookalike, n: dish.lookalike, against: sweetRow(ask) });
+  // (sugar in a chai asked with honey: no row of the card is sugar's, so it is a thing nobody asked for)
+  if (ask.honey && dish.sugar) extra.push({ word: w.sugar, n: dish.sugar, against: "honey" });
   return { rows, extra };
 }
 
@@ -233,9 +252,12 @@ export function made(dish, ctx) {
   add("leaves", w.leaves, dish.leaves);
   if (ask.spice) add("spice", ask.spice, spoonsOf(ask.spice));
   add(ask.milk ? "milk" : "no-milk", w.milk, dish.milk);
-  add(ask.sugar > 0 ? "sugar" : "no-sugar", w.sugar, dish.sugar);
+  if (ask.honey) add("honey", w.honey, spoonsOf(w.honey));
+  else add(ask.sugar > 0 ? "sugar" : "no-sugar", w.sugar, dish.sugar);
   if (ask.amount && dish.poured) add("amount", dish.poured >= ctx.halves ? w.full : w.half, 1);
-  for (const id of new Set(dish.spoons)) if (id !== ask.spice && id !== w.sugar) add(null, id, spoonsOf(id));
+  const asked = spoonfuls(ctx).map((x) => x.word);
+  // (sugar is nobody's only where honey was asked: any other card has a row for it, asked or "no")
+  for (const id of new Set(dish.spoons)) if (!asked.includes(id) && (id !== w.sugar || ask.honey)) add(null, id, spoonsOf(id));
   return out;
 }
 
@@ -253,10 +275,12 @@ export function ticks(dish, ctx) {
     leaves: !!dish.leaves,
     spice: !!ask.spice && spoonsOf(ask.spice) === 1,
     milk: !!dish.milk,
+    honey: !!ask.honey && spoonsOf(ctx.words.honey) === 1,
     sugar: ask.sugar > 0 && dish.sugar === ask.sugar,
     amount: dish.poured === poursAsked(ctx),
     "no-milk": served(dish, ctx) && !dish.milk,
-    "no-sugar": served(dish, ctx) && dish.sugar === 0,
+    // (a chai asked with honey has no "no sugar" row: sugar in it is a thing nobody asked for)
+    "no-sugar": !ask.honey && served(dish, ctx) && dish.sugar === 0,
   };
 }
 
@@ -278,14 +302,15 @@ export const asAsked = (ctx) => close(asMade(ctx));
  * The dish made and poured, its glass not yet closed, as a child leaves it before it is served: as asked, or (wrong) as a
  * child could have made it wrong, right and wrong side by side, for the labs page's wrong order (Zafar, 21 Nov): its milk
  * the other way (a "no milk" order gets milk; a milky one none), one sugar too many where sugar is asked, a spice nobody
- * asked for (the first of `row`, the bottom row's things, that is one), a half poured full; its asked spice and any other
- * amount right.
+ * asked for (the first of `row`, the bottom row's things, that is one), a half poured full; its asked spice, its honey and
+ * any other amount right.
  */
 export function asMade(ctx, { wrong = false, row = [] } = {}) {
   const { ask, words: w } = ctx;
-  const extra = wrong ? row.find((id) => kindOf(id, ctx) === "spice" && id !== ask.spice) : null;
+  const asked = spoonfuls(ctx).map((x) => x.word);
+  const extra = wrong ? row.find((id) => kindOf(id, ctx) === "spice" && !asked.includes(id)) : null;
   const sugar = wrong && ask.sugar > 0 ? ask.sugar + 1 : ask.sugar;
-  const spices = (ask.spice ? [ask.spice] : []).concat(extra || []);
+  const spices = asked.concat(extra || []);
   const poured = wrong && ask.amount === w.half ? ctx.halves : poursAsked(ctx);
   return { ...newDish(), water: 1, leaves: 1, milk: (wrong ? !ask.milk : ask.milk) ? 1 : 0, sugar, spices, spoons: Array(sugar).fill(w.sugar).concat(spices), poured, empty: poured >= ctx.halves };
 }

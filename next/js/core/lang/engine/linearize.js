@@ -17,6 +17,10 @@
  *
  * Nothing is guessed: a missing word, form or rule is a GAP ({kind, ...}), and the token in its place is the
  * grey-italic English placeholder from the data (lang "e"), never a made-up Kutchi string (rule G9).
+ *
+ * A LIST in a slot ({arg, list: {between, last, said?, ask?}}) joins its items by the rule's own slots: `between` each
+ * pair, `last` before the final one. `said` names the lengths the family said: at any other length the list is built the
+ * same way, its words flagged draft, with a `length` gap that carries `ask` and does not block the line.
  */
 
 const STATUS_RANK = { confirmed: 0, draft: 1, "to-record": 2, unknown: 3 };
@@ -410,12 +414,20 @@ export function linearize(L, meaning, ctx = {}) {
       }
       // a rule that gives only how the last item joins (`last`, no `between`) has no join for the middle of a longer
       // list: that is a gap, never a guess (Fetch: two things are said, three are not yet; grammar-notes §72)
+      const first = st.tokens.length;
       items.forEach((it, i) => {
         const join = i && (i === items.length - 1 ? slot.list.last || slot.list.between : slot.list.between);
         if (i && join) runSlots(join, scope);
         else if (i) placeholder("and", addGap({ kind: "rule", id: `${scope.meaning.fn}.${slot.arg}:list`, what: `how to join the middle of a list of ${slot.arg} in ${scope.meaning.fn}`, ask: [].concat(slot.list.ask || []) }));
         linValue(it, argDecl, { ...slot, each: false, list: null }, scope, inhCase);
       });
+      // a list the family said only at some lengths (`said`) is built the same way at any other length, but as a draft, and
+      // a `length` gap asks for it without blocking the line (three things were said after "in it, put"; two and four were
+      // not: grammar-notes §73, §78)
+      if (Array.isArray(slot.list.said) && !slot.list.said.includes(items.length)) {
+        addGap({ kind: "length", id: `${scope.meaning.fn}.${slot.arg}:length`, what: `a list of ${items.length} ${slot.arg} in ${scope.meaning.fn} was not said (said with ${slot.list.said.join(", ")}): built the same way, as a draft`, ask: [].concat(slot.list.ask || []) });
+        for (const tk of st.tokens.slice(first)) if (tk.lang === "k") tk.status = L.worst(tk.status, "draft");
+      }
       return;
     }
     if (c.type === "lex") {

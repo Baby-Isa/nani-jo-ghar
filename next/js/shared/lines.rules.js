@@ -16,7 +16,9 @@
  * for), teaches ([{ row, role, level? }], the grammar ladder's rows it carries, and the level its role starts at where that
  * is later than the line is first said), register, by ("child": the child's own line), right (the right one of a slot's
  * choices), emoji (an answer's small picture), lands (the card row a line names, landing with it), mum (what Mum is
- * asked to record for it: its row on the one recording sheet, keyed by the layer that owns the line). The game sheet's Lines section is made from the map by build/lang/sheet.mjs; check step 3 fails a line said
+ * asked to record for it: its row on the one recording sheet, keyed by the layer that owns the line), takes (the family's
+ * recordings of these same words that may say it, ids in data/family-audio.json, where there is more than one: whoever
+ * says the line says which, by takeOf, and the say door plays it, ./say.js). The game sheet's Lines section is made from the map by build/lang/sheet.mjs; check step 3 fails a line said
  * that is not on it, and a game's own line never said.
  *
  *   linesOf({ kit, family, settings }) -> map      { [slot]: [line] }, each line as its layer holds it, with its slot and
@@ -24,6 +26,10 @@
  *   linesIn(map, slot) -> [line]          every line of a slot, in the order they are tried
  *   lineOf(map, slot, values?) -> line | null   the line said in a slot for these values, its meaning filled (null: the
  *       slot is empty, or no line of it is for these values)
+ *   takeOf(line, n?) -> id | null         the n-th of a line's takes, round and round (none named: null, the engine's
+ *       own choice): the first by default; a line said often is said in each of its takes in turn as n counts up
+ *   whenHolds(when, values) -> boolean    a `when` on its own, read the same way, for a rule that is not a line (what an
+ *       order may ask for given what it already asks: ./round.js)
  *   filled(template, values) -> meaning   each "$a.b" placeholder replaced by that value
  *   fits(template, meaning, values?, kinds?) -> boolean   a meaning said is this line's: the same shape, a placeholder
  *       `values` holds that value, one `kinds` names what its test allows ({ [path]: (meaning) -> boolean }), any other
@@ -91,6 +97,11 @@ const forValues = (when, values) => !when || [].concat(when).some((all) => Objec
 /** Every value a `when` reads, read first, so a value not given stops the same way whatever the facts are. */
 const reads = (when, values) => [].concat(when || []).forEach((all) => Object.entries(all).forEach(([path, x]) => (given(values, path), isHole(x) && given(values, x.slice(1)))));
 
+export function whenHolds(when, values = {}) {
+  reads(when, values);
+  return forValues(when, values);
+}
+
 export function filled(template, values = {}) {
   if (isHole(template)) {
     const v = pathIn(values, template.slice(1));
@@ -107,6 +118,11 @@ export function lineOf(map, slot, values = {}) {
   lines.forEach((l) => reads(l.when, values));
   const line = lines.find((l) => forValues(l.when, values));
   return line ? { ...line, meaning: filled(line.meaning, values) } : null;
+}
+
+export function takeOf(line, n = 0) {
+  const takes = (line && line.takes) || [];
+  return takes.length ? takes[((n % takes.length) + takes.length) % takes.length] : null;
 }
 
 export function fits(template, meaning, values = {}, kinds = {}) {

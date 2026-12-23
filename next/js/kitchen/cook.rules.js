@@ -6,7 +6,7 @@
  *
  *   cookRules({ game, settings, kitchen, kit }) -> { start, move, leave, stepOf, ctxOf, steps, slots }
  *   steps: the slots of the game's lines map Nani's lines for the steps are read by (a step's `line` names one); slots:
- *   those, a thing's word alone, and her "no" and "not yet"
+ *   those, a thing's word alone, her "no" and "not yet", and her sound as a vessel boils over
  *   hiddenWord(step, hint) -> the thing whose word Nani's line shows as dots while her hint is shut, or null
  *   rowMayHold(settings, kit, level) -> every thing the row may hold (its pictures are named before the row is drawn)
  *   TAKE_BACK: the count pill's first-time light, as its light event names it
@@ -24,11 +24,14 @@
  *   events: step {step} as a step opens (Nani's line shows) | open {step, first?} at the step's moment (./moment.rules.js)
  *   | light {first: TAKE_BACK, vessel, item} (./moment.rules.js): the first time ever a spoonful thing goes past what was
  *   asked, its count pill is lit once, at the kitchen's next stillness, if its pill is shown then (pillHolds)
+ *   | turned-off {vessel, firstTime} the knob in the green: the fire is out, the dish ready | over {vessel, nth} a vessel
+ *   boils over (nth: which boil-over of the round it is, from 0, so Nani's sound is not the same take each time)
+ *   | call-again {vessel}: Nani's call to turn the stove off, due again as the green runs out (callAgainAt)
  */
 import { machine } from "../shared/machine.js";
 import { atLevel } from "../shared/round.js";
 import { partsOf } from "../shared/scenes/order.rules.js";
-import { newFire, turn, pass, spend, zone, nearGreen } from "./heat.rules.js";
+import { newFire, turn, pass, spend, zone, nearGreen, times, greenLeftAt } from "./heat.rules.js";
 import { newHelp, acted, rush, pass as helpPass } from "../shared/kit/help.rules.js";
 import { stepMoment } from "./moment.rules.js";
 import { dishCheck, playOf } from "../shared/kit/wrong-order.rules.js";
@@ -43,7 +46,9 @@ export const TAKE_BACK = "takeBack";
 
 /** Every thing a round's row may hold at a level: its fixed groups, the pool its asks and decoys are drawn from, the lookalike. */
 const lookalikeAt = (settings, kit, level) => (atLevel(kit.levels.lookalike, level) ? [settings.row.lookalike] : []);
-export const rowMayHold = (settings, kit, level) => settings.row.groups.flat().concat(settings.row.pool, lookalikeAt(settings, kit, level));
+/** The pool at a level: a thing the game says joins it later (its settings' row.poolFrom) is no decoy before that level. */
+const poolAt = (settings, level) => settings.row.pool.filter((id) => ((settings.row.poolFrom || {})[id] || 1) <= level);
+export const rowMayHold = (settings, kit, level) => settings.row.groups.flat().concat(poolAt(settings, level), lookalikeAt(settings, kit, level));
 
 export const hiddenWord = (step, hint = false) => {
   const st = step && step.kind === "choose" ? step.then : step;
@@ -51,12 +56,24 @@ export const hiddenWord = (step, hint = false) => {
 };
 
 /** Nani's lines for the family's steps, by slot (a step's `line` is one of them), and those the cook's events call for. */
-const STEP_SLOTS = ["use", "light", "turn-down", "take", "take-again"];
-const SAID_SLOTS = ["word", "no", "not-yet"];
+const STEP_SLOTS = ["use", "light", "turn-off", "take", "take-again"];
+const SAID_SLOTS = ["word", "no", "not-yet", "boil-over"];
 
 export function cookRules({ game, settings, kitchen, kit }) {
   const G = game.rules;
   const heatAt = (level) => ({ ...kitchen.heat, ...atLevel(settings.heat.byLevel, level) });
+  /**
+   * Where in the green Nani's call to turn the stove off is said again, as a heat (null: never). The second saying ends as
+   * the green ends, and comes only where the level's green holds both sayings with the kitchen's gap between them, the
+   * first begun as the green begins (Zafar, 12 Dec: "if you say the first one at the beginning of the green, the last one
+   * ending at the end of the green, and if the gap is ... less than 0.6 of a second, or less than 0.7 ... then don't do it");
+   * off altogether until the kitchen's setting is switched on (data/kitchen.json offCall).
+   */
+  const callAgainAt = (k) => {
+    const C = kitchen.offCall;
+    if (!C || !C.again) return null;
+    return times(k).green * 1000 - C.saidMs - C.againMs >= C.gapMs ? greenLeftAt(k, C.againMs) : null;
+  };
   const ctxOf = (s, v) => G.context(settings, { ask: s.vessels[v].ask, level: s.level });
   /** Is this dish what was asked, row by row: the kit's one answer, from the game's count of it against its card. */
   const checkOf = (s, v) => dishCheck(s.vessels[v].items, G.tally(s.vessels[v].dish, ctxOf(s, v)));
@@ -81,7 +98,7 @@ export function cookRules({ game, settings, kitchen, kit }) {
     const asked = askedOf(round);
     const n = Math.max(1, Math.min(atLevel(kit.levels.decoys, round.level), settings.row.most - asked.length));
     const look = lookalikeAt(settings, kit, round.level);
-    const pool = settings.row.pool.filter((id) => !asked.includes(id));
+    const pool = poolAt(settings, round.level).filter((id) => !asked.includes(id));
     const picked = [];
     while (picked.length < n - look.length && pool.length) picked.push(pool.splice(Math.floor(chance() * pool.length), 1)[0]);
     const last = asked.concat(look, picked);
@@ -97,7 +114,8 @@ export function cookRules({ game, settings, kitchen, kit }) {
     const k = heatAt(s.level);
     for (let v = 0; v < s.vessels.length; v++) {
       const f = s.vessels[v].fire;
-      if (nearGreen(f, k)) return { kind: "knob", vessel: v, line: zone(f, k) === "before" ? null : "turn-down" };
+      // (her call to turn it off comes with the green, never before it: a knob turned as she says it must work)
+      if (nearGreen(f, k)) return { kind: "knob", vessel: v, line: zone(f, k) === "before" ? null : "turn-off" };
     }
     // while a pour is in the air (a bottle into the pan, the pan into its dish) the next step has not opened yet
     if (busyNow(s)) return { kind: "wait", line: null };
@@ -289,11 +307,14 @@ export function cookRules({ game, settings, kitchen, kit }) {
                 events.push({ type: "not-yet", vessel: v });
                 next = { ...next, notYetAt: s.clock };
               }
-            } else if (e.type === "turned-down") {
-              events.push({ type: "turned-down", vessel: v, firstTime: s.hold });
+            } else if (e.type === "turned-off") {
+              events.push({ type: "turned-off", vessel: v, firstTime: s.hold });
               next = { ...next, hold: false };
               rightMove = true;
-            } else if (e.type === "over") events.push({ type: "over", vessel: v });
+            } else if (e.type === "over") {
+              events.push({ type: "over", vessel: v, nth: next.overs });
+              next = { ...next, overs: next.overs + 1 };
+            }
           }
           return settle(next, events, { rightMove });
         },
@@ -354,6 +375,8 @@ export function cookRules({ game, settings, kitchen, kit }) {
           const k = heatAt(s.level);
           const clock = s.clock + mv.ms;
           const events = [];
+          let overs = s.overs;
+          const again = callAgainAt(k);
           const vessels = s.vessels.map((x, v) => {
             const out = pass(x.fire, mv.ms, { hold: s.hold }, k);
             let dish = x.dish;
@@ -361,13 +384,16 @@ export function cookRules({ game, settings, kitchen, kit }) {
             for (const e of out.events) {
               // (a spoilt dish starts again, its row with it)
               if (e.type === "spoiled") (dish = G.reset()), (placed = []);
-              events.push({ ...e, vessel: v });
+              events.push(e.type === "over" ? { ...e, vessel: v, nth: overs++ } : { ...e, vessel: v });
             }
+            // her call said again, once, as the heat passes the point from which it ends with the green; never while the
+            // first-time wait holds the heat in the green, which then has no end
+            if (again != null && !s.hold && out.fire.fire === "heating" && x.fire.heat < again && out.fire.heat >= again) events.push({ type: "call-again", vessel: v });
             return { ...x, fire: out.fire, dish, placed };
           });
           // the end of a pour, a spoonful or a serve is a right move too: the stuck clock starts again, as in the old game
           const ended = s.moves.filter((m) => m.until <= clock);
-          let next = { ...s, clock, moves: s.moves.filter((m) => m.until > clock), vessels, stillAt: Math.max(s.stillAt, ...ended.map((m) => m.until)) };
+          let next = { ...s, clock, overs, moves: s.moves.filter((m) => m.until > clock), vessels, stillAt: Math.max(s.stillAt, ...ended.map((m) => m.until)) };
           if (ended.length) next = { ...next, help: acted(next.help) };
           // the level's wait runs from the step's start, but its clock stands still while the step's moment (its first light)
           // is still to come, so help never lands on the moment the light shows
@@ -437,6 +463,7 @@ export function cookRules({ game, settings, kitchen, kit }) {
         stillAt: 0,
         notYetAt: -1e9,
         noAt: -1e9,
+        overs: 0,
         row: rowFor(round, chance),
         lit: [],
         metLit: round.met.lit || [],
