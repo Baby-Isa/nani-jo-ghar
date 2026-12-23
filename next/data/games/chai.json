@@ -350,7 +350,7 @@
    {
     "id": "word-moment-want",
     "name": "Want and don't want",
-    "on": true,
+    "on": false,
     "due": { "from": 2 },
     "act": "people",
     "art": { "dish": "chai.card-full-chai" },
@@ -392,7 +392,7 @@
    {
     "id": "word-moment-black",
     "name": "With milk and black",
-    "on": true,
+    "on": false,
     "due": { "from": 3, "opening": ["ask-black"] },
     "act": "change",
     "art": { "vessel": "chai.card-full-tea", "thing": "shelf.milk-carton" },
@@ -406,7 +406,7 @@
    {
     "id": "word-moment-sweet",
     "name": "Sweet and unsweetened",
-    "on": true,
+    "on": false,
     "due": { "from": 3, "opening": ["ask-unsweetened"] },
     "act": "change",
     "art": { "vessel": "chai.card-full-chai", "thing": "chai.teaspoon-sugar" },
